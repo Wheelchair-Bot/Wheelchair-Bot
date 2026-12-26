@@ -16,7 +16,7 @@ main{padding:38px 0}h1,h2,p,figure{margin:0}h1{font-size:clamp(2.2rem,5.6vw,4.7r
 h2{font-size:clamp(1.35rem,3vw,2rem);letter-spacing:-.04em}h3{margin:.7rem 0}
 p{max-width:80ch}a{color:var(--ok);text-underline-offset:3px}strong{font-weight:750}
 .lead{font-size:1.22rem;margin:16px 0}.tag{color:var(--ok)}
-section{margin:35px 0}.facts,.split,.pair{display:grid;gap:16px}
+section{margin:35px 0;scroll-margin-top:12px}#warnings details{margin-top:12px}#warnings audio{max-width:640px;display:block}#warnings .nav{font-weight:650}.facts,.split,.pair{display:grid;gap:16px}
 .facts{grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);padding:20px 0;margin:25px 0}
 .facts b{display:block;font-size:clamp(1.65rem,3.9vw,2.6rem);letter-spacing:-.045em;line-height:1.3}
 .facts span,figcaption,.muted,footer{color:var(--sub);font-size:1rem}
@@ -56,6 +56,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px}
 <p class="lead" id="lead"></p>
 <p>Real rooms, original images and independent depth measurements. The software ran offline on ETH3D recordings. The test used no comma hardware or wheelchair. <strong>Bench research only. Silence gives no assurance of clearance.</strong></p>
 <div class="facts" id="facts"></div>
+<!--PREVIEW-->
 <section id="listen" class="card">
 <div class="top"><h2>Listen to the replay</h2><select id="scene" aria-label="Choose a recording"></select></div>
 <p class="muted" id="context"></p>
@@ -134,7 +135,7 @@ function openScene(name,i){
 }
 function still(i){
  const pair=scene.photos[i];
- ['first','second'].forEach((key,k)=>{id(key).src='data:image/png;base64,'+pair[k];id(key).alt=names[scene.name]+', camera '+(k+1)+', frame '+i});
+ ['first','second'].forEach((key,k)=>{id(key).src=pair[k];id(key).alt=names[scene.name]+', camera '+(k+1)+', frame '+i});
  const info=scene.points.filter(p=>p.index===i).map(p=>p.description+' ('+mm(p.native_mm)+')').join(' · ');
  id('caption').textContent='Original pair '+i+' at '+sec(scene.track[i][0])+(info?' · '+info:'');
 }
@@ -144,7 +145,7 @@ function choose(name,idx){
  document.querySelectorAll('.chosen').forEach(el=>el.classList.remove('chosen'));id('row-'+name).className='chosen';
  id('context').textContent=s.kind+' reference · '+num(s.pairs)+' pairs · '+sec(s.seconds)+' recorded · '+(s.stop_s!=null?'Exposure stop at '+sec(s.stop_s):s.live?'Session reached the end':'Recording ended during warm-up');
  id('score').textContent=cues.length?cues.filter(e=>e.complete).length+' of '+cues.length+' distance phrases finished':'No distance phrase started';
- player.src='data:audio/wav;base64,'+s.audio;
+ player.src=s.audio;
  id('events').replaceChildren();id('frames').replaceChildren();
  for(const i of Object.keys(s.photos).map(Number).filter(x=>x===middle||s.points.some(p=>p.index===x))){
   id('frames').append(button('View pair '+i,()=>{player.pause();still(i);inspect(i)}));
@@ -196,6 +197,9 @@ menu.onchange=()=>choose(menu.value);
 player.ontimeupdate=()=>{if(!player.paused)follow()};
 player.onended=follow;
 window.onresize=()=>draw(+seek.value);
+document.querySelectorAll('audio').forEach(el=>el.addEventListener('play',()=>{
+ document.querySelectorAll('audio').forEach(other=>{if(other!==el)other.pause()});
+}));
 choose('desk_3');
 </script>
 </html>

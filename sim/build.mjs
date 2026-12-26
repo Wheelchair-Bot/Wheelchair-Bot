@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { copyFileSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import { copyFileSync, cpSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 const hosted = process.argv.includes("--pages");
@@ -73,6 +73,7 @@ if (hosted) {
     copyFileSync("../media/stereo/" + name, destination + "/" + name);
   }
   copyFileSync("../examples/stereo/board.svg", destination + "/Stereo-checkerboard.svg");
+  cpSync("../media/indoor-stereo", destination + "/indoor-stereo", { recursive: true });
   // The publishing branch adds the large ZIPs from their matching GitHub releases.
   mkdirSync(destination + "/.github/workflows", { recursive: true });
   copyFileSync("../.github/workflows/pages.yml", destination + "/.github/workflows/pages.yml");

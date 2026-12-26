@@ -132,6 +132,11 @@ try {
   await paired.locator("audio").evaluate(audio => audio.play());
   await page.waitForFunction(() => document.querySelector("#stereoReplayVoice").currentTime > 0 && document.querySelector("#stereoVoice").paused);
   assert.ok(Math.abs(await paired.locator("audio").evaluate(audio => audio.duration) - 23.16) < 0.1);
+  const measured = page.locator("#indoorStereo");
+  await measured.locator("summary").click();
+  assert.equal(await measured.locator("a").first().getAttribute("href"), "indoor-stereo/index.html");
+  await measured.locator("audio").evaluate(audio => audio.play());
+  await page.waitForFunction(() => document.querySelector("#indoorStereoVoice").currentTime > 0 && document.querySelector("#stereoReplayVoice").paused);
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => [...document.querySelectorAll("#guide audio")].every((audio) => audio.paused));
   for (const width of [320, 360, 390, 680, 768, 920, 1024, 1280]) {
@@ -184,6 +189,26 @@ try {
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 820 });
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), "stereo width " + width);
+  }
+  const indoorStereo = new URL("indoor-stereo/index.html#warnings", url);
+  assert.ok((await page.goto(indoorStereo.href)).ok());
+  assert.match(await page.innerText("#lead"), /4 of 14 distance warnings finished/);
+  assert.equal(await page.locator("#recordings tr").count(), 14);
+  await page.locator("#preview").evaluate(audio => audio.play());
+  await page.waitForFunction(() => document.querySelector("#preview").currentTime > 0);
+  assert.ok(Math.abs(await page.locator("#preview").evaluate(audio => audio.duration) - 15.703) < 0.1);
+  await page.getByRole("button", {name: /Under half a meter/}).click();
+  await page.waitForFunction(() => document.querySelector("#voice").currentTime > 5.1 && document.querySelector("#preview").paused);
+  await page.locator("#voice").evaluate(audio => audio.pause());
+  assert.match(await page.innerText("#events"), /Cut short · 0.59 s/);
+  await page.selectOption("#scene", "boxes");
+  await page.locator(".pair img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
+  assert.match(await page.innerText("#score"), /3 of 8 distance phrases finished/);
+  await page.locator("#seek").press("End");
+  assert.match(await page.innerText("#readout"), /Stopped/);
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 820 });
+    assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), "indoor stereo width " + width);
   }
   assert.deepEqual(errors, []);
   console.log("Verified simulator, film, bench downloads, indoor and stereo results and all voice previews.");

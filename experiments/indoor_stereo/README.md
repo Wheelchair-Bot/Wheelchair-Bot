@@ -40,7 +40,7 @@ python -m experiments.indoor_stereo.replay
 
 The second command writes WAVs in `dist/indoor-stereo/audio/` and refreshes the session and summary files. The scene CSVs include diagnostic raw results even on rejected pairs. Join each with `session.csv` on scene name and zero-based index to recover what was available to the speaker.
 
-To rerun image processing and build the self-contained local report, allow around 10 GB of disk space. The laser reader needs system libarchive and the libarchive-c Python binding. Read the [ETH3D data license](https://creativecommons.org/licenses/by-nc-sa/4.0/) before downloading or sharing. The source PNGs and complete HTML stay outside Git.
+To rerun image processing and build the self-contained local report, allow around 10 GB of disk space. The laser reader needs system libarchive and the libarchive-c Python binding. Read the [ETH3D data license](https://creativecommons.org/licenses/by-nc-sa/4.0/) before downloading or sharing. The raw archives and self-contained HTML stay outside Git. The published report includes only the original still pairs used for inspection.
 
 ```sh
 python -m pip install libarchive-c==5.3
@@ -64,5 +64,24 @@ python -m experiments.indoor_stereo.report
 ```
 
 Open `dist/indoor-stereo/report.html` locally. Each range phrase links to the original stereo pair at its start. The report includes the uncut software output of each session, including cancellations. [laser.py](laser.py) documents the optional separate single-pair check.
+
+## Publish the web report
+
+[Interactive results](https://wheelchair-bot.github.io/Wheelchair-Bot/indoor-stereo/) · [Preview and transcript](https://wheelchair-bot.github.io/Wheelchair-Bot/indoor-stereo/#warnings)
+
+The Pages build loads original PNG pairs and uncut session WAVs on demand. Its short preview uses the full desk recording followed by excerpts from Boxes and Terrains 6/7. All interruptions are preserved. The simulator's Help panel also links to these results.
+
+After replay, run the following from the repository root with FFmpeg installed.
+
+```sh
+python -m experiments.indoor_stereo.preview
+python -m experiments.indoor_stereo.report --pages
+(cd dist/indoor-stereo/pages && sha256sum --check --quiet checksums.sha256)
+cp -R dist/indoor-stereo/pages/. media/indoor-stereo/
+npm --prefix sim run pages
+npm --prefix sim run smoke:pages
+```
+
+The [Pages workflow](../../.github/workflows/pages.yml) checks the hosted report, stills, preview files and recordings before deploying the [static build](../../media/README.md#github-pages). Keep full recordings from the original datasets, IR maps, and archives out of the public build.
 
 Source credit goes to Thomas Schöps and colleagues for [ETH3D](https://eth3d.ethz.ch/), including the CVPR 2017 multi-view benchmark and CVPR 2019 BAD SLAM. ETH3D data and the derived report are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
