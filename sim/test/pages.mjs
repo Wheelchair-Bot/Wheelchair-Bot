@@ -151,27 +151,34 @@ try {
   assert.ok((await page.locator("a[download]").getAttribute("href")).endsWith("/Indoor-replay.zip"));
   const pairedURL = new URL("Stereo-replay.html", url);
   assert.ok((await page.goto(pairedURL.href)).ok());
-  assert.equal(await page.locator(".timeline i").count(), 180);
+  assert.equal(await page.locator(".timeline i").count(), 240);
   const second = page.getByRole("slider");
   await second.press("Home");
-  assert.match(await second.getAttribute("aria-valuetext"), /0–1 seconds.*0 on the four at night/);
+  assert.match(await second.getAttribute("aria-valuetext"), /0–1 seconds.*20 on the four at night.*previous version passed 0/);
   await second.press("End");
   assert.match(await page.innerText("#counts"), /59–60 seconds/);
-  assert.equal(await page.locator(".timeline .selected").count(), 3);
+  assert.equal(await page.locator(".timeline .selected").count(), 4);
   await page.getByRole("link", {name: /Hear the seven/}).click();
   assert.equal(page.url(), pairedURL.href + "#warnings");
   await page.getByRole("button", {name: "Play all seven"}).click();
   await page.waitForFunction(() => document.querySelector("#preview").currentTime > 0);
   await page.getByRole("button", {name: "Pause preview"}).click();
   await page.getByRole("button", {name: "Resume preview"}).click();
-  const examples = page.locator(".clip audio");
+  const examples = page.locator("#examples audio");
   assert.equal(await examples.count(), 7);
   for (const audio of await examples.all()) {
     await audio.evaluate(a => a.play());
     assert.ok(Math.abs(await audio.evaluate(a => a.duration) - 2.95) < 0.02);
     assert.equal(await page.evaluate(() => [...document.querySelectorAll("audio")].filter(a => !a.paused).length), 1);
   }
-  assert.match(await page.innerText(".clip:has-text('3X · thin')"), /Under… \[canceled\]/);
+  assert.match(await page.innerText("#examples .clip:has-text('3X · thin')"), /Under half a meter/);
+  const previous = page.getByLabel("Previous 3X interrupted warning");
+  const updated = page.getByLabel("Updated 3X complete warning");
+  await previous.evaluate(a => a.play());
+  await updated.evaluate(a => a.play());
+  assert.ok(await previous.evaluate(a => a.paused));
+  assert.notEqual(await previous.getAttribute("src"), await updated.getAttribute("src"));
+  assert.equal(await updated.getAttribute("src"), await examples.nth(4).getAttribute("src"));
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 820 });
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), "stereo width " + width);

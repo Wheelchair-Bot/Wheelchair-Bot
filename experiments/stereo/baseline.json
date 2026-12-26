@@ -1,0 +1,480 @@
+{
+  "source": "a38d3f014bdc38c18c0b58756ce9318fcec875dc",
+  "night_exposed_per_20_pairs": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    14,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    15,
+    18,
+    19,
+    17,
+    17,
+    20,
+    20,
+    19,
+    20,
+    17,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    16,
+    19,
+    4,
+    1
+  ],
+  "previous_3x_sha256": "82a54b721b4d16f1abab0bf6e0e7767fa3c28f3d245b7c51f1e94343e72d0d05",
+  "challenges": {
+    "threex": [
+      {
+        "kind": "stripe",
+        "start": 240,
+        "expected": "stereoNear",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "one_view",
+        "start": 240,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "stripe",
+        "start": 540,
+        "expected": "stereoMid",
+        "stable": 33,
+        "frames": 60,
+        "median_virtual_mm": 800.0,
+        "started": [
+          [
+            6,
+            "stereoMid"
+          ]
+        ],
+        "complete": []
+      },
+      {
+        "kind": "one_view",
+        "start": 540,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "stripe",
+        "start": 1020,
+        "expected": "stereoFar",
+        "stable": 16,
+        "frames": 60,
+        "median_virtual_mm": 1333.0,
+        "started": [
+          [
+            11,
+            "stereoFar"
+          ],
+          [
+            51,
+            "noDepth"
+          ]
+        ],
+        "complete": []
+      },
+      {
+        "kind": "one_view",
+        "start": 1020,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      }
+    ],
+    "stop": [
+      {
+        "kind": "stripe",
+        "start": 240,
+        "expected": "stereoNear",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            20,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "one_view",
+        "start": 240,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            20,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "stripe",
+        "start": 540,
+        "expected": "stereoMid",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            20,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "one_view",
+        "start": 540,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            20,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "stripe",
+        "start": 1020,
+        "expected": "stereoFar",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            20,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "one_view",
+        "start": 1020,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            20,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      }
+    ],
+    "four": [
+      {
+        "kind": "stripe",
+        "start": 240,
+        "expected": "stereoNear",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "one_view",
+        "start": 240,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "dim_square",
+        "start": 240,
+        "expected": "stereoNear",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "dim_stripe",
+        "start": 240,
+        "expected": "stereoNear",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "stripe",
+        "start": 540,
+        "expected": "stereoMid",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "one_view",
+        "start": 540,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "dim_square",
+        "start": 540,
+        "expected": "stereoMid",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "dim_stripe",
+        "start": 540,
+        "expected": "stereoMid",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "stripe",
+        "start": 1020,
+        "expected": "stereoFar",
+        "stable": 19,
+        "frames": 60,
+        "median_virtual_mm": 1333.0,
+        "started": [
+          [
+            7,
+            "stereoFar"
+          ]
+        ],
+        "complete": []
+      },
+      {
+        "kind": "one_view",
+        "start": 1020,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "dim_square",
+        "start": 1020,
+        "expected": "stereoFar",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "dim_stripe",
+        "start": 1020,
+        "expected": "stereoFar",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      }
+    ]
+  }
+}

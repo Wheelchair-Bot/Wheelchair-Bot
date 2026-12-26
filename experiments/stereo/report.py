@@ -16,14 +16,14 @@ TITLES = {
     "stop": "Four · daylight traffic",
     "four": "Four · night traffic",
 }
-FILES = ("summary", "capture", "pixels", "controls", "stress")
+FILES = ("summary", "capture", "pixels", "controls", "stress", "challenges")
 EXAMPLES = (
     ("threex", "textured_400", "3X · textured · 40 cm", "Under half a meter."),
     ("stop", "textured_750", "Four · textured · 75 cm", "Half a meter to one meter."),
     ("four", "textured_1500", "Four · textured · 1.5 m", "One to two meters."),
     ("stop", "plain_400", "Four · plain · 40 cm", "Distance unavailable."),
-    ("threex", "thin_400", "3X · thin · 40 cm", "Under… [canceled]"),
-    ("stop", "thin_400", "Four · thin · 40 cm", "Distance unavailable."),
+    ("threex", "thin_400", "3X · thin · 40 cm", "Under half a meter."),
+    ("stop", "thin_400", "Four · thin · 40 cm", "Under half a meter."),
     ("four", "thin_400", "Four at night · thin · 40 cm", "Under half a meter."),
 )
 
@@ -65,16 +65,44 @@ def preview(root):
     return base64.b64encode(mp3.read_bytes()).decode()
 
 
+def timeline(counts):
+    bars = []
+    for count in counts:
+        level = "all" if count == 20 else "some" if count else "none"
+        bars.append(f'<i class="{level}" data-count="{int(count)}"></i>')
+    return f'<div class="timeline" aria-hidden="true">{"".join(bars)}</div>'
+
+
+def check_examples(cases):
+    # Use the actual start and completion lists. An interrupted phrase
+    # followed by a successful retry is different from a clean first attempt.
+    expected = {
+        "textured_400": "stereoNear",
+        "textured_750": "stereoMid",
+        "textured_1500": "stereoFar",
+        "thin_400": "stereoNear",
+        "plain_400": "noDepth",
+        "occluded_400": "noDepth",
+        "background": "noDepth",
+    }
+    for folder in TITLES:
+        data = cases[folder]
+        trials = [(data["controls"][key], cue) for key, cue in expected.items()]
+        trials += [(row, row["expected"]) for row in data["challenges"]]
+        for row, cue in trials:
+            if row["complete"] != [cue] or [c for _, c in row["started"]] != [cue]:
+                raise ValueError(
+                    f"Review {folder} audio and update the transcripts before publishing"
+                )
+
+
 def build(root):
     cases, cards, audio = {}, [], []
     for folder, title in TITLES.items():
         data = {k: json.loads((root / folder / (k + ".json")).read_text()) for k in FILES}
         timing = np.load(root / folder / "timing.npz")
         passed = timing["exposed"]
-        bars = []
-        for group in np.split(passed, 60):
-            level = "all" if group.all() else "some" if group.any() else "none"
-            bars.append(f'<i class="{level}" data-count="{int(group.sum())}"></i>')
+        counts = passed.reshape(60, 20).sum(axis=1)
         info = data["summary"]
         first = np.flatnonzero(passed)[0]
         stamps = timing["stamps"]
@@ -83,8 +111,17 @@ def build(root):
         cards.append(
             f'<article><h3>{escape(title)}</h3><b>{info["both_exposed"]:,} / 1,200</b> pairs'
             f' passed exposure · {info["max_skew_us"]:.1f} µs maximum start difference'
-            f'<div class="timeline" aria-hidden="true">{"".join(bars)}</div></article>'
+            f"{timeline(counts)}</article>"
         )
+    baseline = json.loads(Path(__file__).with_name("baseline.json").read_text())
+    previous = Path(__file__).with_name("previous-3X.wav").read_bytes()
+    if hashlib.sha256(previous).hexdigest() != baseline["previous_3x_sha256"]:
+        raise ValueError("The comparison recording has changed")
+    night = baseline["night_exposed_per_20_pairs"]
+    cards.append(
+        "<article><h3>Four · night traffic · previous version</h3>"
+        f"<b>{sum(night):,} / 1,200</b> pairs passed exposure{timeline(night)}</article>"
+    )
     indoor = root / "indoor.json"
     reference = Path(__file__).with_name("results.json")
     cases["indoor_timing_only"] = (
@@ -112,10 +149,14 @@ def build(root):
         raise ValueError(
             f"Replay changed. Compare {output} with {reference} before rebuilding HTML."
         )
+    check_examples(cases)
     document = Path(__file__).with_name("report.html").read_text()
+    document = document.replace("{{OLD_AUDIO}}", base64.b64encode(previous).decode())
     document = document.replace("<!--TIMING-->", "".join(cards)).replace(
         "<!--AUDIO-->", "".join(audio)
     )
+    current = (root / "threex/thin_400.wav").read_bytes()
+    document = document.replace("{{NEW_AUDIO}}", base64.b64encode(current).decode())
     document = document.replace("{{PREVIEW}}", preview(root))
     (root / "Stereo-replay.html").write_text(document)
 
