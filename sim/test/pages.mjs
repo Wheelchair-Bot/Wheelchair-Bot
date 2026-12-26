@@ -1,0 +1,80 @@
+// Check the static site bundle or the public Pages URL supplied on the command line.
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+
+const url = process.argv[2] || new URL("../../dist/pages/index.html", import.meta.url).href;
+const browser = await chromium.launch({
+  args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"],
+});
+mkdirSync("../dist", { recursive: true });
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (e) => { if (e.type() === "error") console.log(e.text().slice(0, 200)); });
+  await page.addInitScript(() => {
+    const AudioElement = window.Audio;
+    window.Audio = class extends AudioElement {
+      constructor(...args) {
+        super(...args);
+        window.cueAudio = this;
+      }
+    };
+  });
+  const response = await page.goto(url);
+  assert.ok(response.ok());
+  console.log("Browser loaded", page.url());
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector("canvas");
+    const gl = canvas?.getContext("webgl2");
+    if (!gl) return document.getElementById("views").hidden;
+    const rgba = new Uint8Array(4);
+    gl.readPixels(gl.drawingBufferWidth / 2, gl.drawingBufferHeight / 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+    return rgba[3] > 0;
+  });
+  const shot = name => page.screenshot({ path: "../dist/pages-" + name + ".png" });
+  await shot("desktop");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => window.cueAudio?.currentTime > 0 && !window.cueAudio.paused);
+  await page.getByRole("button", { name: "Watch video" }).click();
+  await page.waitForFunction(() => {
+    const video = document.querySelector("video");
+    return video.error || video.currentTime > 0.2;
+  }, null, { timeout: 20000 });
+  const result = await page.evaluate(() => {
+    const film = document.querySelector("video");
+    return { duration: film.duration, width: film.videoWidth, paused: film.paused,
+      error: film.error?.message, cuePaused: window.cueAudio.paused };
+  });
+  console.log(result);
+  assert.equal(result.error, undefined);
+  assert.equal(result.duration, 38);
+  assert.equal(result.width, 1920);
+  assert.ok(!result.paused && result.cuePaused);
+  assert.equal(await page.innerText("#status"), "Paused");
+  await shot("film");
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.querySelector("video").paused);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(400);
+  await shot("mobile");
+  await page.keyboard.press("p");
+  await page.waitForFunction(() => !document.querySelector("video").paused);
+  await shot("mobile-film");
+  assert.match(await page.textContent("#movie details"), /Stop\. Path blocked\./);
+  await page.click("#tryDemo");
+  await page.waitForFunction(() => !window.cueAudio.paused);
+  assert.ok(await page.evaluate(() => document.querySelector("video").paused));
+  assert.equal(await page.innerText("#status"), "Demo");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.innerText("#status"), "Stopped");
+  for (const width of [320, 360, 390, 680, 768, 920, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 820 });
+    assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), "width " + width);
+  }
+  assert.deepEqual(errors, []);
+  console.log("Verified video, spoken cues, pause, restart, stop and responsive layout.");
+} finally {
+  await browser.close();
+}

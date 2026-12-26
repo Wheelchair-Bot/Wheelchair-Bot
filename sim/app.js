@@ -254,6 +254,26 @@ $("play").onclick = play;
 $("reset").onclick = () => reset();
 $("stop").onclick = () => interrupt(true);
 $("help").onclick = () => openPanel("guide");
+if (HOSTED) {
+  const movie = $("movie");
+  const film = $("film");
+  $("watch").onclick = () => {
+    openPanel("movie");
+    if (film.ended) film.currentTime = 0;
+    // Native controls and a direct file link stay available if autoplay is blocked.
+    film.play().catch(() => film.focus());
+  };
+  movie.onclose = () => {
+    film.pause();
+    $("play").focus({ preventScroll: true });
+  };
+  $("tryDemo").onclick = () => {
+    film.pause();
+    movie.close();
+    play();
+    $("play").scrollIntoView({ block: "nearest" });
+  };
+}
 $("listen").onclick = () => {
   $("guide").close();
   if (!voice) setVoice(true);
@@ -435,6 +455,7 @@ window.addEventListener("keydown", (e) => {
     $("route").selectedIndex = Number(k.slice(-1)) - 1;
     $("route").onchange();
   }
+  if (HOSTED && k === "KeyP") $("watch").click();
   if (k === "KeyR") setVoice(true);
   if (k === "KeyV") setVoice(!voice);
   if (k === "Home") {

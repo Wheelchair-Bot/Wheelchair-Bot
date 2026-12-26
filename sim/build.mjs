@@ -1,7 +1,8 @@
 import { build } from "esbuild";
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import { copyFileSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
+const hosted = process.argv.includes("--pages");
 const read = (name) => readFileSync(name, "utf8");
 const voice = Object.fromEntries(
   readdirSync("audio")
@@ -18,16 +19,46 @@ const { outputFiles } = await build({
   minify: true,
   write: false,
   bundle: true,
-  define: { VOICE_FILES: JSON.stringify(voice) },
+  define: { HOSTED: String(hosted), VOICE_FILES: JSON.stringify(voice) },
   legalComments: "inline",
 });
-const html = read("index.html")
-  .replace("/*INLINE*/", () => read("styles.css"))
+let template = read("index.html");
+let styles = read("styles.css");
+let watch = "";
+let video = "";
+if (hosted) {
+  const transcript = read("../media/Wheelchair-Bot.srt")
+    .trim()
+    .split(/\r?\n\r?\n/)
+    .map((cue) => cue.split(/\r?\n/).slice(2).join(" "))
+    .join(" ")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;");
+  template = template
+    .replace("media-src data:", "media-src 'self' data:")
+    .replace("<dt>Enter</dt>", "<dt>P</dt><dd>Watch the overview video</dd>\n      <dt>Enter</dt>")
+    .replace("<title>", '<meta name="description" content="Listen to turns and obstacle warnings in a virtual apartment. Play the power chair simulator or watch the 38-second overview.">\n  <title>');
+  styles += read("video.css");
+  watch = '    <button id="watch" aria-keyshortcuts="P" aria-haspopup="dialog"><i data-icon="play"></i>Watch video</button>\n';
+  video = read("video.html").replace("<!--TRANSCRIPT-->", () => transcript);
+}
+const html = template
+  .replace("<!--WATCH-->", () => watch)
+  .replace("<!--VIDEO-->", () => video)
+  .replace("/*INLINE*/", () => styles)
   .replace("/*APP*/", () => outputFiles[0].text.replaceAll("</script", "<\\/script"))
   .replace(
     "</html>",
     () => "<!-- Three.js\n" + read("node_modules/three/LICENSE") + "-->\n</html>",
   );
-mkdirSync("../media", { recursive: true });
-writeFileSync("../media/Wheelchair-Bot.html", html);
-console.log("Built media/Wheelchair-Bot.html");
+const destination = hosted ? "../dist/pages" : "../media";
+mkdirSync(destination, { recursive: true });
+if (hosted) {
+  for (const name of ["Wheelchair-Bot.mp4", "Wheelchair-Bot.srt"]) {
+    copyFileSync("../media/" + name, destination + "/" + name);
+  }
+  writeFileSync(destination + "/.nojekyll", "");
+}
+const file = destination + (hosted ? "/index.html" : "/Wheelchair-Bot.html");
+writeFileSync(file, html);
+console.log("Built " + file);

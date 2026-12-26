@@ -4,9 +4,9 @@ Practice listening for turns and obstacle warnings in a virtual apartment. Pick 
 
 **Simulation only.** The browser cannot see your surroundings, warn about real obstacles or control a wheelchair. Keep the project separate from a rider’s controls. No chair or comma device is needed for practice.
 
-[Open the simulator file](media/Wheelchair-Bot.html) · [Watch the 38-second demo](media/Wheelchair-Bot.mp4) · [Read the captions](media/Wheelchair-Bot.srt) · [Quick start](QUICKSTART.md)
+[Launch the simulator and video](https://wheelchair-bot.github.io/Wheelchair-Bot/) · [Offline simulator](media/Wheelchair-Bot.html) · [Watch the 38-second demo](media/Wheelchair-Bot.mp4) · [Read the captions](media/Wheelchair-Bot.srt) · [Quick start](QUICKSTART.md)
 
-On GitHub, download the raw HTML file and open it locally in a browser. All the audio, graphics and chair sizes are inside that file. Press **Enter** to hear the first route. For an obstacle warning, press **2** then **Enter**. Use **R** to repeat the last cue and **Escape** to stop.
+On the [live site](https://wheelchair-bot.github.io/Wheelchair-Bot/), select **Play demo** or **Watch video**. For offline use, download the raw HTML file on GitHub and open it locally in a browser. All the audio, graphics and chair sizes are inside that file. Press **Enter** to hear the first route. For an obstacle warning, press **2** then **Enter**. Use **R** to repeat the last cue and **Escape** to stop.
 
 ![A blue virtual wheelchair follows a dashed route through an apartment doorway. A large voice guidance panel and the play and steering controls sit alongside the room.](media/practice.png)
 

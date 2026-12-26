@@ -1,0 +1,18 @@
+  <dialog id="movie" aria-labelledby="movieTitle">
+    <div class="row">
+      <h2 id="movieTitle">Video overview</h2>
+      <button type="button" data-close>Close</button>
+    </div>
+    <video id="film" aria-label="Wheelchair Bot overview with narration and visible captions, 38 seconds"
+      controls playsinline preload="none" src="Wheelchair-Bot.mp4"></video>
+    <div class="row movieLinks">
+      <span>38 seconds · Captioned</span>
+      <a href="Wheelchair-Bot.mp4">Open video</a>
+    </div>
+    <details>
+      <summary>Read transcript</summary>
+      <p><!--TRANSCRIPT--></p>
+      <a href="Wheelchair-Bot.srt" download>Download captions</a>
+    </details>
+    <button class="primary" id="tryDemo"><i data-icon="play"></i>Play simulator demo</button>
+  </dialog>

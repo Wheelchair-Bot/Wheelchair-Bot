@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "pages": "node build.mjs --pages",
     "test": "node --test test/*.test.js",
     "smoke": "node test/browser.mjs",
+    "smoke:pages": "node test/pages.mjs",
     "film": "node promo/render.mjs"
   },
   "dependencies": {

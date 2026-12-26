@@ -1,0 +1,66 @@
+#watch {
+  margin-left: auto;
+  border-radius: 24px;
+  color: var(--blue);
+  border-color: var(--blue);
+  min-height: 45px;
+  white-space: nowrap;
+}
+#watch:hover {
+  background: var(--soft);
+}
+#movie {
+  width: min(940px, 95vw);
+  max-height: 95dvh;
+  padding: clamp(14px, 3vw, 24px);
+}
+#movie h2 {
+  font-size: clamp(1.05rem, 4vw, 1.42rem);
+}
+#film {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 60dvh;
+  margin: 16px auto 4px;
+  border-radius: 12px;
+  background: #10274a;
+}
+.movieLinks {
+  gap: 8px;
+  flex-wrap: wrap;
+  color: var(--muted);
+}
+#movie a, #movie summary {
+  color: var(--blue);
+  font-weight: 650;
+  cursor: pointer;
+  padding-block: 12px;
+}
+#movie p {
+  margin: 0 0 12px;
+  color: var(--ink);
+}
+#tryDemo {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 16px;
+}
+@media (max-width: 1030px) {
+  h1 span { display: none; }
+  header { flex-wrap: wrap; }
+}
+@media (max-width: 780px) {
+  nav { flex-basis: 100%; justify-content: center; }
+  header { gap: 8px; padding: 10px 12px; }
+}
+@media (max-width: 480px) {
+  h1 { font-size: 1.09rem; gap: 6px; }
+  #watch { padding-inline: 12px; gap: 5px; }
+  #watch svg { width: 18px; }
+}
+@media (max-width: 360px) {
+  #watch i { display: none; }
+  #watch { padding-inline: 9px; }
+  .mark { width: 28px; height: 28px; }
+}

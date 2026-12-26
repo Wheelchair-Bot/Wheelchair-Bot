@@ -142,6 +142,8 @@ jobs:
       - run: git diff --exit-code -- ../media/Wheelchair-Bot.html
       - run: npx playwright install --with-deps chromium
       - run: npm run smoke
+      - run: npm run pages
+      - run: npm run smoke:pages
 
   safety-tests:
     # Hard gate: safety-marked tests MUST pass on every commit.

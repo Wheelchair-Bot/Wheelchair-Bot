@@ -6,6 +6,14 @@
 
 The 3D room, furnishings, chair and camera animation are generated in code. The video uses the simulator's motion engine with selected viewpoints, time compression and enlarged controls for legibility. It depicts simulated behavior. The spoken clips, narration and instrumental backing were generated with OpenAI Sound. The browser contains the English cue clips and no music. Three.js license information is embedded in the standalone HTML.
 
+## GitHub Pages
+
+[The live simulator and video](https://wheelchair-bot.github.io/Wheelchair-Bot/) share a page. The hosted build adds a video dialog, a transcript and the **P** shortcut. The video loads on demand. Opening it pauses simulation and voice guidance.
+
+From the repository root, run `npm --prefix sim run pages` after installing the dependencies below. Run `npm --prefix sim run smoke:pages` to check the hosted build locally. Append `-- https://wheelchair-bot.github.io/Wheelchair-Bot/` to test the public site instead.
+
+Pages serves the root of the separate `gh-pages` branch. Publish the four generated files from `dist/pages/` including `.nojekyll` when updating that branch. The source branch and the standalone offline HTML remain separate from the published site.
+
 ## Rebuilding the visuals
 
 With Node 22, Chromium installed through Playwright, and FFmpeg available, start in the repository root.
