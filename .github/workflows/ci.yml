@@ -10,8 +10,9 @@ permissions:
   contents: read
 
 jobs:
+  # Python 3.9 and the pinned Playwright release both require the older image.
   test-emulator-and-packages:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python-version: ['3.9', '3.10', '3.11']
@@ -57,7 +58,7 @@ jobs:
         fail_ci_if_error: false
 
   test-backend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python-version: ['3.9', '3.10', '3.11']
@@ -127,7 +128,7 @@ jobs:
       run: npm run build
 
   offline-simulator:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: sim
