@@ -5,6 +5,7 @@
 | [sim](../sim) | Offline browser practice app, scene, cues, tests and promo source |
 | [media](../media) | Finished HTML, video, captions, preview and reproduction notes |
 | [src/wheelchair](../src/wheelchair) | Python emulator, camera timing adapter and command line |
+| [src/wheelchair/live](../src/wheelchair/live) | [Stationary depth and speech prototype](live-depth.md) for a laptop or a comma receiver |
 | [wheelchair/wheelchairs/profiles.json](../src/wheelchair/wheelchairs/profiles.json) | Shared chair sizes, provenance and group examples |
 | [src/tests](../src/tests) | Emulator, timing and profile tests |
 | [tests](../tests) | Compatibility and WebRTC tests |

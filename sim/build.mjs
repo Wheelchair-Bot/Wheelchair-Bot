@@ -36,6 +36,7 @@ if (hosted) {
     .replaceAll("<", "&lt;");
   template = template
     .replace("media-src data:", "media-src 'self' data:")
+    .replace("<!--BENCH-->", () => read("bench.html"))
     .replace("<dt>Enter</dt>", "<dt>P</dt><dd>Watch the overview video</dd>\n      <dt>Enter</dt>")
     .replace("<title>", '<meta name="description" content="Listen to turns and obstacle warnings in a virtual apartment. Play the power chair simulator or watch the 38-second overview.">\n  <title>');
   styles += read("video.css");
@@ -43,6 +44,7 @@ if (hosted) {
   video = read("video.html").replace("<!--TRANSCRIPT-->", () => transcript);
 }
 const html = template
+  .replace("<!--BENCH-->", "")
   .replace("<!--WATCH-->", () => watch)
   .replace("<!--VIDEO-->", () => video)
   .replace("/*INLINE*/", () => styles)
@@ -54,7 +56,7 @@ const html = template
 const destination = hosted ? "../dist/pages" : "../media";
 mkdirSync(destination, { recursive: true });
 if (hosted) {
-  for (const name of ["Wheelchair-Bot.mp4", "Wheelchair-Bot.srt"]) {
+  for (const name of ["Wheelchair-Bot.mp4", "Wheelchair-Bot.srt", "Wheelchair-Bot-bench.zip", "bench-warnings.wav"]) {
     copyFileSync("../media/" + name, destination + "/" + name);
   }
   writeFileSync(destination + "/.nojekyll", "");

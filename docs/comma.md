@@ -1,5 +1,7 @@
 # comma camera timing replay
 
+For the separate OAK-D Lite pipeline with detection and speech on a laptop, comma 3X or comma four, see [Live depth and spoken warnings](live-depth.md). This page only describes the simulator timing adapter.
+
 This is a receive-only timing experiment for a simulator. It does not process camera images, find objects, calculate routes in the real world, steer, brake, publish control messages or connect to wheelchair wiring. All obstacle warnings describe the virtual apartment.
 
 ## Listen without a device

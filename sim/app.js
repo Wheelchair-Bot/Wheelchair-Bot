@@ -255,6 +255,11 @@ $("reset").onclick = () => reset();
 $("stop").onclick = () => interrupt(true);
 $("help").onclick = () => openPanel("guide");
 if (HOSTED) {
+  const warnings = $("warnings");
+  $("guide").addEventListener("close", () => warnings.pause());
+  $("bench").addEventListener("toggle", () => {
+    if (!$("bench").open) warnings.pause();
+  });
   const movie = $("movie");
   const film = $("film");
   $("watch").onclick = () => {

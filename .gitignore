@@ -242,3 +242,6 @@ rlog.bz2
 *.rlog.bz2
 /timing*.json
 /wide.json
+
+# Locally measured bench configurations
+*.mount.json

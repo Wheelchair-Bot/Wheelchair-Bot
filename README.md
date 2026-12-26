@@ -2,9 +2,13 @@
 
 **[Launch the live simulator](https://wheelchair-bot.github.io/Wheelchair-Bot/)** · **[Watch the promo video (38 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot.mp4)**
 
+**[Download the stationary testing kit (ZIP, 1.3 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-bench.zip)** · **[Listen to five spoken warnings (WAV, 12 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/bench-warnings.wav)**
+
 Practice listening for turns and obstacle warnings in a virtual apartment. Pick a power chair, set a doorway width and hear the same short cues in a guided demo or while steering with the keyboard.
 
-**Simulation only.** The browser cannot see your surroundings, warn about real obstacles or control a wheelchair. Keep the project separate from a rider’s controls. No chair or comma device is needed for practice.
+**The browser runs a simulation.** It cannot see your surroundings, warn about real obstacles or control a wheelchair. No chair or comma device is needed for practice.
+
+**[Live depth and spoken warnings](docs/live-depth.md)** is a separate Python prototype for stationary, unoccupied bench tests. A Linux laptop hosts an OAK-D Lite. The laptop or an experimental comma 3X or four receiver processes depth and plays voice cues. Both chair setups require measurements. Physical operation remains unverified. Do not rely on it for mobility or connect it to chair controls.
 
 [Quick start](QUICKSTART.md) · [Offline simulator](media/Wheelchair-Bot.html) · [Read the captions](media/Wheelchair-Bot.srt)
 
@@ -19,7 +23,8 @@ For offline use, download the raw HTML file on GitHub and open it locally in a b
 - **Five practice routes** cover a left turn, a delivery box, a stair landing, a narrow doorway and a right turn. A box, drop or blocked doorway stops the simulated chair. Nothing in this software brakes a physical chair.
 - **Speech and accessibility** include prerecorded English directions, repeat, mute, high contrast, keyboard shortcuts, screen reader status updates, touch controls and a floor plan fallback for browsers without WebGL.
 - **Chair sizes** start with the Forcemech Navigator PRO and Foldawheel PW-999UL. [Ten presets](docs/wheelchair-support.md) use published dimensions. Another 39 names use illustrative sizes. Enter measured dimensions for other chairs or accessories. These are simplified rectangles.
-- **comma 3X and comma four** have a [read-only camera timing experiment](docs/comma.md). Try a synthetic outage or import a local timing file. All obstacles and instructions still come from the virtual room.
+- **Camera timing replay** for [comma 3X and comma four](docs/comma.md) uses virtual obstacles in the browser. Try a synthetic outage or import a local timing file.
+- **Stationary depth warnings** use [measured geometry](docs/live-depth.md) for the Forcemech Navigator PRO and Foldawheel PW-999UL. The `wheelchair-live` command includes a synthetic audio check, USB stereo input and an optional SSH receiver.
 - **Python simulation** includes a separate differential drive emulator, simulated proximity sensors, a command-line practice mode and regression tests. It shares the chair catalog with the browser.
 
 ## What remains unverified

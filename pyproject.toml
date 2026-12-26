@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "wheelchair-bot"
 version = "0.1.0"
-description = "Power chair simulation and camera timing replay"
+description = "Power chair simulation, camera timing replay and stationary depth warnings"
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [
@@ -30,11 +30,14 @@ classifiers = [
 wheelchair-controller = "main:main"
 wheelchair-sim = "wheelchair.cli:main"
 wheelchair-comma = "wheelchair.comma:main"
+wheelchair-live = "wheelchair.live.cli:main"
 
 [tool.setuptools.package-data]
 "wheelchair.wheelchairs" = ["profiles.json"]
+"wheelchair.live.audio" = ["*.wav"]
 
 [project.optional-dependencies]
+live = ["numpy>=1.24,<3", "depthai==3.13.0", "sounddevice>=0.5,<1"]
 keyboard = ["keyboard>=0.13.5"]
 rpi = ["RPi.GPIO>=0.7.1"]
 dev = [
