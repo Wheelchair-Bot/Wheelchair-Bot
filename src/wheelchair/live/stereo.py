@@ -116,15 +116,56 @@ def _calibrate(args, params, unit):
 
 
 class StereoAlerts:
-    """Only speak a band after three fresh estimates agree. Never extrapolate."""
+    """Require three fresh matches. Brief dropouts may spare an in-flight phrase only."""
+
+    MISSING_NS = NS // 5
+    RECHECK_NS = NS // 10
+    REARM_NS = NS // 2
 
     def __init__(self):
         self.sequence = -1
         self.stamp = 0
         self.recent = deque(maxlen=3)
         self.uncertain_since = None
+        self.stable_since = None
+        self.spoken = None
+        self.interrupted = False
+        self.retry_after = 0
 
-    def update(self, speaker, sequence: int, stamp: int, surface: Surface | None):
+    def _consensus(self, surface):
+        self.recent.append(surface)
+        if len(self.recent) == 3 and all(self.recent):
+            depths = [item.depth_mm for item in self.recent]
+            if len({item.cue for item in self.recent}) == 1 and max(depths) <= 1.1 * min(depths):
+                return sorted(depths)[1]
+        return None
+
+    def _check_playback(self, speaker, surface, now):
+        if self.spoken is None:
+            return
+        stamp, mm = self.spoken
+        # Hold only the audio, never the measurement. Allow a short gap and
+        # two more 20 Hz samples to confirm an already matching return.
+        age = now - stamp
+        if surface is None:
+            if age < self.MISSING_NS:
+                return
+        elif age < self.MISSING_NS + self.RECHECK_NS and None in self.recent:
+            depths = [mm] + [s.depth_mm for s in self.recent if s is not None]
+            if surface.cue == speaker.last and max(depths) <= 1.1 * min(depths):
+                return
+        # ALSA retains the original PCM in current even after playback.
+        duration = len(speaker.clips[speaker.last]) / (2 * RATE)
+        self.interrupted = bool(speaker.current) and now / NS - speaker.last_at < duration
+        speaker.cancel()
+        self.spoken = None
+
+    @staticmethod
+    def _fits(speaker, cue, now, end):
+        # Leave headroom for callback scheduling before the end announcement.
+        return not end or end - now >= len(speaker.clips[cue]) * NS // (2 * RATE) + NS // 10
+
+    def update(self, speaker, sequence: int, stamp: int, surface: Surface | None, *, end=0):
         now = boot_ns()
         if (
             sequence <= self.sequence
@@ -132,26 +173,45 @@ class StereoAlerts:
             or not 0 <= now - stamp <= FRAME_LIMIT_NS
             or (self.stamp and stamp - self.stamp > FRAME_LIMIT_NS)
         ):
+            speaker.cancel()
             raise SensorError("Stale or out-of-order stereo results")
         self.sequence, self.stamp = sequence, stamp
-        speaker.check()
-        self.recent.append(surface)
-        if len(self.recent) == 3 and all(self.recent):
-            depths = [item.depth_mm for item in self.recent]
-            if len({item.cue for item in self.recent}) == 1 and max(depths) <= 1.1 * min(depths):
-                self.uncertain_since = None
-                cue = surface.cue
-                if now / NS - speaker.last_at >= (5 if speaker.last == cue else 2.5):
-                    speaker.say(cue, now / NS)
-                return sorted(depths)[1]
+        try:
+            speaker.check()
+            # Validate each reading even before there are three samples.
+            cue = surface.cue if surface is not None else None
+        except (RuntimeError, SensorError):
+            speaker.cancel()
+            raise
+        mm = self._consensus(surface)
+        if mm is not None:
+            if self.stable_since is None:
+                self.stable_since = now
+            if self.spoken is not None:
+                self.spoken = stamp, mm
+            if self.interrupted and now - self.stable_since < self.REARM_NS:
+                return mm
+            self.uncertain_since = None
+            # Allow one early restart after cancellation, based only on
+            # fresh stable evidence. Never resume a partial phrase.
+            retry = self.interrupted and speaker.last == cue and now >= self.retry_after
+            ready = now / NS - speaker.last_at >= (5 if speaker.last == cue else 2.5)
+            if (retry or ready) and self._fits(speaker, cue, now, end):
+                if retry and not ready:
+                    self.retry_after = now + 5 * NS
+                speaker.say(cue, now / NS)
+                self.interrupted = False
+                self.spoken = stamp, mm
+            return mm
+        self.stable_since = None
         if self.uncertain_since is None:
             self.uncertain_since = now
-            if speaker.last in ("stereoNear", "stereoMid", "stereoFar"):
-                speaker.cancel()
+        self._check_playback(speaker, surface, now)
         if (
             now - self.uncertain_since >= NS
             and speaker.last != "noDepth"
             and (speaker.last != "stereoTest" or now / NS - speaker.last_at >= 2.1)
+            and self._fits(speaker, "noDepth", now, end)
         ):
             speaker.say("noDepth", now / NS)
         return None
@@ -167,9 +227,9 @@ def _monitor(reader, params, speaker, seconds, reference_mm):
         now = boot_ns()
         if message is None or (end and now >= end):
             break
-        mm = alerts.update(speaker, *message)
         if not end:
             end = now + seconds * NS
+        mm = alerts.update(speaker, *message, end=end)
         deadline = alerts.stamp + FRAME_LIMIT_NS
         age = (now - alerts.stamp) / 1e6
         max_age = max(max_age, age)

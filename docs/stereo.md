@@ -42,7 +42,7 @@ sh run.sh run --chair navigator_pro --start-camera --seconds 30 --reference-mm 7
 sh run.sh run --chair pw_999ul --start-camera --seconds 30 --reference-mm 750
 ```
 
-The profile labels the Forcemech Navigator PRO or Foldawheel PW-999UL. **Depth starts at the camera, not the footrests.** Neither the chair footprint nor the floor is subtracted. The app reports one textured surface, which can be a floor, wall or background behind a missed object. The reference value is used only to score the estimates. Omit it for a scene with multiple surfaces. End a test with Ctrl+C.
+The profile labels the Forcemech Navigator PRO or Foldawheel PW-999UL. **Depth starts at the camera.** The reference does not account for footrest position. Neither the chair footprint nor the floor is subtracted. The app reports one textured surface, which can be a floor, wall or background behind a missed object. The reference value is used only to score the estimates. Omit it for a scene with multiple surfaces. End a test with Ctrl+C.
 
 | Estimated axial depth | Spoken prompt |
 | --- | --- |
@@ -51,7 +51,9 @@ The profile labels the Forcemech Navigator PRO or Foldawheel PW-999UL. **Depth s
 | 1000 to 2000 mm | One to two meters. |
 | Sustained uncertainty or detected fault, when audio works | Distance unavailable. |
 
-These are test bands. Actual measurable coverage can be much smaller. Three successive samples must agree within 10% in the same band. Repeats are limited to once every five seconds, with at least 2.5 seconds between different range cues. The app announces sustained uncertainty once and may be silent during short gaps. Power or audio loss can also be silent.
+These are test bands. Actual measurable coverage can be much smaller. Three successive samples must agree within 10% in the same band. A completed phrase normally repeats after at least five seconds, with at least 2.5 seconds between different range cues. The app announces sustained uncertainty once and may be silent during short gaps.
+
+A missing match immediately removes the distance estimate. A phrase already playing can continue across a gap shorter than 200 ms from the last confirmed frame, with up to another 100 ms to check matching readings as they return. Conflicting results or a detected camera fault cancel the range cue. After interruption, half a second of consistent results can trigger one early same-band restart from the beginning per five seconds. New warnings need time to finish before the planned end of the test. Power or audio loss can also be silent.
 
 Repeat with several independently measured distances and lighting conditions on **each** setup. Record the reference, stable sample fraction, median and 95th-percentile absolute errors, oldest result age, any missed or wrong bands and observed delay until audible speech. Error statistics exclude unavailable samples. Result age excludes speaker delay. No readings at all are a failed test. Check side edges, low targets and occlusion separately. The central overlap can miss footrest-height objects, drop-offs, steps, thin poles, glass, plain walls and repeating textures. No result establishes clearance.
 
@@ -59,7 +61,9 @@ Repeat with several independently measured distances and lighting conditions on 
 
 The [openpilot lens profiles](https://github.com/commaai/openpilot/blob/master/openpilot/common/transformations/camera.py) provide starting values for 1928 × 1208 and 1344 × 760 streams. The software pairs equal frame IDs and requires start times within [1.1 ms](https://github.com/commaai/openpilot/blob/master/openpilot/system/camerad/test/test_camerad.py). Frame starts alone cannot establish identical exposures. Bad geometry, repeated images, stale results or an interrupted stream stop the session. A separate process supervises the camera worker with a 600 ms freshness limit after startup.
 
-Only the observed central regions are rectified. The matcher uses [OpenCV StereoSGBM](https://docs.opencv.org/4.x/d2/d85/classcv_1_1StereoSGBM.html), a reverse match, local texture and correlation, neighboring support and an ambiguity check. It divides focal length in pixels times fitted lens separation in millimeters by disparity in pixels. Five pixels is the minimum accepted disparity. This cannot identify an object or prove which surface is nearest in the real scene.
+Dim frames need contrast distributed across both views. The reader checks the original brightness data and rejects dark, uniform or glare-dominated inputs that fail its checks. When both rectified views are dim the matcher applies the same bounded contrast curve to both. This cannot recover missing detail. Calibration still uses the original brightness data.
+
+Only the observed central regions are rectified. The matcher uses [OpenCV StereoSGBM](https://docs.opencv.org/4.x/d2/d85/classcv_1_1StereoSGBM.html), a reverse match, local texture and correlation, neighboring support and an ambiguity check. It divides focal length in pixels times fitted lens separation in millimeters by disparity in pixels. Five pixels is the minimum accepted disparity. A separate search for upright textured strips requires at least 24 consistent disparity samples and three adjacent 4 × 16 pixel patches with unique matches in both directions. It checks those patches before smoothing to avoid blurring a thin target into its background. These are pixels on the rectified 400 × 240 grid. There is no guaranteed minimum detectable object size. This cannot identify an object or prove which surface is nearest in the real scene.
 
 From the source checkout on a development machine, use Python 3.11 or 3.12. The build command downloads missing pinned ARM64 wheels and verifies their SHA-256 hashes. Subsequent builds can omit `--download` with the cache present.
 
@@ -70,4 +74,4 @@ python -m pytest src/tests/test_stereo*.py
 python scripts/build_stereo.py --download
 ```
 
-The output is `dist/Wheelchair-Bot-stereo.zip`. The single-camera and indoor replay kits are separate. The automated tests use generated targets. They cannot establish on-device speed, actual lens spacing, accuracy, recognition of hazards or suitability for human use.
+The output is `dist/Wheelchair-Bot-stereo.zip`. The single-camera and indoor replay kits are separate. The replay tests use recorded road scenes and digitally added targets. They cannot establish on-device speed, actual lens spacing, accuracy, recognition of hazards or suitability for human use.
