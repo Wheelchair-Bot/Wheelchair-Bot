@@ -110,7 +110,7 @@ try {
   await stereo.locator("summary").click();
   assert.match(await stereo.innerText(), /Distance unavailable/);
   assert.equal(await stereo.locator("a").first().getAttribute("href"), "Stereo-voice.wav");
-  assert.equal(await stereo.getByRole("link", { name: /Download standalone stereo/ }).getAttribute("href"), "Wheelchair-Bot-stereo.zip");
+  assert.equal(await stereo.getByRole("link", { name: /Download standalone stereo kit v2/ }).getAttribute("href"), "Wheelchair-Bot-stereo.zip");
   const board = stereo.getByRole("link", { name: /calibration checkerboard/ });
   const [target] = await Promise.all([page.waitForEvent("popup"), board.click()]);
   await target.waitForLoadState();
@@ -127,6 +127,7 @@ try {
   await paired.locator("summary").click();
   assert.equal(await paired.locator("a").first().getAttribute("href"), "Stereo-replay.html");
   assert.equal(await paired.locator("a").nth(1).getAttribute("href"), "Stereo-replay.html#warnings");
+  assert.equal(await paired.getByRole("link", { name: /Compare the interrupted/ }).getAttribute("href"), "Stereo-replay.html#comparison");
   assert.equal(await paired.locator("a").last().getAttribute("href"), "Stereo-replay.wav");
   await paired.locator("audio").evaluate(audio => audio.play());
   await page.waitForFunction(() => document.querySelector("#stereoReplayVoice").currentTime > 0 && document.querySelector("#stereoVoice").paused);
@@ -172,6 +173,7 @@ try {
     assert.equal(await page.evaluate(() => [...document.querySelectorAll("audio")].filter(a => !a.paused).length), 1);
   }
   assert.match(await page.innerText("#examples .clip:has-text('3X · thin')"), /Under half a meter/);
+  assert.equal(await page.locator("#comparison").count(), 1);
   const previous = page.getByLabel("Previous 3X interrupted warning");
   const updated = page.getByLabel("Updated 3X complete warning");
   await previous.evaluate(a => a.play());
