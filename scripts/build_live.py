@@ -1,4 +1,4 @@
-"""Build a portable depth receiver for a bench comma with NumPy and sounddevice."""
+"""Build the Python app shared by the depth receiver and standalone camera bench."""
 
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile

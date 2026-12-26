@@ -92,6 +92,16 @@ def main(argv=None) -> int:
     demo.add_argument("--text-only", action="store_true", help="Skip audio in the demo")
     oak = modes.add_parser("oak", help="Stationary USB OAK-D Lite bench only")
     oak.add_argument("--mount", required=True, type=Path, help="Measured JSON bench geometry")
+    native = modes.add_parser("native", help="Standalone comma camera and speaker bench")
+    native.add_argument("--chair", choices=CHAIRS, required=True)
+    native.add_argument("--camera", choices=("wide", "narrow"), default="wide")
+    native.add_argument("--seconds", type=int, default=60, help="Test duration, 5 to 900 seconds")
+    native.add_argument(
+        "--start-camera", action="store_true", help="Launch only camerad on an idle bench device"
+    )
+    native.add_argument(
+        "--model", type=Path, default=Path("yolox_nano.onnx"), help="Local YOLOX-Nano ONNX file"
+    )
     for mode in (demo, oak):
         mode.add_argument(
             "--comma", metavar="HOST", help="Run detection and speech on a bench comma"
@@ -104,6 +114,13 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        if args.mode == "native":
+            from .native import run_native
+
+            if not 5 <= args.seconds <= 900:
+                parser.error("Choose a duration between 5 and 900 seconds")
+            run_native(args, device_name())
+            return 0
         if args.mode == "demo":
             width = math.ceil(PROFILES[args.chair].width * 1000)
             return run(Mount(args.chair, width, 750, 150, 0, 0), True, args.text_only, args.comma)

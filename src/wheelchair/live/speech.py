@@ -63,8 +63,9 @@ class AlsaPlayer:
 
 
 class Speaker:
-    def __init__(self, text_only=False):
-        self.clips = {key: load_clip(key) for key in WORDS}
+    def __init__(self, text_only=False, words=WORDS):
+        self.words = words
+        self.clips = {key: load_clip(key) for key in words}
         self.text_only = text_only
         self.current = b""
         self.stream = None
@@ -117,13 +118,16 @@ class Speaker:
         if self.alsa:
             self.alsa.play(self.current)
         self.last, self.last_at = key, now
-        print(WORDS[key], file=sys.stderr, flush=True)
+        print(self.words[key], file=sys.stderr, flush=True)
 
-    def update(self, obstacle: Obstacle | None, now: float):
+    def check(self):
         if self.alsa:
             self.alsa.check()
         if self.underflow or (self.stream is not None and not self.stream.active):
             raise RuntimeError("Warnings unavailable. Audio output interrupted")
+
+    def update(self, obstacle: Obstacle | None, now: float):
+        self.check()
         if obstacle is None:
             return
         key = obstacle.cue

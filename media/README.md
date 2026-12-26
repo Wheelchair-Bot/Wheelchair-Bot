@@ -3,6 +3,7 @@
 - [Wheelchair-Bot.html](Wheelchair-Bot.html) is a standalone offline build. Download and open the file in a browser. [Source](../sim/app.js) and [build instructions](../README.md#development) are included.
 - [Wheelchair-Bot.mp4](Wheelchair-Bot.mp4) is a 38-second, 1920 × 1080 film at 24 frames per second with stereo narration, example cues, original music and visible captions. A separate [SRT transcript](Wheelchair-Bot.srt) is available. Avoid displaying both sets of captions at once.
 - [The preview](practice.png) shows the browser app at the start of the living room demo.
+- [Standalone comma testing kit](Wheelchair-Bot-comma.zip) includes the detector, ARM64 runtimes and [bench guide](../docs/standalone.md). The [14-second voice preview](Comma-camera-prompts.wav) plays all six camera prompts, including both possible endings.
 - [Spoken warning preview](bench-warnings.wav) plays the five bench cues, ending with a simulated loss of camera data.
 - [Linux testing kit](Wheelchair-Bot-bench.zip) includes the same recording, the Python receiver, dependencies list, setup guide and blank measurement templates for both chairs. See [stationary testing limits](../docs/live-depth.md).
 
@@ -14,7 +15,9 @@ The 3D room, furnishings, chair and camera animation are generated in code. The 
 
 From the repository root, run `npm --prefix sim run pages` after installing the dependencies below. Run `npm --prefix sim run smoke:pages` to check the hosted build locally. Append `-- https://wheelchair-bot.github.io/Wheelchair-Bot/` to test the public site instead.
 
-Pages serves the root of the separate `gh-pages` branch. Publish the six generated files from `dist/pages/` including `.nojekyll` when updating that branch. The hosted **Help** dialog includes the warning player, transcript and testing kit download. The standalone offline simulator remains separate.
+Pages serves the root of the separate `gh-pages` branch. Publish the contents of `dist/pages/` including `.nojekyll` when updating that branch. The hosted **Help** dialog includes both voice players, transcripts and kit downloads. The standalone offline simulator remains separate.
+
+To update the standalone kit, follow the [build instructions](../docs/navigation-models.md#build-the-offline-package), copy `Wheelchair-Bot-comma.zip` and `Comma-camera-prompts.wav` from `dist/` to `media/` together, then rebuild and check Pages.
 
 ## Rebuilding the visuals
 

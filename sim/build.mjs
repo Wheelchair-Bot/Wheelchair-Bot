@@ -56,7 +56,11 @@ const html = template
 const destination = hosted ? "../dist/pages" : "../media";
 mkdirSync(destination, { recursive: true });
 if (hosted) {
-  for (const name of ["Wheelchair-Bot.mp4", "Wheelchair-Bot.srt", "Wheelchair-Bot-bench.zip", "bench-warnings.wav"]) {
+  for (const name of [
+    "Wheelchair-Bot.mp4", "Wheelchair-Bot.srt",
+    "Wheelchair-Bot-bench.zip", "bench-warnings.wav",
+    "Wheelchair-Bot-comma.zip", "Comma-camera-prompts.wav",
+  ]) {
     copyFileSync("../media/" + name, destination + "/" + name);
   }
   writeFileSync(destination + "/.nojekyll", "");

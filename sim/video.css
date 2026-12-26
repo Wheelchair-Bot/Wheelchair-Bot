@@ -31,16 +31,16 @@
   flex-wrap: wrap;
   color: var(--muted);
 }
-#movie a, #movie summary, #bench a, #bench summary {
+#movie a, #movie summary, #guide a, #guide summary {
   color: var(--blue);
   font-weight: 650;
   cursor: pointer;
   padding-block: 12px;
 }
-#bench a {
+#guide a {
   display: inline-block;
 }
-#warnings {
+#guide audio {
   width: 100%;
   display: block;
 }
