@@ -1,7 +1,7 @@
 // Check the static site bundle or the public Pages URL supplied on the command line.
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, statSync } from "node:fs";
 
 const url = process.argv[2] || new URL("../../dist/pages/index.html", import.meta.url).href;
 const browser = await chromium.launch({
@@ -80,14 +80,33 @@ try {
   await page.locator("#warnings").evaluate((audio) => audio.play());
   await page.waitForFunction(() => document.querySelector("#warnings").currentTime > 0);
   assert.equal(await page.locator("#warnings").evaluate((audio) => audio.duration), 11.75);
+  const standalone = page.locator("#commaBench");
+  await standalone.locator("summary").click();
+  assert.match(await standalone.innerText(), /Camera warnings unavailable\./);
+  const voice = standalone.getByLabel("Six comma camera prompts, 14 seconds");
+  assert.equal(await standalone.getByRole("link", { name: /Open camera/ }).getAttribute("href"), "Comma-camera-prompts.wav");
+  await voice.evaluate((audio) => audio.play());
+  await page.waitForFunction(() => document.querySelector("#cameraPrompts").currentTime > 0 && document.querySelector("#warnings").paused);
+  assert.equal(await voice.evaluate((audio) => audio.duration), 13.715);
+  await standalone.locator("summary").click();
+  await page.waitForFunction(() => document.querySelector("#cameraPrompts").paused);
+  await standalone.locator("summary").click();
+  const cameraKit = standalone.getByRole("link", { name: /Download standalone comma kit/ });
+  const filename = "Wheelchair-Bot-comma.zip";
+  assert.equal(await cameraKit.getAttribute("href"), filename);
+  const [archive] = await Promise.all([page.waitForEvent("download"), cameraKit.click()]);
+  assert.equal(await archive.failure(), null);
+  assert.equal(archive.suggestedFilename(), filename);
+  assert.equal(statSync(await archive.path()).size, statSync("../media/" + filename).size);
+  await voice.evaluate((audio) => audio.play());
   await page.keyboard.press("Escape");
-  await page.waitForFunction(() => document.querySelector("#warnings").paused);
+  await page.waitForFunction(() => [...document.querySelectorAll("#guide audio")].every((audio) => audio.paused));
   for (const width of [320, 360, 390, 680, 768, 920, 1024, 1280]) {
     await page.setViewportSize({ width, height: 820 });
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), "width " + width);
   }
   assert.deepEqual(errors, []);
-  console.log("Verified video, speech, kit download, preview playback, controls and layout.");
+  console.log("Verified video, speech, both kit downloads, both previews, controls and layout.");
 } finally {
   await browser.close();
 }

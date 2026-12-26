@@ -255,10 +255,16 @@ $("reset").onclick = () => reset();
 $("stop").onclick = () => interrupt(true);
 $("help").onclick = () => openPanel("guide");
 if (HOSTED) {
-  const warnings = $("warnings");
-  $("guide").addEventListener("close", () => warnings.pause());
-  $("bench").addEventListener("toggle", () => {
-    if (!$("bench").open) warnings.pause();
+  const previews = all("#guide audio");
+  $("guide").addEventListener("close", () => previews.forEach((audio) => audio.pause()));
+  previews.forEach((audio) => {
+    const panel = audio.closest("details");
+    panel.addEventListener("toggle", () => {
+      if (!panel.open) audio.pause();
+    });
+    audio.addEventListener("play", () => {
+      for (const other of previews) if (other !== audio) other.pause();
+    });
   });
   const movie = $("movie");
   const film = $("film");
