@@ -66,7 +66,11 @@ if (hosted) {
   for (const name of ["Indoor-results.html", "Recorded-cues.mp3", "Recorded-cues.wav", "Indoor-replay.sha256"]) {
     copyFileSync("../media/indoor/" + name, destination + "/" + name);
   }
-  // The publishing branch adds the large ZIP from the matching GitHub release.
+  for (const name of ["Stereo-voice.mp3", "Stereo-voice.wav", "Wheelchair-Bot-stereo.sha256"]) {
+    copyFileSync("../media/stereo/" + name, destination + "/" + name);
+  }
+  copyFileSync("../examples/stereo/board.svg", destination + "/Stereo-checkerboard.svg");
+  // The publishing branch adds the large ZIPs from their matching GitHub releases.
   mkdirSync(destination + "/.github/workflows", { recursive: true });
   copyFileSync("../.github/workflows/pages.yml", destination + "/.github/workflows/pages.yml");
   writeFileSync(destination + "/.nojekyll", "");

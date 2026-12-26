@@ -102,6 +102,21 @@ def main(argv=None) -> int:
     native.add_argument(
         "--model", type=Path, default=Path("yolox_nano.onnx"), help="Local YOLOX-Nano ONNX file"
     )
+    stereo = modes.add_parser("stereo", help="Stationary two-camera depth bench")
+    actions = stereo.add_subparsers(dest="action", required=True)
+    calibrate = actions.add_parser("calibrate", help="Measure this device with a checkerboard")
+    calibrate.add_argument("--square-mm", required=True, type=float, help="Measured square side")
+    test = actions.add_parser("run", help="Report depth from both built-in forward cameras")
+    test.add_argument("--chair", choices=CHAIRS, required=True)
+    test.add_argument(
+        "--reference-mm", type=int, help="Compare with a measured, front-facing test plane"
+    )
+    for action, duration in ((calibrate, 300), (test, 60)):
+        action.add_argument("--calibration", type=Path, default=Path("unit.stereo"))
+        action.add_argument("--seconds", type=int, default=duration, help="5 to 900 seconds")
+        action.add_argument("--start-camera", action="store_true", help="Start idle camerad")
+    synthetic = actions.add_parser("demo", help="Synthetic image pairs only, no camera access")
+    synthetic.add_argument("--text-only", action="store_true", help="Skip synthetic demo audio")
     for mode in (demo, oak):
         mode.add_argument(
             "--comma", metavar="HOST", help="Run detection and speech on a bench comma"
@@ -114,6 +129,21 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     try:
+        if args.mode == "stereo":
+            if args.action == "demo":
+                from .stereo import demo as stereo_demo
+
+                stereo_demo(args.text_only)
+                return 0
+            if not 5 <= args.seconds <= 900:
+                parser.error("Choose a duration between 5 and 900 seconds")
+            if args.action == "run" and args.reference_mm is not None:
+                if not 250 <= args.reference_mm <= 2000:
+                    parser.error("Use a measured reference plane between 250 and 2000 mm")
+            from .stereo import run_stereo
+
+            run_stereo(args, device_name())
+            return 0
         if args.mode == "native":
             from .native import run_native
 

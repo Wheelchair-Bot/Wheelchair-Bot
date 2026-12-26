@@ -106,6 +106,23 @@ try {
   assert.equal(await replay.locator("a[download]").getAttribute("href"), "Indoor-replay.zip");
   await replay.locator("audio").evaluate((audio) => audio.play());
   await page.waitForFunction(() => document.querySelector("#replayVoice").currentTime > 0 && document.querySelector("#cameraPrompts").paused);
+  const stereo = page.locator("#stereoBench");
+  await stereo.locator("summary").click();
+  assert.match(await stereo.innerText(), /Distance unavailable/);
+  assert.equal(await stereo.locator("a").first().getAttribute("href"), "Stereo-voice.wav");
+  assert.equal(await stereo.getByRole("link", { name: /Download standalone stereo/ }).getAttribute("href"), "Wheelchair-Bot-stereo.zip");
+  const board = stereo.getByRole("link", { name: /calibration checkerboard/ });
+  const [target] = await Promise.all([page.waitForEvent("popup"), board.click()]);
+  await target.waitForLoadState();
+  assert.equal(target.url(), new URL("Stereo-checkerboard.svg", url).href);
+  assert.equal(await target.locator("svg").getAttribute("width"), "280mm");
+  assert.equal(await target.locator("svg").getAttribute("height"), "195mm");
+  assert.equal(await target.locator("pattern").getAttribute("width"), "48");
+  await target.close();
+  const stereoAudio = stereo.getByLabel("Stereo distance preview, 14 seconds");
+  await stereoAudio.evaluate((audio) => audio.play());
+  await page.waitForFunction(() => document.querySelector("#stereoVoice").currentTime > 0 && document.querySelector("#replayVoice").paused);
+  assert.ok(Math.abs(await stereoAudio.evaluate((audio) => audio.duration) - 13.86) < 0.1);
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => [...document.querySelectorAll("#guide audio")].every((audio) => audio.paused));
   for (const width of [320, 360, 390, 680, 768, 920, 1024, 1280]) {

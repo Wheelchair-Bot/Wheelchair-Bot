@@ -38,6 +38,7 @@ wheelchair-live = "wheelchair.live.cli:main"
 
 [project.optional-dependencies]
 live = ["numpy>=1.24,<3", "depthai==3.13.0", "sounddevice>=0.5,<1"]
+stereo = ["numpy>=2,<3", "opencv-python-headless==4.13.0.92", "sounddevice>=0.5,<1"]
 native = ["numpy>=1.24,<3", "onnxruntime>=1.23.2,<2", "sounddevice>=0.5,<1"]
 keyboard = ["keyboard>=0.13.5"]
 rpi = ["RPi.GPIO>=0.7.1"]

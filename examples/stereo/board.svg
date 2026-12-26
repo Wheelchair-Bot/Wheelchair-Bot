@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280mm" height="195mm" viewBox="0 0 280 195">
+  <title>Wheelchair Bot stereo calibration target, 9 by 6 interior corners</title>
+  <desc>Ten columns and seven rows of nominal 24 millimeter squares. Measure the printed grid.</desc>
+  <defs>
+    <pattern id="checks" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M0 0h24v24H0z M24 24h24v24H24z"/>
+    </pattern>
+  </defs>
+  <rect width="280" height="195" fill="white"/>
+  <g transform="translate(20 13.5)">
+    <rect width="240" height="168" fill="url(#checks)"/>
+  </g>
+</svg>

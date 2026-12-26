@@ -245,3 +245,4 @@ rlog.bz2
 
 # Locally measured bench configurations
 *.mount.json
+*.stereo

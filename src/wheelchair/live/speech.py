@@ -41,6 +41,7 @@ class AlsaPlayer:
         if self.process and self.process.poll() is None:
             self.process.kill()
             self.process.wait()
+        self.process = None
 
     def play(self, pcm: bytes):
         self.stop()
@@ -112,6 +113,12 @@ class Speaker:
         output[:] = chunk[:size].ljust(size, b"\0")
         if self.current is chunk:
             self.current = chunk[size:]
+
+    def cancel(self):
+        """Discard the current clip without queuing any replacement."""
+        self.current = b""
+        if self.alsa:
+            self.alsa.stop()
 
     def say(self, key: str, now: float):
         self.current = self.clips[key]

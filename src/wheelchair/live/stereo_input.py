@@ -1,0 +1,146 @@
+"""Read synchronized forward-only VisionIPC frames without retaining shared buffers."""
+
+from __future__ import annotations
+
+import hashlib
+import time
+from collections.abc import Iterator
+from pathlib import Path
+
+import numpy as np
+
+from .depth import SensorError
+from .native import FRAME_LIMIT_NS, ROAD_STREAMS, boot_ns
+from .vision import ExposureError
+
+# Same SOF tolerance as openpilot/system/camerad/test/test_camerad.py.
+MAX_SKEW_NS = 1_100_000
+
+
+def unit_id() -> str:
+    """Bind calibration to the same physical device, without saving its serial."""
+    # Same source as openpilot.common.hardware.comma.hardware.get_serial().
+    try:
+        tokens = Path("/proc/cmdline").read_bytes().split()
+    except OSError:
+        raise SensorError("Cannot read the comma hardware identifier") from None
+    serials = [t.split(b"=", 1)[1] for t in tokens if t.startswith(b"androidboot.serialno=")]
+    if (
+        len(serials) != 1
+        or not serials[0].isalnum()
+        or serials[0].lower() in {b"none", b"unknown", b"null"}
+        or not serials[0].strip(b"0")
+    ):
+        raise SensorError("Missing or ambiguous comma hardware identifier")
+    return hashlib.sha256(b"wheelchair-stereo-v1/" + serials[0]).hexdigest()
+
+
+def _copy_luma(buf, sequence: int) -> np.ndarray:
+    """Strip NV12 padding and copy before camerad recycles the buffer."""
+    if buf.frame_id != sequence:
+        raise SensorError("Stereo buffer already recycled")
+    w, h, stride, uv = buf.width, buf.height, buf.stride, buf.uv_offset
+    raw = memoryview(buf.data).cast("B")
+    if not (
+        416 <= w <= 4096
+        and 240 <= h <= w
+        and w % 2 == h % 2 == 0
+        and w <= stride <= 8192
+        and stride * h <= uv <= len(raw) - stride * (h // 2)
+    ):
+        raise SensorError("Invalid stereo buffer geometry")
+    image = np.frombuffer(raw, np.uint8, h * stride).reshape(h, stride)[:, :w].copy()
+    if buf.frame_id != sequence:
+        raise SensorError("Stereo buffer changed during copy")
+    return image
+
+
+class _Stream:
+    def __init__(self, client):
+        self.client = client
+        self.sequence = -1
+        self.stamp = 0
+        self.previous = None
+
+    def advance(self, deadline: int) -> np.ndarray:
+        """Read a fresh frame. Never reuse even one side of a previous pair."""
+        while boot_ns() < deadline:
+            buf = self.client.recv(100)
+            if buf is None:
+                continue
+            sequence = self.client.frame_id
+            stamp, end = self.client.timestamp_sof, self.client.timestamp_eof
+            now = boot_ns()
+            if not (0 < stamp <= now and stamp < end and now - stamp <= FRAME_LIMIT_NS):
+                raise SensorError("Bad or expired stereo timestamps")
+            if sequence <= self.sequence or stamp <= self.stamp:
+                raise SensorError("Repeated or out-of-order stereo frame")
+            self.sequence, self.stamp = sequence, stamp
+            image = _copy_luma(buf, sequence)
+            # camerad estimates EOF as SOF + sensor readout. Wait out small
+            # timestamp jitter, but never deliver future-dated observations.
+            delay = end - boot_ns()
+            if 0 < delay <= 10_000_000:
+                time.sleep(delay / 1e9)
+            if end > boot_ns():
+                raise SensorError("Invalid stereo end timestamp")
+            if self.previous is not None:
+                if image.shape != self.previous.shape:
+                    raise SensorError("Stereo image dimensions changed")
+                if np.array_equal(image, self.previous):
+                    raise SensorError("Frozen stereo camera")
+            return image
+        raise SensorError("Timed out waiting for synchronized forward frames")
+
+
+def _exposed(image: np.ndarray, margin: int) -> bool:
+    h, w = image.shape
+    dx, dy = w // margin, h // margin
+    middle = image[dy:-dy:4, dx:-dx:4]
+    return 38 <= middle.mean() <= 230 and middle.std() >= 6
+
+
+def pairs(service: str = "camerad") -> Iterator[tuple[int, int, np.ndarray, np.ndarray]]:
+    """Yield frame ID, older start-of-frame in boot ns, narrow Y and wide Y."""
+    from msgq.visionipc import VisionIpcClient
+
+    deadline = boot_ns() + 8_000_000_000
+    streams = []
+    for camera in ("narrow", "wide"):
+        # Conflate so slower processing will shed old frames rather than build a queue.
+        client = VisionIpcClient(service, ROAD_STREAMS[camera], True)
+        while not client.connect(False):
+            if boot_ns() >= deadline:
+                raise SensorError(f"No {camera} forward camera stream")
+            time.sleep(0.1)
+        streams.append(_Stream(client))
+    narrow, wide = streams
+    warming_up = True
+    while True:
+        narrow_y = narrow.advance(deadline)
+        wide_y = wide.advance(deadline)
+        # Either publisher can skip a frame. Catch up only the lagging stream.
+        while narrow.sequence != wide.sequence:
+            if narrow.sequence < wide.sequence:
+                narrow_y = narrow.advance(deadline)
+            else:
+                wide_y = wide.advance(deadline)
+        if abs(narrow.stamp - wide.stamp) > MAX_SKEW_NS:
+            raise SensorError("Stereo cameras out of sync")
+        if narrow_y.shape != wide_y.shape:
+            raise SensorError("Mismatched forward camera dimensions")
+        # Include off-centre board poses. Only the centre of the wide-angle
+        # image can overlap the much narrower camera.
+        if not (_exposed(narrow_y, 10) and _exposed(wide_y, 4)):
+            if warming_up and boot_ns() < deadline:
+                continue
+            raise ExposureError("Stereo image too dark, bright or uniform")
+        if np.array_equal(narrow_y, wide_y):
+            raise SensorError("Identical images on both stereo streams")
+        stamp = min(narrow.stamp, wide.stamp)
+        if boot_ns() - stamp > FRAME_LIMIT_NS:
+            raise SensorError("Expired stereo pair")
+        warming_up = False
+        narrow.previous, wide.previous = narrow_y, wide_y
+        yield narrow.sequence, stamp, narrow_y, wide_y
+        deadline = boot_ns() + FRAME_LIMIT_NS

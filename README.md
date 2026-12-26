@@ -1,5 +1,9 @@
 # Wheelchair Bot
 
+**[Download the standalone stereo testing kit (ZIP, 67 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip)** · **[Print the calibration checkerboard (SVG)](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-checkerboard.svg)** · **[Hear the stereo voice preview (MP3, 14 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-voice.mp3)**
+
+**Comma 3X and 4 · Stationary, unoccupied tests only.** Measure the printed squares and calibrate each device. Depth is measured from the camera. The warnings cannot establish wheelchair clearance. [Setup guide](docs/stereo.md) · [WAV preview](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-voice.wav) · [Checksums](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.sha256)
+
 **[Explore the indoor test results](https://wheelchair-bot.github.io/Wheelchair-Bot/Indoor-results.html)** · **[Download the standalone replay kit (ZIP, 218 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Indoor-replay.zip)** · **[Hear the replay voice preview (MP3, 25 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/Recorded-cues.mp3)**
 
 **Recorded examples only.** The [replay guide](experiments/indoor/README.md) covers the comma 3X and four. ViNT missed turns and Depth Anything V2 gave conflicting ranges. Never follow these cues for travel. [WAV preview](https://wheelchair-bot.github.io/Wheelchair-Bot/Recorded-cues.wav) · [Test details](experiments/indoor/FINDINGS.md)
@@ -17,6 +21,8 @@ Practice listening for turns and obstacle warnings in a virtual apartment. Pick 
 **The browser runs a simulation.** It cannot see your surroundings, warn about real obstacles or control a wheelchair. No chair or comma device is needed for practice.
 
 **[Live depth and spoken warnings](docs/live-depth.md)** is a separate Python prototype for stationary, unoccupied bench tests. A Linux laptop hosts an OAK-D Lite. The laptop or an experimental comma 3X or four receiver processes depth and plays voice cues. Both chair setups require measurements. Physical operation remains unverified. Do not rely on it for mobility or connect it to chair controls.
+
+**[Standalone stereo depth bench](docs/stereo.md)** pairs the two built-in forward cameras on a comma 3X or four and speaks estimated distance bands through its speaker. Use the [printable checkerboard](examples/stereo/board.svg) to calibrate each device. The separate stereo kit measures from the camera and has only been tested with simulated input. It cannot determine wheelchair clearance.
 
 **[Standalone comma camera test](docs/standalone.md)** is designed to run locally on a 3X or four using its built-in forward camera and speaker. It reports where an object appears in the image. It cannot measure distance or tell you when a path is clear. The [model review and test findings](docs/navigation-models.md) cover missed obstacles and hardware limitations. Physical device testing is still pending.
 

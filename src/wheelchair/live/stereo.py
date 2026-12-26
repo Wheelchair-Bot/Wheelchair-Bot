@@ -1,0 +1,263 @@
+"""Foreground stereo calibration, timed observation and offline synthetic checks."""
+
+from __future__ import annotations
+
+import multiprocessing
+import time
+from collections import deque
+from contextlib import contextmanager
+
+import cv2
+import numpy as np
+
+from wheelchair.wheelchairs.profiles import PROFILES
+
+from .depth import SensorError
+from .native import FRAME_LIMIT_NS, boot_ns, camera_session, offroad
+from .speech import RATE, Speaker
+from .stereo_cal import MIN_VIEWS, Calibration, Calibrator
+from .stereo_depth import StereoDepth, Surface
+from .stereo_input import pairs, unit_id
+
+NS = 1_000_000_000
+WORDS = {
+    "stereoTest": "Stereo test only.",
+    "stereoNear": "Under half a meter.",
+    "stereoMid": "Half a meter to one meter.",
+    "stereoFar": "One to two meters.",
+    "noDepth": "Distance unavailable.",
+    "stereoEnd": "Stereo test finished.",
+}
+
+
+def _worker(pipe, setup, unit, service="camerad"):
+    """All blocking VisionIPC and OpenCV operations run apart from the watchdog."""
+    try:
+        cv2.setNumThreads(2)
+        cv2.ocl.setUseOpenCL(False)
+        if isinstance(setup, Calibrator):
+            for _, _, narrow, wide in pairs(service):
+                accepted = setup.add(narrow, wide)
+                pipe.send((setup.count, accepted))
+                if setup.count == MIN_VIEWS:
+                    pipe.send(setup.solve(unit))
+                    return
+                time.sleep(2)  # Give the tester time to move and hold the next pose.
+        else:
+            matcher = StereoDepth(setup)
+            for sequence, stamp, narrow, wide in pairs(service):
+                pipe.send((sequence, stamp, matcher.observe(narrow, wide)))
+    except Exception as error:
+        pipe.send(str(error) or type(error).__name__)
+    finally:
+        pipe.close()
+
+
+@contextmanager
+def _session(params, start_camera, setup, unit):
+    ctx = multiprocessing.get_context("spawn")
+    with camera_session(params, "stereo", start_camera):
+        reader, writer = ctx.Pipe(duplex=False)
+        worker = ctx.Process(target=_worker, args=(writer, setup, unit))
+        with reader, writer:
+            worker.start()
+            writer.close()
+            try:
+                yield reader
+            finally:
+                if worker.is_alive():
+                    worker.terminate()
+                worker.join(timeout=1)
+                if worker.is_alive():
+                    worker.kill()
+                    worker.join()
+
+
+def _read(reader, params, deadline, end=0):
+    while True:
+        offroad(params)
+        now = boot_ns()
+        if end and now >= end and end <= deadline:
+            return None
+        remaining = (min(deadline, end or deadline) - now) / NS
+        if remaining <= 0:
+            raise SensorError("Stereo capture or processing timed out")
+        if reader.poll(min(0.1, remaining)):
+            try:
+                message = reader.recv()
+            except EOFError as error:
+                raise SensorError("Stereo worker disconnected") from error
+            offroad(params)
+            if boot_ns() >= deadline:
+                raise SensorError("Stereo capture or processing timed out")
+            if isinstance(message, str):
+                raise SensorError(message)
+            return message
+
+
+def _calibrate(args, params, unit):
+    if args.calibration.exists():
+        raise SensorError("Choose a new --calibration filename to keep the previous fit")
+    setup = Calibrator(args.square_mm)
+    print(f"Hold the entire checkerboard still. Need {MIN_VIEWS} distinct poses.", flush=True)
+    with _session(params, args.start_camera, setup, unit) as reader:
+        end = boot_ns() + args.seconds * NS
+        while True:
+            message = _read(reader, params, min(end, boot_ns() + 20 * NS))
+            if isinstance(message, Calibration):
+                break
+            count, accepted = message
+            detail = "Captured" if accepted else "Missing or similar pose"
+            print(f"{detail} · {count}/{MIN_VIEWS} · vary position and tilt", flush=True)
+    offroad(params)
+    message.save(args.calibration)
+    print(f"Saved {args.calibration} · fitted separation {abs(message.baseline_mm):.1f} mm")
+    print("Verify against independently measured targets before interpreting any range.")
+
+
+class StereoAlerts:
+    """Only speak a band after three fresh estimates agree. Never extrapolate."""
+
+    def __init__(self):
+        self.sequence = -1
+        self.stamp = 0
+        self.recent = deque(maxlen=3)
+        self.uncertain_since = None
+
+    def update(self, speaker, sequence: int, stamp: int, surface: Surface | None):
+        now = boot_ns()
+        if (
+            sequence <= self.sequence
+            or stamp <= self.stamp
+            or not 0 <= now - stamp <= FRAME_LIMIT_NS
+            or (self.stamp and stamp - self.stamp > FRAME_LIMIT_NS)
+        ):
+            raise SensorError("Stale or out-of-order stereo results")
+        self.sequence, self.stamp = sequence, stamp
+        speaker.check()
+        self.recent.append(surface)
+        if len(self.recent) == 3 and all(self.recent):
+            depths = [item.depth_mm for item in self.recent]
+            if len({item.cue for item in self.recent}) == 1 and max(depths) <= 1.1 * min(depths):
+                self.uncertain_since = None
+                cue = surface.cue
+                if now / NS - speaker.last_at >= (5 if speaker.last == cue else 2.5):
+                    speaker.say(cue, now / NS)
+                return sorted(depths)[1]
+        if self.uncertain_since is None:
+            self.uncertain_since = now
+            if speaker.last in ("stereoNear", "stereoMid", "stereoFar"):
+                speaker.cancel()
+        if (
+            now - self.uncertain_since >= NS
+            and speaker.last != "noDepth"
+            and (speaker.last != "stereoTest" or now / NS - speaker.last_at >= 2.1)
+        ):
+            speaker.say("noDepth", now / NS)
+        return None
+
+
+def _monitor(reader, params, speaker, seconds, reference_mm):
+    alerts = StereoAlerts()
+    deadline = boot_ns() + 20 * NS
+    end = report_at = count = stable = max_age = 0
+    errors = []
+    while not end or boot_ns() < end:
+        message = _read(reader, params, deadline, end)
+        now = boot_ns()
+        if message is None or (end and now >= end):
+            break
+        mm = alerts.update(speaker, *message)
+        if not end:
+            end = now + seconds * NS
+        deadline = alerts.stamp + FRAME_LIMIT_NS
+        age = (now - alerts.stamp) / 1e6
+        max_age = max(max_age, age)
+        count += 1
+        if mm is not None:
+            stable += 1
+            if reference_mm is not None:
+                errors.append(abs(mm - reference_mm))
+        if now >= report_at:
+            detail = f"camera depth ~{mm} mm" if mm else "distance unavailable"
+            print(f"Pair {alerts.sequence} · {detail} · age {age:.0f} ms", flush=True)
+            report_at = now + NS
+    print(f"{stable}/{count} stable samples · oldest result {max_age:.0f} ms")
+    if errors:
+        median, p95 = np.percentile(errors, [50, 95])
+        print(f"Absolute error vs {reference_mm} mm · median {median:.0f} mm · p95 {p95:.0f} mm")
+
+
+def run_stereo(args, device):
+    from openpilot.common.params import Params
+
+    params = Params()
+    offroad(params)
+    unit = unit_id()
+    cv2.setNumThreads(2)
+    print(f"{device} · stationary stereo bench only · no clearance information", flush=True)
+    if args.action == "calibrate":
+        _calibrate(args, params, unit)
+        return
+    setup = Calibration.load(args.calibration, unit)
+    offroad(params)
+    print(f"{PROFILES[args.chair].name} · axial distance from the camera", flush=True)
+    with Speaker(words=WORDS) as speaker:
+        offroad(params)
+        speaker.say("stereoTest", boot_ns() / NS)
+        try:
+            with _session(params, args.start_camera, setup, unit) as reader:
+                try:
+                    _monitor(reader, params, speaker, args.seconds, args.reference_mm)
+                except (Exception, KeyboardInterrupt):
+                    # Cancel any old range before waiting for camera cleanup.
+                    speaker.cancel()
+                    raise
+        except (Exception, KeyboardInterrupt):
+            offroad(params)
+            speaker.say("noDepth", boot_ns() / NS)
+            speaker.finish()
+            raise
+        offroad(params)
+        speaker.say("stereoEnd", boot_ns() / NS)
+        speaker.finish()
+
+
+class _SyntheticRig:
+    """Identity rectification solely for the closed synthetic demo."""
+
+    size = (400, 240)
+
+    def rectification(self):
+        y, x = np.indices(self.size[::-1], dtype=np.float32)
+        return (x, y), (x, y), 400.0, 30.0
+
+
+def demo(text_only):
+    """Run the real matcher on deterministic planes without touching hardware."""
+    print("Synthetic stereo test. No cameras or chair. Simulated scale only.", flush=True)
+    cv2.setNumThreads(2)
+    matcher = StereoDepth(_SyntheticRig())
+    rng = np.random.default_rng(112)
+    with Speaker(text_only, WORDS) as speaker:
+
+        def play(cue):
+            speaker.say(cue, boot_ns() / NS)
+            if not text_only:
+                time.sleep(len(speaker.clips[cue]) / (2 * RATE) + 0.25)
+                speaker.check()
+
+        play("stereoTest")
+        for target, shift in [(400, 30), (750, 16), (1500, 8), (None, 0)]:
+            texture = rng.integers(30, 225, (240, 440), dtype=np.uint8)
+            result = matcher.observe(texture[:, :400], texture[:, shift : shift + 400])
+            value = result.depth_mm if result else None
+            if value != target:
+                raise SensorError("Synthetic stereo check failed")
+            print(
+                f"Expected {target} mm · found {value} mm" if result else "No valid disparity",
+                flush=True,
+            )
+            play(result.cue if result else "noDepth")
+        speaker.say("stereoEnd", boot_ns() / NS)
+        speaker.finish()

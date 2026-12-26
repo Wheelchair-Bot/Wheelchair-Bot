@@ -20,16 +20,21 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Assemble static site and verify the release download
+      - name: Assemble static site and verify both release downloads
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir site
-          cp -- *.html *.mp3 *.mp4 *.srt *.wav *.zip Indoor-replay.sha256 site/
+          cp -- *.html *.mp3 *.mp4 *.srt *.wav *.zip *.sha256 Stereo-checkerboard.svg site/
+          gh release download stereo-bench-v1 --repo "$GITHUB_REPOSITORY" \
+            --pattern Wheelchair-Bot-stereo.zip --dir site
           gh release download indoor-replay-v1 --repo "$GITHUB_REPOSITORY" \
             --pattern Indoor-replay.zip --dir site
           cd site
-          sha256sum --check Indoor-replay.sha256
+          sha256sum --check Indoor-replay.sha256 Wheelchair-Bot-stereo.sha256
+          unzip -tq Wheelchair-Bot-stereo.zip
+          unzip -p Wheelchair-Bot-stereo.zip Wheelchair-Bot-stereo/examples/stereo/board.svg | cmp - Stereo-checkerboard.svg
+          unzip -p Wheelchair-Bot-stereo.zip Wheelchair-Bot-stereo/Stereo-voice.wav | cmp - Stereo-voice.wav
           unzip -tq Indoor-replay.zip
       - uses: actions/upload-pages-artifact@v4
         with:
