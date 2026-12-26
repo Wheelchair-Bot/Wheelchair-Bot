@@ -1,5 +1,7 @@
 # Robot navigation models and camera warnings
 
+**[Indoor replay results for ViNT and Depth Anything V2](../experiments/indoor/FINDINGS.md)** cover three minutes of comma robot footage. Turn predictions frequently disagreed with the recorded path, and changing the depth input size changed warning categories. The [offline test](../experiments/indoor/README.md) is separate from the live camera experiment.
+
 The public comma robotics projects include an indoor driving experiment. I found no published results validating any of these systems for a power wheelchair or for independent low-vision mobility.
 
 | Project | What it provides | Relevance here |
