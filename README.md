@@ -2,6 +2,8 @@
 
 **[Launch the live simulator](https://wheelchair-bot.github.io/Wheelchair-Bot/)** · **[Watch the promo video (38 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot.mp4)**
 
+**[Download the stationary testing kit (ZIP, 1.3 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-bench.zip)** · **[Listen to five spoken warnings (WAV, 12 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/bench-warnings.wav)**
+
 Practice listening for turns and obstacle warnings in a virtual apartment. Pick a power chair, set a doorway width and hear the same short cues in a guided demo or while steering with the keyboard.
 
 **The browser runs a simulation.** It cannot see your surroundings, warn about real obstacles or control a wheelchair. No chair or comma device is needed for practice.

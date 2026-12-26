@@ -31,11 +31,18 @@
   flex-wrap: wrap;
   color: var(--muted);
 }
-#movie a, #movie summary {
+#movie a, #movie summary, #bench a, #bench summary {
   color: var(--blue);
   font-weight: 650;
   cursor: pointer;
   padding-block: 12px;
+}
+#bench a {
+  display: inline-block;
+}
+#warnings {
+  width: 100%;
+  display: block;
 }
 #movie p {
   margin: 0 0 12px;

@@ -69,12 +69,25 @@ try {
   assert.equal(await page.innerText("#status"), "Demo");
   await page.keyboard.press("Escape");
   assert.equal(await page.innerText("#status"), "Stopped");
+  await page.getByRole("button", { name: "Help and keyboard shortcuts" }).click();
+  await page.locator("#bench summary").click();
+  assert.match(await page.innerText("#bench"), /Stop\. Camera data lost\./);
+  const kit = page.getByRole("link", { name: /Download testing kit/ });
+  assert.equal(await kit.getAttribute("href"), "Wheelchair-Bot-bench.zip");
+  const [download] = await Promise.all([page.waitForEvent("download"), kit.click()]);
+  assert.equal(await download.failure(), null);
+  assert.equal(download.suggestedFilename(), "Wheelchair-Bot-bench.zip");
+  await page.locator("#warnings").evaluate((audio) => audio.play());
+  await page.waitForFunction(() => document.querySelector("#warnings").currentTime > 0);
+  assert.equal(await page.locator("#warnings").evaluate((audio) => audio.duration), 11.75);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => document.querySelector("#warnings").paused);
   for (const width of [320, 360, 390, 680, 768, 920, 1024, 1280]) {
     await page.setViewportSize({ width, height: 820 });
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), "width " + width);
   }
   assert.deepEqual(errors, []);
-  console.log("Verified video, spoken cues, pause, restart, stop and responsive layout.");
+  console.log("Verified video, speech, kit download, preview playback, controls and layout.");
 } finally {
   await browser.close();
 }
