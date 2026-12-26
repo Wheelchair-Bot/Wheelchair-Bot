@@ -4,6 +4,8 @@ import argparse
 import base64
 import hashlib
 import json
+import subprocess
+import wave
 from html import escape
 from pathlib import Path
 
@@ -26,6 +28,43 @@ EXAMPLES = (
 )
 
 
+def preview(root):
+    """Prepend the kit's test notice and preserve the seven complete replay windows."""
+    intro = Path(__file__).resolve().parents[2] / "src/wheelchair/live/audio/stereoTest.wav"
+    output = root / "Stereo-replay.wav"
+    with wave.open(str(output), "wb") as audio:
+        audio.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+        paths = [root / folder / (name + ".wav") for folder, name, *_ in EXAMPLES]
+        for path in [intro, *paths]:
+            with wave.open(str(path), "rb") as clip:
+                if clip.getparams()[:3] != audio.getparams()[:3]:
+                    raise ValueError(f"Unexpected audio format in {path}")
+                audio.writeframes(clip.readframes(clip.getnframes()))
+            if path == intro:
+                audio.writeframes(bytes(48000 // 2 * 2))
+    mp3 = output.with_suffix(".mp3")
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-v",
+            "error",
+            "-y",
+            "-i",
+            str(output),
+            "-map_metadata",
+            "-1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "96k",
+            str(mp3),
+        ],
+        check=True,
+    )
+    return base64.b64encode(mp3.read_bytes()).decode()
+
+
 def build(root):
     cases, cards, audio = {}, [], []
     for folder, title in TITLES.items():
@@ -35,7 +74,7 @@ def build(root):
         bars = []
         for group in np.split(passed, 60):
             level = "all" if group.all() else "some" if group.any() else "none"
-            bars.append(f'<i class="{level}"></i>')
+            bars.append(f'<i class="{level}" data-count="{int(group.sum())}"></i>')
         info = data["summary"]
         first = np.flatnonzero(passed)[0]
         stamps = timing["stamps"]
@@ -77,6 +116,7 @@ def build(root):
     document = document.replace("<!--TIMING-->", "".join(cards)).replace(
         "<!--AUDIO-->", "".join(audio)
     )
+    document = document.replace("{{PREVIEW}}", preview(root))
     (root / "Stereo-replay.html").write_text(document)
 
 

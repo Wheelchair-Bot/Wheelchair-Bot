@@ -1,5 +1,7 @@
 # Forward camera replay
 
+[Interactive results](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-replay.html) · [Seven warning clips and transcripts](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-replay.html#warnings) · [Combined MP3](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-replay.mp3) · [Combined WAV](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-replay.wav)
+
 This offline experiment tests Wheelchair-Bot at `44b08f2`. It reads public road recordings, checks the camera pairs and renders the warning audio in software. No chair, physical speaker or camera service is connected. The [results](results.json) contain aggregate measurements and audio checksums only.
 
 ## What we could verify
@@ -38,7 +40,7 @@ On the highway background, the thin target produced 50 stable samples out of 60.
 
 ## Reproduce from the repository root
 
-Use Linux, FFmpeg with HEVC support, Python 3.11 and about 1 GB for the road data and derived files, plus the virtual environment. Keep recordings and logs local. The route IDs and schema revision are pinned in [prepare.py](prepare.py). The only video inputs are fcamera (narrow) and ecamera (wide).
+Use Linux, FFmpeg with HEVC decoding and libmp3lame, Python 3.11 and about 1 GB for the road data and derived files, plus the virtual environment. Keep recordings and logs local. The route IDs and schema revision are pinned in [prepare.py](prepare.py). The only video inputs are fcamera (narrow) and ecamera (wide).
 
 ```bash
 set -e
@@ -74,4 +76,4 @@ python experiments/stereo/report.py "$work"
 - Capture feeds the native decoded luma through the app's pair reader, filling the unused chroma plane with neutral values and substituting an in-memory stream and a clock advanced to recorded end-of-frame times. This assumes immediate delivery and no scheduling delay. Compression can change the pixels compared with the live feed.
 - The correspondence test fits the warp on 40 pairs from the first 200 frames. It checks the remaining 1,000 with the app's stereo matcher and texture, consistency and uniqueness checks in both disparity directions. The stress test runs the demo geometry on uninterrupted runs of at least three eligible pairs, with and without horizontal reflection. It resets across gaps and excludes a single isolated night pair.
 - The report uses the saved indoor timing result if no local indoor audit exists. To repeat that audit, follow [Recorded data and logs](../indoor/REPRODUCE.md#recorded-data-and-logs) with a separate data directory and schema. Only the first three info and rlog files are needed. Run `python -m experiments.stereo.indoor_timing "$DATA" "$SCHEMA" > "$work/indoor.json"` from the repository root before building the report.
-- Open `dist/stereo-real/Stereo-replay.html` locally. The report builder writes `results.json` and checks it against the recorded run, including hashes of the seven WAV examples. If results change, compare the two JSON files and review the audio before updating the narrative and transcripts.
+- Open `dist/stereo-real/Stereo-replay.html` locally. The self-contained report embeds seven examples and a 23-second preview. The builder also writes `Stereo-replay.wav` and `Stereo-replay.mp3` with the kit’s “Stereo test only” notice followed by all seven windows. It writes `results.json` and checks it against the recorded run, including hashes of the seven WAV examples. If results change, compare the two JSON files and review the audio before updating the narrative and transcripts.
