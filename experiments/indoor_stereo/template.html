@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indoor stereo replay · Wheelchair-Bot</title>
+<style>
+:root{--paper:#f5f6ef;--ink:#102d2d;--sub:#455c58;--line:#c7d2ca;--ok:#006957;--bad:#a32e16}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.5 system-ui,sans-serif}
+header{background:var(--ink);color:white} main,header div,footer{width:min(1170px,93%);margin:auto}
+header div,.top,.key,.nav{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+header div,.top{justify-content:space-between}header div{padding:18px 0}
+header b{display:flex;align-items:center;gap:12px;letter-spacing:-.4px}header svg{color:#bbf597}
+header small,.tag{font-size:.82rem;font-weight:740;letter-spacing:1.5px;text-transform:uppercase}
+main{padding:38px 0}h1,h2,p,figure{margin:0}h1{font-size:clamp(2.2rem,5.6vw,4.7rem);line-height:1.02;letter-spacing:-.055em}
+h2{font-size:clamp(1.35rem,3vw,2rem);letter-spacing:-.04em}h3{margin:.7rem 0}
+p{max-width:80ch}a{color:var(--ok);text-underline-offset:3px}strong{font-weight:750}
+.lead{font-size:1.22rem;margin:16px 0}.tag{color:var(--ok)}
+section{margin:35px 0;scroll-margin-top:12px}#warnings details{margin-top:12px}#warnings audio{max-width:640px;display:block}#warnings .nav{font-weight:650}.facts,.split,.pair{display:grid;gap:16px}
+.facts{grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);padding:20px 0;margin:25px 0}
+.facts b{display:block;font-size:clamp(1.65rem,3.9vw,2.6rem);letter-spacing:-.045em;line-height:1.3}
+.facts span,figcaption,.muted,footer{color:var(--sub);font-size:1rem}
+.warn{color:var(--bad)}.ok{color:var(--ok)}
+.split{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start;gap:26px;margin-top:16px}
+.pair{grid-template-columns:1fr 1fr;gap:4px}
+.pair img{display:block;width:100%;background:#142c2c;aspect-ratio:1.6;object-fit:contain;border-radius:6px}
+figcaption{margin:9px 0;min-height:3em}
+.card{border:1px solid var(--line);background:white;border-radius:16px;padding:clamp(12px,2vw,24px)}
+button,select{cursor:pointer;font:inherit;font-weight:650;padding:9px 14px;border:1px solid #738880;border-radius:8px;background:white;color:var(--ink);max-width:100%}
+select{background:var(--ink);color:#fff;padding:11px;font-size:1.08rem}
+button:hover{background:#e4f6e8}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:4px solid #216dc5;outline-offset:3px}
+audio{width:100%;margin:12px 0 4px}.key{font-size:.92rem;color:var(--sub);gap:15px}
+.key b:first-child{color:#1363a1}.key b:nth-child(2){color:#993408}
+#trace{display:block;width:100%;height:165px}
+#readout{font-size:1.05rem;font-variant-numeric:tabular-nums;margin:4px 0}
+input{width:100%;accent-color:var(--ok);height:23px}
+#events{display:grid;gap:6px;max-height:424px;overflow:auto;padding:6px}
+#events button{display:grid;grid-template-columns:4.6rem 1fr;gap:2px 8px;font-size:1rem;line-height:1.4;text-align:left;border:1px solid var(--line);padding:10px}
+#events span{font-variant-numeric:tabular-nums}#events small{grid-column:2;font-size:.95rem;font-weight:520}
+#events [aria-current=true]{background:#e4f6e8;border-color:#006957}
+.table{overflow:auto}table{width:100%;border-spacing:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:8px}
+td,th{font-size:1rem;padding:10px;border-bottom:1px solid var(--line)}
+th{text-align:right;color:var(--sub);font-size:.93rem}td:first-child,th:first-child{text-align:left}td button{background:transparent;text-decoration:underline;text-underline-offset:3px;padding:4px;border:none;color:var(--ok)}
+tr.chosen{background:#def0df}
+.nav{gap:8px;margin-top:10px}.nav button{font-size:.98rem;padding:7px 10px}
+summary{cursor:pointer;font-weight:700;padding:12px 0}
+details p,footer p,section>p{margin:10px 0}
+details{border-top:1px solid var(--line)}
+footer{border-top:1px solid var(--line);padding:20px 0 40px}
+@media(max-width:850px){.split{grid-template-columns:1fr}header div{gap:7px}main{padding:25px 0}.facts{gap:10px}.facts span{font-size:.92rem}.card{padding:14px}select{width:100%}.facts b{font-size:1.65rem}}
+@media(max-width:490px){.facts{grid-template-columns:1fr}.facts div{display:flex;align-items:center;gap:14px}.facts b{min-width:6.2rem}.pair{grid-template-columns:1fr}.key{gap:5px 10px}#events button{grid-template-columns:3.7rem 1fr}header small{font-size:.75rem}}
+</style>
+<header><div><b><svg viewBox="0 0 52 30" width="50" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="48" height="26" rx="8"/><circle cx="15" cy="15" r="6"/><circle cx="37" cy="15" r="6"/></svg> Wheelchair-Bot</b><small>Research log &nbsp; / &nbsp; Stereo v2</small></div></header>
+<main>
+<h1>Indoor stereo replay</h1>
+<p class="lead" id="lead"></p>
+<p>Real rooms, original images and independent depth measurements. The software ran offline on ETH3D recordings. The test used no comma hardware or wheelchair. <strong>Bench research only. Silence gives no assurance of clearance.</strong></p>
+<div class="facts" id="facts"></div>
+<!--PREVIEW-->
+<section id="listen" class="card">
+<div class="top"><h2>Listen to the replay</h2><select id="scene" aria-label="Choose a recording"></select></div>
+<p class="muted" id="context"></p>
+<div class="split">
+<div>
+<figure><div class="pair"><img id="first" alt=""><img id="second" alt=""></div><figcaption id="caption"></figcaption></figure>
+<div class="nav" id="frames"></div>
+<h3>Distance over time</h3>
+<div class="key"><b>● Nearest measured tile</b><b>◆ Stable estimate</b><span>Shaded after stop</span></div>
+<canvas id="trace" aria-label="Distance samples. Use the slider below to read each measurement."></canvas>
+<input type="range" min="0" value="0" id="seek" aria-label="Inspect a frame in the recording">
+<p id="readout"></p>
+<p class="muted">The graph shows the full recording up to 2 m. Gaps in estimates mean no stable reading. The stereo stills above stay fixed until you choose another pair or phrase.</p>
+</div>
+<div>
+<strong id="score"></strong>
+<audio controls preload="metadata" id="voice" aria-label="Recorded software output"></audio>
+<p class="muted">Select a phrase to play from its start. The list includes the intended words of interrupted phrases. Audio ends when the session ends.</p>
+<div id="events"></div>
+</div></div>
+</section>
+<section>
+<h2>Where the detector lost coverage</h2>
+<p id="coverage"></p>
+<div class="table"><table><thead><tr><th>Nearest measurement</th><th>All pairs</th><th>Active pairs</th><th>Stable</th><th>Correct band</th></tr></thead><tbody id="bands"></tbody></table></div>
+<p class="muted">Each row counts camera pairs, so a surface can appear many times. Active pairs passed the exposure check during an open session. Correct band means the stable estimate and nearest measured tile fell within the same spoken range.</p>
+</section>
+<section>
+<h2>Results by recording</h2>
+<p>Select any row’s recording to inspect its stereo images, distance trace and speech.</p>
+<div class="table"><table><thead><tr><th>Recording</th><th>Pairs</th><th>Active</th><th>Stable</th><th>Farther band</th><th>Finished / started</th></tr></thead><tbody id="recordings"></tbody></table></div>
+<p class="muted">A farther band means the software reported a distance bracket beyond the nearest measured tile. The two lens pairs for each laser scene share a timeline. Each pair was replayed separately.</p>
+</section>
+<details open><summary>How to read these measurements</summary>
+<p id="accuracy"></p>
+<p>The nearest comparison uses the closest coherent 16 × 16 tile in the shared view. It may include the floor, furniture or a surface near the edge. It can miss thin objects. A distance match alone cannot identify an object or establish a clear path.</p>
+<p>Each recording starts a new session. A poor exposure after startup ends it. The two plant clips end before the eight-second startup timeout. The replay uses original timestamps, no artificial targets and no simulated camera delays. Audio comes from the software callback. Physical speaker output and on-device timing remain untested.</p>
+</details>
+<details><summary>Measured points in the original images</summary>
+<p>Manually chosen locations in the first RGB view. The active infrared reference can contain gaps or pick up the tabletop behind a cable. A stable estimate may describe a different patch. Choose a label to view that exact pair.</p>
+<div class="table"><table><thead><tr><th>Recording and point</th><th>Pixel (u, v)</th><th>Measured</th><th>Session estimate</th></tr></thead><tbody id="points"></tbody></table></div>
+</details>
+</main>
+<footer><p>Sources and original stereo stills provided by Thomas Schöps and colleagues, ETH3D. See the <a href="https://eth3d.ethz.ch/slam_datasets">indoor recordings</a>, <a href="https://eth3d.ethz.ch/slam_documentation">infrared depth format</a>, <a href="https://eth3d.ethz.ch/datasets">laser scan datasets</a> and <a href="https://eth3d.ethz.ch/documentation">stereo video reference</a>.</p>
+<p>ETH3D data and this compilation are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Original PNG pairs are unchanged. Plots, summaries and replay audio were produced for this experiment.</p></footer>
+<script id="data" type="application/json">__REPORT__</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('data').textContent);
+const id=x=>document.getElementById(x), player=id('voice'), seek=id('seek'), menu=id('scene');
+const num=n=>n.toLocaleString('en-US'), sec=t=>t.toFixed(2)+' s', mm=x=>x==null?'Unavailable':(x/1000).toFixed(3)+' m';
+const names={boxes:'Gift boxes',trashbin:'Lined bin',desk_3:'Desk and model ship',mannequin_1:'Mannequin 1',mannequin_4:'Mannequin 4',plant_1:'Plant 1',plant_5:'Plant 5',sofa_3:'Sofa',sofa_dark_2:'Sofa in darkness',cables_3:'Cables on table',terrains_45:'Terrains · 4/5',terrains_67:'Terrains · 6/7',delivery_area_45:'Delivery area · 4/5',delivery_area_67:'Delivery area · 6/7'};
+const range=e=>e.index!=null;
+const A=D.all,L=D.laser,S=D.speech;
+const near=D.scenes.flatMap(s=>s.events).filter(e=>e.cue==='stereoNear');
+id('lead').innerHTML='<strong class="warn">'+S.finished+' of '+S.starts+' distance warnings finished.</strong> '+(near.length===1&&!near[0].complete?'The only warning under half a meter cut off after '+sec(near[0].stop-near[0].start)+'.':'');
+id('facts').innerHTML=[[num(A.pairs),'synchronized camera pairs'],[num(A.stable),'stable distance readings'],[num(A.farther),'readings in a farther band']].map(([v,t])=>'<div><b>'+v+'</b><span>'+t+'</span></div>').join('');
+id('coverage').textContent='Of '+num(A.measured)+' pairs with a measured surface between 25 cm and 2 m, '+num(A.active)+' reached the active warning session. The software returned a stable distance for '+A.stable+' of those. '+S.finished_matching_throughout+' completed warnings stayed in the measured band throughout playback.';
+id('accuracy').textContent='The laser recordings had '+L.scored+' stable readings with enough laser data at the selected patch. Their median absolute error was '+L.abs_mm[0]+' mm. On '+L.farther+' of '+L.compared+' stable readings, a different surface was in a nearer band. The other ten runs use separate active infrared cameras, which provide approximate depths.';
+const labels=['25 to under 50 cm','50 to under 100 cm','100 to 200 cm'];
+id('bands').innerHTML=Object.values(A.by_band).map((b,i)=>'<tr><td>'+labels[i]+'</td>'+[b.measured,b.active,b.stable,b.same].map(n=>'<td>'+num(n)+'</td>').join('')+'</tr>').join('');
+let scene;
+const button=(text,fn)=>{const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b};
+function addRow(table,text,fn,cells){
+ const row=id(table).insertRow(); row.insertCell().append(button(text,fn));
+ cells.forEach(x=>row.insertCell().textContent=x);return row;
+}
+for(const s of D.scenes){
+ const e=s.events.filter(range);
+ menu.add(new Option(names[s.name],s.name));
+ addRow('recordings',names[s.name],()=>openScene(s.name),[num(s.pairs),num(s.live),num(s.stable),s.farther,e.filter(a=>a.complete).length+' / '+e.length]).id='row-'+s.name;
+ for(const p of s.points)addRow('points',names[s.name]+' · '+p.description,()=>openScene(s.name,p.index),[p.u+', '+p.v,mm(p.native_mm),mm(p.stable_mm)]);
+}
+function openScene(name,i){
+ choose(name,i);menu.focus({preventScroll:true});id('listen').scrollIntoView();
+}
+function still(i){
+ const pair=scene.photos[i];
+ ['first','second'].forEach((key,k)=>{id(key).src=pair[k];id(key).alt=names[scene.name]+', camera '+(k+1)+', frame '+i});
+ const info=scene.points.filter(p=>p.index===i).map(p=>p.description+' ('+mm(p.native_mm)+')').join(' · ');
+ id('caption').textContent='Original pair '+i+' at '+sec(scene.track[i][0])+(info?' · '+info:'');
+}
+function choose(name,idx){
+ player.pause();scene=D.scenes.find(s=>s.name===name);menu.value=name;
+ const s=scene, cues=s.events.filter(range), middle=Math.floor(s.pairs/2);
+ document.querySelectorAll('.chosen').forEach(el=>el.classList.remove('chosen'));id('row-'+name).className='chosen';
+ id('context').textContent=s.kind+' reference · '+num(s.pairs)+' pairs · '+sec(s.seconds)+' recorded · '+(s.stop_s!=null?'Exposure stop at '+sec(s.stop_s):s.live?'Session reached the end':'Recording ended during warm-up');
+ id('score').textContent=cues.length?cues.filter(e=>e.complete).length+' of '+cues.length+' distance phrases finished':'No distance phrase started';
+ player.src=s.audio;
+ id('events').replaceChildren();id('frames').replaceChildren();
+ for(const i of Object.keys(s.photos).map(Number).filter(x=>x===middle||s.points.some(p=>p.index===x))){
+  id('frames').append(button('View pair '+i,()=>{player.pause();still(i);inspect(i)}));
+ }
+ for(const e of s.events){
+  const el=button('',()=>{
+   if(range(e))still(e.index);
+   player.currentTime=e.start;player.play();follow();
+  });
+  el.innerHTML='<span>▶ '+e.start.toFixed(2)+'</span><b>'+D.words[e.cue]+'</b><small class="'+(e.complete?'ok':'warn')+'">'+(e.complete?'Complete':'Cut short')+' · '+sec(e.stop-e.start)+'</small>';
+  if(range(e))el.innerHTML+='<small>Nearest '+mm(e.nearest_mm)+' · Estimate '+mm(e.stable_mm)+'</small>';
+  if(e.cut_index!=null)el.innerHTML+='<small>At cutoff · '+(e.cut_raw_mm?'Raw reading '+mm(e.cut_raw_mm):'No raw reading')+'</small>';
+  id('events').append(el);
+ }
+ id('events').scrollTop=0;
+ seek.max=s.pairs-1;
+ const initial=idx??cues[0]?.index??middle;
+ still(initial);inspect(initial);
+}
+function draw(index){
+ const el=id('trace'),w=el.clientWidth,h=el.clientHeight,k=window.devicePixelRatio||1;
+ el.width=w*k;el.height=h*k;
+ const c=el.getContext('2d');c.scale(k,k);c.font='13px system-ui';c.fillStyle='#455c58';
+ const X=t=>40+t/scene.seconds*(w-54),Y=m=>h-25-m/2000*(h-39);
+ if(scene.stop_s!=null){c.fillStyle='#f2e6db';c.fillRect(X(scene.stop_s),10,X(scene.seconds)-X(scene.stop_s),h-35)}
+ for(const m of [0,500,1000,1500,2000]){
+  c.fillStyle='#455c58';c.fillText(m/1000+' m',0,Y(m)+4);c.fillStyle='#ccd6d3';c.fillRect(40,Y(m),w-54,1);
+ }
+ c.fillStyle='#455c58';c.fillText('0 s',39,h-4);c.fillText(sec(scene.seconds),w-64,h-4);
+ for(const [t,r,a] of scene.track){
+  if(r&&r<=2000){c.fillStyle='#1363a1';c.fillRect(X(t)-1,Y(r)-1,2,2)}
+  if(a){c.fillStyle='#993408';c.beginPath();c.moveTo(X(t),Y(a)-3);c.lineTo(X(t)+2.2,Y(a));c.lineTo(X(t),Y(a)+3);c.lineTo(X(t)-2.2,Y(a));c.fill()}
+ }
+ c.fillStyle='#13242b';c.fillRect(X(scene.track[index][0]),10,2,h-34);
+}
+function inspect(i){
+ seek.value=i;const [t,r,a,g]=scene.track[i];
+ const stage={warming:'Warm-up',live:'Active',stop:'Exposure stop',stopped:'Stopped'}[g];
+ const value=sec(t)+' · '+stage+' · Nearest '+mm(r)+' · Estimate '+mm(a);
+ id('readout').textContent=value;seek.setAttribute('aria-valuetext',value);draw(i);
+}
+function follow(){
+ const t=player.currentTime;let i=scene.track.findIndex(x=>x[0]>t);
+ inspect(i<0?scene.pairs-1:Math.max(0,i-1));
+ scene.events.forEach((e,i)=>id('events').children[i].setAttribute('aria-current',t>=e.start&&t<e.stop));
+}
+seek.oninput=()=>{player.pause();inspect(+seek.value)};
+menu.onchange=()=>choose(menu.value);
+player.ontimeupdate=()=>{if(!player.paused)follow()};
+player.onended=follow;
+window.onresize=()=>draw(+seek.value);
+document.querySelectorAll('audio').forEach(el=>el.addEventListener('play',()=>{
+ document.querySelectorAll('audio').forEach(other=>{if(other!==el)other.pause()});
+}));
+choose('desk_3');
+</script>
+</html>

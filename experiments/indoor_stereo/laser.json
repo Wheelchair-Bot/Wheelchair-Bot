@@ -1,0 +1,234 @@
+{
+  "source": "ETH3D low-res two-view training, delivery area and terrains only",
+  "url": "https://www.eth3d.net/datasets",
+  "archive_sha256": {
+    "two_view_training.7z": "cb7683a01ba037759f30b5a4f561d302453e20f1f7095cbdc51c8564b218224b",
+    "two_view_training_gt.7z": "e440f7ec4444dfd2af33a44495f325a3aed06762432e2419277596ba7dcb9b40"
+  },
+  "opencv": "4.13.0",
+  "grid": [
+    400,
+    240
+  ],
+  "metric": "Laser axial mm, non-occluded samples only. Error = estimate minus patch.",
+  "patch": "3x3 centered on estimate. At least 7 samples within 6% of the median.",
+  "nearest": "Closest 16x16 median with at least 75% of pixels within 6% of it.",
+  "interior": "Secondary nearest measure excluding SGBM borders and masked pixels.",
+  "summary": {
+    "pairs": 10,
+    "estimates": 5,
+    "nearest_in_range": 6,
+    "estimates_when_in_range": 5,
+    "scored_patches": 4,
+    "median_abs_error_mm": 24.5,
+    "max_abs_error_mm": 41,
+    "p95_abs_error_mm": 39.95
+  },
+  "pairs": [
+    {
+      "name": "delivery_area_1l",
+      "baseline_mm": 59.9101,
+      "source_fx_px": 541.764,
+      "exposed": true,
+      "measured_pixels": 59776,
+      "in_range_pixels": 3324,
+      "nearest_mm": 1870,
+      "nearest_xy": [
+        216,
+        136
+      ],
+      "sgbm_left_margin_px": 64,
+      "nearest_interior_mm": 1870,
+      "estimate_mm": 1951,
+      "xy": [
+        216,
+        184
+      ],
+      "patch_mm": 1910,
+      "patch_error_mm": 41
+    },
+    {
+      "name": "delivery_area_1s",
+      "baseline_mm": 59.9701,
+      "source_fx_px": 711.415,
+      "exposed": true,
+      "measured_pixels": 61795,
+      "in_range_pixels": 5843,
+      "nearest_mm": 1851,
+      "nearest_xy": [
+        168,
+        152
+      ],
+      "sgbm_left_margin_px": 112,
+      "nearest_interior_mm": 1851,
+      "estimate_mm": 1962,
+      "xy": [
+        216,
+        152
+      ],
+      "patch_mm": 1977,
+      "patch_error_mm": -15
+    },
+    {
+      "name": "delivery_area_2l",
+      "baseline_mm": 59.8896,
+      "source_fx_px": 541.764,
+      "exposed": true,
+      "measured_pixels": 65246,
+      "in_range_pixels": 0,
+      "nearest_mm": 3323,
+      "nearest_xy": [
+        312,
+        216
+      ],
+      "sgbm_left_margin_px": 64,
+      "nearest_interior_mm": 5143,
+      "estimate_mm": null,
+      "xy": null,
+      "patch_mm": null,
+      "patch_error_mm": null
+    },
+    {
+      "name": "delivery_area_2s",
+      "baseline_mm": 59.9701,
+      "source_fx_px": 711.415,
+      "exposed": true,
+      "measured_pixels": 68155,
+      "in_range_pixels": 0,
+      "nearest_mm": 4681,
+      "nearest_xy": [
+        376,
+        232
+      ],
+      "sgbm_left_margin_px": 112,
+      "nearest_interior_mm": 4735,
+      "estimate_mm": null,
+      "xy": null,
+      "patch_mm": null,
+      "patch_error_mm": null
+    },
+    {
+      "name": "delivery_area_3l",
+      "baseline_mm": 59.8897,
+      "source_fx_px": 541.764,
+      "exposed": true,
+      "measured_pixels": 71990,
+      "in_range_pixels": 0,
+      "nearest_mm": 2296,
+      "nearest_xy": [
+        376,
+        24
+      ],
+      "sgbm_left_margin_px": 64,
+      "nearest_interior_mm": 3777,
+      "estimate_mm": null,
+      "xy": null,
+      "patch_mm": null,
+      "patch_error_mm": null
+    },
+    {
+      "name": "delivery_area_3s",
+      "baseline_mm": 59.9496,
+      "source_fx_px": 711.415,
+      "exposed": true,
+      "measured_pixels": 80066,
+      "in_range_pixels": 0,
+      "nearest_mm": 4623,
+      "nearest_xy": [
+        40,
+        232
+      ],
+      "sgbm_left_margin_px": 112,
+      "nearest_interior_mm": 4628,
+      "estimate_mm": null,
+      "xy": null,
+      "patch_mm": null,
+      "patch_error_mm": null
+    },
+    {
+      "name": "terrains_1l",
+      "baseline_mm": 60.3801,
+      "source_fx_px": 529.673,
+      "exposed": true,
+      "measured_pixels": 70648,
+      "in_range_pixels": 70648,
+      "nearest_mm": 923,
+      "nearest_xy": [
+        24,
+        24
+      ],
+      "sgbm_left_margin_px": 64,
+      "nearest_interior_mm": 1021,
+      "estimate_mm": 1052,
+      "xy": [
+        200,
+        120
+      ],
+      "patch_mm": 1086,
+      "patch_error_mm": -34
+    },
+    {
+      "name": "terrains_1s",
+      "baseline_mm": 60.0796,
+      "source_fx_px": 693.622,
+      "exposed": true,
+      "measured_pixels": 76568,
+      "in_range_pixels": 76568,
+      "nearest_mm": 1048,
+      "nearest_xy": [
+        104,
+        88
+      ],
+      "sgbm_left_margin_px": 96,
+      "nearest_interior_mm": 1048,
+      "estimate_mm": 1053,
+      "xy": [
+        120,
+        104
+      ],
+      "patch_mm": 1063,
+      "patch_error_mm": -10
+    },
+    {
+      "name": "terrains_2l",
+      "baseline_mm": 60.381,
+      "source_fx_px": 529.673,
+      "exposed": true,
+      "measured_pixels": 47275,
+      "in_range_pixels": 47275,
+      "nearest_mm": 880,
+      "nearest_xy": [
+        88,
+        120
+      ],
+      "sgbm_left_margin_px": 64,
+      "nearest_interior_mm": 880,
+      "estimate_mm": 851,
+      "xy": [
+        104,
+        40
+      ],
+      "patch_mm": null,
+      "patch_error_mm": null
+    },
+    {
+      "name": "terrains_2s",
+      "baseline_mm": 60.082,
+      "source_fx_px": 693.622,
+      "exposed": true,
+      "measured_pixels": 57473,
+      "in_range_pixels": 57473,
+      "nearest_mm": 940,
+      "nearest_xy": [
+        152,
+        56
+      ],
+      "sgbm_left_margin_px": 96,
+      "nearest_interior_mm": 940,
+      "estimate_mm": null,
+      "xy": null,
+      "patch_mm": null,
+      "patch_error_mm": null
+    }
+  ]
+}

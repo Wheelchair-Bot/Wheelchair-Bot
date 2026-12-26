@@ -1,0 +1,15 @@
+scene,index,u,v,window_px,description,valid,native_mm,session,stable_mm,patch_offset_px
+trashbin,286,316,236,5,front of dark plastic-lined trash bin,25,590.8,live,,
+boxes,777,357,205,5,front of large red gift box lid,25,544.4,live,519,29.9
+desk_3,1030,272,324,5,red box edge,0,,stopped,,
+desk_3,1030,560,182,5,white device on desk,25,686.4,stopped,,
+mannequin_1,321,300,66,5,mannequin lower leg on image right,25,1153.0,stopped,,
+mannequin_4,275,374,66,5,mannequin forearm on image right above dark wristband,25,1507.0,stopped,,
+sofa_3,266,221,207,5,top of left orange sofa armrest,25,1487.0,live,,
+cables_3,156,263,117,3,cable cluster and underlying tabletop,9,1277.0,stopped,,
+cables_3,156,370,203,5,white tabletop,25,1096.0,stopped,,
+plant_1,35,342,85,5,tip area of upright green leaf,25,657.8,warming,,
+plant_5,84,353,295,5,region of thin golden plant stalk,25,613.6,warming,,
+plant_5,42,228,365,5,diagonal leaf in lower left,25,398.8,warming,,
+plant_5,126,338,364,5,foreground green leaf in lower center,25,349.8,warming,,
+sofa_dark_2,140,369,229,5,frame center in dark (no RGB target identifiable),25,2599.4,warming,,
