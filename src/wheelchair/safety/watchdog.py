@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass
 
 
-class WatchdogExpired(RuntimeError):
+class WatchdogExpired(RuntimeError):  # noqa: N818 - public exception name
     """Raised when a caller asks for status after the watchdog expired."""
 
 

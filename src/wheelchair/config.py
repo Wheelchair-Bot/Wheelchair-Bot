@@ -1,13 +1,16 @@
 """Configuration management for wheelchair emulator."""
 
 from typing import Optional
-from pydantic import BaseModel, Field
+
 import yaml
+from pydantic import BaseModel, Field
 
 
 class WheelchairConfig(BaseModel):
     """Wheelchair physical parameters."""
 
+    width: float = Field(0.65, ge=0.4, le=1.2, description="Simulated overall width in meters")
+    length: float = Field(1.05, ge=0.6, le=1.8, description="Simulated overall length in meters")
     wheelbase: float = Field(0.6, description="Distance between wheels in meters")
     wheel_radius: float = Field(0.15, description="Wheel radius in meters")
     max_velocity: float = Field(2.0, description="Maximum velocity in m/s")
@@ -48,8 +51,10 @@ class SafetyConfig(BaseModel):
 class SimulationConfig(BaseModel):
     """Simulation parameters."""
 
-    update_rate: float = Field(50.0, description="Simulation update rate in Hz")
-    realtime_factor: float = Field(1.0, description="Simulation speed multiplier")
+    update_rate: float = Field(50.0, gt=0, le=1000, description="Simulation update rate in Hz")
+    realtime_factor: float = Field(
+        1.0, gt=0, allow_inf_nan=False, description="Simulation speed multiplier"
+    )
     seed: Optional[int] = Field(None, description="Random seed for reproducibility")
 
 
@@ -73,7 +78,7 @@ class EmulatorConfig(BaseModel):
         Returns:
             EmulatorConfig instance
         """
-        with open(path, "r") as f:
+        with open(path) as f:
             data = yaml.safe_load(f)
         return cls(**data)
 

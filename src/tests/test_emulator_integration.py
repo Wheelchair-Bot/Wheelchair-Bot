@@ -1,6 +1,7 @@
 """Integration tests for complete emulator system."""
 
 import pytest
+
 from wheelchair.config import EmulatorConfig
 from wheelchair.factory import create_emulator
 from wheelchair.interfaces import ControllerInput

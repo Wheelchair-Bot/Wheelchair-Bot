@@ -1,10 +1,12 @@
 """Tests for emulated drive system."""
 
-import pytest
 import math
-from wheelchair.interfaces import WheelchairState
+
+import pytest
+
 from wheelchair.config import WheelchairConfig
 from wheelchair.emulator.drive import EmulatedDrive
+from wheelchair.interfaces import WheelchairState
 
 
 class TestEmulatedDrive:

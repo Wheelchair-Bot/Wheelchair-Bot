@@ -6,8 +6,8 @@ implementations must follow, enabling dependency injection and testing.
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Tuple, Optional
 from enum import Enum
+from typing import Optional
 
 
 class DriveMode(Enum):
@@ -90,7 +90,7 @@ class WheelchairDrive(ABC):
         pass
 
     @abstractmethod
-    def get_motor_speeds(self) -> Tuple[float, float]:
+    def get_motor_speeds(self) -> tuple[float, float]:
         """
         Get current motor speeds.
 
@@ -219,9 +219,7 @@ class SafetyMonitor(ABC):
         pass
 
     @abstractmethod
-    def should_limit_speed(
-        self, state: WheelchairState, sensors: SensorData
-    ) -> Optional[float]:
+    def should_limit_speed(self, state: WheelchairState, sensors: SensorData) -> Optional[float]:
         """
         Check if speed should be limited.
 

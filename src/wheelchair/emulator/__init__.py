@@ -1,10 +1,10 @@
 """Emulator package initialization."""
 
-from .drive import EmulatedDrive
 from .controller import EmulatedController
-from .sensors import EmulatedSensorSuite
+from .drive import EmulatedDrive
 from .power import EmulatedPowerSystem
 from .safety import EmulatedSafetyMonitor
+from .sensors import EmulatedSensorSuite
 
 __all__ = [
     "EmulatedDrive",

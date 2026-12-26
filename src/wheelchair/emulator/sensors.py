@@ -1,9 +1,9 @@
 """Emulated sensor suite."""
 
 import random
-import math
-from wheelchair.interfaces import SensorSuite, SensorData, WheelchairState
+
 from wheelchair.config import SensorConfig
+from wheelchair.interfaces import SensorData, SensorSuite, WheelchairState
 
 
 class EmulatedSensorSuite(SensorSuite):

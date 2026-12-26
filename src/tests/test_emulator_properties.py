@@ -1,14 +1,14 @@
 """Property-based tests using Hypothesis."""
 
-import pytest
-from hypothesis import given, strategies as st, settings
-from wheelchair.interfaces import WheelchairState, ControllerInput
-from wheelchair.config import WheelchairConfig, SensorConfig, PowerConfig, SafetyConfig
-from wheelchair.emulator.drive import EmulatedDrive
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+from wheelchair.config import PowerConfig, SafetyConfig, SensorConfig, WheelchairConfig
 from wheelchair.emulator.controller import EmulatedController
+from wheelchair.emulator.drive import EmulatedDrive
 from wheelchair.emulator.power import EmulatedPowerSystem
 from wheelchair.emulator.safety import EmulatedSafetyMonitor
-from wheelchair.interfaces import SensorData
+from wheelchair.interfaces import SensorData, WheelchairState
 
 
 class TestPropertyBased:
@@ -79,7 +79,9 @@ class TestPropertyBased:
         assert 0.0 <= result_percent <= 100.0
 
     @given(
-        power_draw=st.floats(min_value=0.0, max_value=1000.0, allow_nan=False, allow_infinity=False),
+        power_draw=st.floats(
+            min_value=0.0, max_value=1000.0, allow_nan=False, allow_infinity=False
+        ),
         time=st.floats(min_value=0.0, max_value=3600.0, allow_nan=False, allow_infinity=False),
     )
     @settings(max_examples=50)
@@ -121,7 +123,9 @@ class TestPropertyBased:
 
     @given(
         linear_vel=st.floats(min_value=-2.0, max_value=2.0, allow_nan=False, allow_infinity=False),
-        obstacle_dist=st.floats(min_value=0.0, max_value=3.0, allow_nan=False, allow_infinity=False),
+        obstacle_dist=st.floats(
+            min_value=0.0, max_value=3.0, allow_nan=False, allow_infinity=False
+        ),
     )
     @settings(max_examples=100)
     def test_speed_limit_always_valid(self, linear_vel, obstacle_dist):

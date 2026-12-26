@@ -6,10 +6,7 @@ Add new models here, register in REGISTRY, then write tests.
 
 from __future__ import annotations
 
-from typing import Dict
-
 from .base import MotorConfig, Wheelchair, WheelchairSpec
-
 
 _PERMOBIL_M3_SPEC = WheelchairSpec(
     name="Permobil M3 Corpus",
@@ -92,7 +89,7 @@ class PrideJazzyEliteHD(Wheelchair):
     spec = _PRIDE_JAZZY_SPEC
 
 
-REGISTRY: Dict[str, type[Wheelchair]] = {}
+REGISTRY: dict[str, type[Wheelchair]] = {}
 for cls in (PermobilM3Corpus, QuantumQ6Edge, InvacareTDXSP2, PrideJazzyEliteHD):
     REGISTRY[cls.spec.name] = cls
     for alias in cls.spec.aliases:

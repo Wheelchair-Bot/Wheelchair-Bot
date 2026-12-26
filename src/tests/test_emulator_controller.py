@@ -1,8 +1,9 @@
 """Tests for emulated controller."""
 
 import pytest
-from wheelchair.interfaces import ControllerInput
+
 from wheelchair.emulator.controller import EmulatedController
+from wheelchair.interfaces import ControllerInput
 
 
 class TestEmulatedController:

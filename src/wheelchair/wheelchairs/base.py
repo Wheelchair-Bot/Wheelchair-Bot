@@ -7,8 +7,8 @@ keeps the legacy mutable velocity-state API for backward compatibility.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
-from typing import Tuple
 
 
 @dataclass(frozen=True)
@@ -40,7 +40,7 @@ class WheelchairSpec:
     wheel_base_m: float
     wheel_diameter_m: float
     motor: MotorConfig
-    aliases: Tuple[str, ...] = field(default_factory=tuple)
+    aliases: tuple[str, ...] = field(default_factory=tuple)
 
 
 class Wheelchair:
@@ -55,9 +55,7 @@ class Wheelchair:
 
     def __init__(self) -> None:
         if not hasattr(self, "spec"):
-            raise TypeError(
-                f"{type(self).__name__} must define a class-level WheelchairSpec"
-            )
+            raise TypeError(f"{type(self).__name__} must define a class-level WheelchairSpec")
         self._linear: float = 0.0
         self._angular: float = 0.0
 
@@ -89,10 +87,13 @@ class Wheelchair:
         }
 
     def set_velocity(self, linear: float, angular: float) -> None:
+        if not math.isfinite(linear) or not math.isfinite(angular):
+            self.stop()
+            raise ValueError("Velocity must be finite")
         self._linear = max(-1.0, min(1.0, linear))
         self._angular = max(-1.0, min(1.0, angular))
 
-    def get_velocity(self) -> Tuple[float, float]:
+    def get_velocity(self) -> tuple[float, float]:
         return self._linear, self._angular
 
     def stop(self) -> None:

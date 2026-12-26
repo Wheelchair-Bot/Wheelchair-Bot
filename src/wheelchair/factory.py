@@ -1,15 +1,15 @@
 """Factory for creating emulator instances."""
 
-from wheelchair.interfaces import WheelchairState
 from wheelchair.config import EmulatorConfig
 from wheelchair.emulator import (
-    EmulatedDrive,
     EmulatedController,
-    EmulatedSensorSuite,
+    EmulatedDrive,
     EmulatedPowerSystem,
     EmulatedSafetyMonitor,
+    EmulatedSensorSuite,
 )
 from wheelchair.emulator.loop import SimulationLoop
+from wheelchair.interfaces import WheelchairState
 
 
 def create_emulator(config: EmulatorConfig = None) -> SimulationLoop:

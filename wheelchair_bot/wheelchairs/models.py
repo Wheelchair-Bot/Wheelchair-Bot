@@ -1,11 +1,5 @@
-"""DEPRECATED — re-exports from wheelchair.wheelchairs.models.
+"""Compatibility imports. Use wheelchair.wheelchairs in new code."""
 
-See wheelchair_bot/wheelchairs/__init__.py for the deprecation notice.
-"""
+from . import InvacareTPG, PermobilM3Corpus, PrideJazzy, QuantumQ6Edge
 
-from wheelchair.wheelchairs import (  # noqa: F401
-    InvacareTDXSP2 as InvacareTPG,
-    PermobilM3Corpus,
-    PrideJazzyEliteHD as PrideJazzy,
-    QuantumQ6Edge,
-)
+__all__ = ["InvacareTPG", "PermobilM3Corpus", "PrideJazzy", "QuantumQ6Edge"]

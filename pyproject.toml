@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "wheelchair-bot"
 version = "0.1.0"
-description = "Wheelchair Bot - A monorepo for wheelchair automation and control"
+description = "Power chair simulation and camera timing replay"
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [
@@ -14,7 +14,8 @@ authors = [
 dependencies = [
     "pydantic>=2.0",
     "pyyaml>=6.0",
-    "websockets>=11.0",
+    "websockets>=11.0,<13.0",
+    "tomli>=2.0; python_version < '3.11'",
 ]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -26,10 +27,19 @@ classifiers = [
 ]
 
 [project.scripts]
+wheelchair-controller = "main:main"
 wheelchair-sim = "wheelchair.cli:main"
+wheelchair-comma = "wheelchair.comma:main"
+
+[tool.setuptools.package-data]
+"wheelchair.wheelchairs" = ["profiles.json"]
 
 [project.optional-dependencies]
+keyboard = ["keyboard>=0.13.5"]
+rpi = ["RPi.GPIO>=0.7.1"]
 dev = [
+    "fastapi>=0.110,<0.120",
+    "httpx>=0.27,<1.0",
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "pytest-asyncio>=0.21.0",
@@ -57,11 +67,11 @@ select = ["E", "F", "I", "N", "W", "UP"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests", "src/tests"]
-norecursedirs = ["packages", "node_modules", ".git", ".tox", "dist", "build", "*.egg"]
+norecursedirs = [".hypothesis", "packages", "node_modules", ".git", ".tox", "dist", "build", "*.egg"]
 python_files = "test_*.py"
 python_classes = "Test*"
 python_functions = "test_*"
-addopts = "-v --cov=wheelchair_bot --cov=wheelchair_controller --cov=src/wheelchair --cov-report=term-missing"
+addopts = "--import-mode=importlib -v --cov=wheelchair_bot --cov=wheelchair_controller --cov=src/wheelchair --cov-report=term-missing"
 markers = [
     "safety: safety-critical test, MUST pass on every commit (audit Phase 0+)",
     "hil: requires hardware-in-the-loop bench rig",

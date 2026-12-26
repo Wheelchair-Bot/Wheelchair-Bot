@@ -1,18 +1,18 @@
 """Tests for controller family implementations."""
 
 import pytest
+
 from wheelchair.controller_families import (
     ControllerFamily,
     ControllerSignals,
+    GenericController,
+    LiNXDXController,
+    QLogicController,
     RNetController,
     SharkDXController,
     VR2PilotController,
-    LiNXDXController,
-    QLogicController,
-    GenericController,
     create_controller_family,
 )
-from wheelchair.interfaces import ControllerInput
 
 
 class TestControllerFamilyFactory:
@@ -215,26 +215,20 @@ class TestVR2PilotController:
     def test_speed_potentiometer(self, controller):
         """Test speed potentiometer affects output."""
         # Full forward at 50% speed setting
-        signals = ControllerSignals(
-            axis_x_voltage=2.5, axis_y_voltage=5.0, speed_pot_voltage=2.5
-        )
+        signals = ControllerSignals(axis_x_voltage=2.5, axis_y_voltage=5.0, speed_pot_voltage=2.5)
         input_data = controller.process_signals(signals)
         # Should be scaled by 50%
         assert 0.4 < input_data.linear < 0.6
 
     def test_full_speed_setting(self, controller):
         """Test full speed setting."""
-        signals = ControllerSignals(
-            axis_x_voltage=2.5, axis_y_voltage=5.0, speed_pot_voltage=5.0
-        )
+        signals = ControllerSignals(axis_x_voltage=2.5, axis_y_voltage=5.0, speed_pot_voltage=5.0)
         input_data = controller.process_signals(signals)
         assert input_data.linear > 0.8
 
     def test_low_speed_setting(self, controller):
         """Test low speed setting."""
-        signals = ControllerSignals(
-            axis_x_voltage=2.5, axis_y_voltage=5.0, speed_pot_voltage=1.0
-        )
+        signals = ControllerSignals(axis_x_voltage=2.5, axis_y_voltage=5.0, speed_pot_voltage=1.0)
         input_data = controller.process_signals(signals)
         assert input_data.linear < 0.3
 
@@ -470,9 +464,7 @@ class TestControllerFamilyIntegration:
                     signals = ControllerSignals(axis_x_voltage=2.5, axis_y_voltage=2.5)
             else:
                 # For digital controllers
-                signals = ControllerSignals(
-                    bus_data={"linear_axis": 0.0, "angular_axis": 0.0}
-                )
+                signals = ControllerSignals(bus_data={"linear_axis": 0.0, "angular_axis": 0.0})
 
             input_data = controller.process_signals(signals)
             assert input_data.linear == 0.0

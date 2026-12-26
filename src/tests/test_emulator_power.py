@@ -1,6 +1,7 @@
 """Tests for emulated power system."""
 
 import pytest
+
 from wheelchair.config import PowerConfig
 from wheelchair.emulator.power import EmulatedPowerSystem
 

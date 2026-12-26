@@ -1,10 +1,12 @@
 """Tests for emulated safety monitor."""
 
-import pytest
 import time
-from wheelchair.interfaces import WheelchairState, SensorData, ControllerInput
+
+import pytest
+
 from wheelchair.config import SafetyConfig
 from wheelchair.emulator.safety import EmulatedSafetyMonitor
+from wheelchair.interfaces import ControllerInput, SensorData, WheelchairState
 
 
 class TestEmulatedSafetyMonitor:

@@ -22,9 +22,11 @@ from wheelchair.wheelchairs import (
 )
 from wheelchair.wheelchairs import (
     PermobilM3Corpus,
-    PrideJazzyEliteHD as _PrideJazzyEliteHD,
     QuantumQ6Edge,
     Wheelchair,
+)
+from wheelchair.wheelchairs import (
+    PrideJazzyEliteHD as _PrideJazzyEliteHD,
 )
 
 _warnings.warn(

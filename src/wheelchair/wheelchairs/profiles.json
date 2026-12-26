@@ -1,0 +1,156 @@
+[
+  {
+    "id": "navigator_pro",
+    "name": "Forcemech Navigator PRO",
+    "width": 0.6096,
+    "length": 0.9652,
+    "wheel": 0.3175,
+    "basis": "Published size · 24 × 38 in",
+    "source": "https://www.forcemech.com/products/navigator-pro"
+  },
+  {
+    "id": "pw_999ul",
+    "name": "Foldawheel PW-999UL",
+    "width": 0.59,
+    "length": 0.89,
+    "wheel": 0.2032,
+    "basis": "Published width · length varies by version",
+    "source": "https://wheelchair88.com/product/pw-999ul/",
+    "lengthSource": "https://www.techno-tais.jp/ServiceWelfareGoodsDetail.php?RowNo=0&YouguCode1=01694&YouguCode2=000001"
+  },
+  {
+    "id": "pride_jazzy",
+    "name": "Pride Jazzy Elite HD",
+    "width": 0.616,
+    "length": 1.079,
+    "basis": "Australian model with front rigging",
+    "source": "https://www.pridemobility.com/pdf/owners_manuals/intl_jazzy/australia/infinfb3345_au_elite_hd_specifications.pdf"
+  },
+  {
+    "id": "whill_c2",
+    "name": "WHILL Model C2",
+    "width": 0.65,
+    "length": 0.985,
+    "basis": "Widest listed seat configuration",
+    "source": "https://whill.inc/us/whill-model-c2/"
+  },
+  {
+    "id": "golden_cricket",
+    "name": "Golden Cricket",
+    "width": 0.56515,
+    "length": 0.92964,
+    "basis": "GP302 · 22.25 × 36.6 in",
+    "source": "https://goldentech.com/wp-content/uploads/2024/01/GP302-Cricket-Sell-Sheet-5.pdf#page=2"
+  },
+  {
+    "id": "permobil_m3",
+    "name": "Permobil M3 Corpus",
+    "width": 0.79,
+    "length": 1.016,
+    "basis": "Model version 2 · widest listed configuration (65–79 cm)",
+    "source": "https://hub.permobil.com/hubfs/Landing%20Pages/2020%20M-Series/M3_Corpus-User_manual-eng-US-v1-337261.pdf?hsLang=en-us#page=6"
+  },
+  {
+    "id": "pride_carbon",
+    "name": "Pride Jazzy Carbon",
+    "width": 0.6096,
+    "length": 0.9398,
+    "basis": "US model · 24 × 37 in",
+    "source": "https://www.pridemobility.com/jazzy-power-chairs/jazzy-carbon/specifications.asp"
+  },
+  {
+    "id": "robooter_e60_pro",
+    "name": "Robooter E60 Pro",
+    "width": 0.64,
+    "length": 1.03,
+    "basis": "E60 Pro-A dimensions",
+    "source": "https://www.robooter.com/robooter-e60"
+  },
+  {
+    "id": "robooter_x40",
+    "name": "Robooter X40",
+    "width": 0.63,
+    "length": 1.07,
+    "basis": "Metric size used · listed inches differ. Check your chair.",
+    "source": "https://www.robooter.com/robooter-x"
+  },
+  {
+    "id": "whill_ci2",
+    "name": "WHILL Model Ci2",
+    "width": 0.554,
+    "length": 0.985,
+    "basis": "US manual · includes leg rest",
+    "source": "https://whill.inc/product-literature/us/model-ci2-user-manual.pdf#page=109"
+  },
+  {
+    "id": "travel",
+    "name": "Travel",
+    "width": 0.6,
+    "length": 0.95,
+    "models": [
+      "ComfyGo IQ-8000",
+      "ComfyGo Phoenix",
+      "EZ Lite Cruiser Deluxe Wide",
+      "Feather Mobility Power Chair",
+      "Forcemech Navigator",
+      "Golden LiteRider Envy GP162",
+      "Pride Go Chair",
+      "Pride Jazzy Passport",
+      "Pride Jazzy Ultra Light",
+      "WHILL Model C"
+    ]
+  },
+  {
+    "id": "standard",
+    "name": "Standard",
+    "width": 0.65,
+    "length": 1.05,
+    "models": [
+      "Drive Cirrus Plus HD",
+      "Drive Titan AXS",
+      "Golden Compass Sport",
+      "Hoveround LX-5",
+      "Pride Jazzy Select 6",
+      "Pride Jazzy 600 ES",
+      "Pride Jazzy Air 2",
+      "Pride Jazzy EVO 613",
+      "Shoprider 6Runner 10"
+    ]
+  },
+  {
+    "id": "rehab",
+    "name": "Rehab",
+    "width": 0.68,
+    "length": 1.15,
+    "models": [
+      "Invacare Aviva RX",
+      "Invacare Storm Series",
+      "Invacare TDX SP2",
+      "Permobil F5 Corpus VS",
+      "Permobil K450 MX",
+      "Permobil M5 Corpus",
+      "Quantum 4 Front 2",
+      "Quantum Edge 3",
+      "Quantum Edge 3 Stretto",
+      "Quantum Q6 Edge",
+      "Sunrise Medical Quickie Q300",
+      "Sunrise Medical Quickie Q400",
+      "Sunrise Medical Quickie Q500 M",
+      "Sunrise Medical Quickie Q700"
+    ]
+  },
+  {
+    "id": "wide",
+    "name": "Wide",
+    "width": 0.77,
+    "length": 1.2,
+    "models": [
+      "Drive Trident HD",
+      "Magic Mobility Extreme X8",
+      "Magic Mobility Frontier V6",
+      "Merits Vision Super HD P327",
+      "Pride Jazzy 1450",
+      "Pride Jazzy EVO 614 HD"
+    ]
+  }
+]

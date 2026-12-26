@@ -1,15 +1,16 @@
 """Command-line interface for wheelchair emulator."""
 
 import argparse
+import math
 import sys
 from pathlib import Path
+
 from wheelchair.config import EmulatorConfig
 from wheelchair.factory import create_emulator
 from wheelchair.realistic_factory import (
-    create_realistic_emulator,
-    create_model_emulator,
+    WHEELCHAIR_MODELS,
     create_degraded_emulator,
-    WHEELCHAIR_MODELS
+    create_realistic_emulator,
 )
 
 
@@ -27,9 +28,46 @@ def print_state(state, dt):
     )
 
 
-def run_emulator(config_path: str = None, duration: float = None, interactive: bool = False,
-                realistic: bool = True, scenario: str = "default", model: str = "standard",
-                wear_factor: float = 1.0, battery_health: float = 1.0):
+def practice_steps(loop, duration=None):
+    """Run one bounded, simulated movement per line of terminal input."""
+    directions = {"w": (0.5, 0), "s": (-0.3, 0), "a": (0, 0.4), "d": (0, -0.4)}
+    rate = loop.config.simulation.update_rate
+    print("Simulation only. W/S forward/back, A/D turn, Q quit. Press Enter after each key.")
+    try:
+        while duration is None or loop.get_stats()["sim_time"] < duration:
+            try:
+                key = input("\nStep > ").strip().lower()
+            except EOFError:
+                break
+            if key == "q":
+                break
+            if key not in directions:
+                continue
+            loop.controller.set_input(*directions[key], deadman_pressed=True)
+            for _ in range(max(1, round(0.25 * rate))):
+                loop.step()
+                if loop.state.emergency_stop:
+                    print("\nSimulation stopped")
+                    break
+                if duration is not None and loop.get_stats()["sim_time"] >= duration:
+                    break
+            loop.controller.clear_input()
+            loop.drive.emergency_stop()
+    finally:
+        loop.controller.clear_input()
+        loop.drive.emergency_stop()
+
+
+def run_emulator(
+    config_path: str = None,
+    duration: float = None,
+    interactive: bool = False,
+    realistic: bool = True,
+    scenario: str = "default",
+    model: str = "standard",
+    wear_factor: float = 1.0,
+    battery_health: float = 1.0,
+):
     """
     Run the wheelchair emulator.
 
@@ -43,6 +81,10 @@ def run_emulator(config_path: str = None, duration: float = None, interactive: b
         wear_factor: Motor wear factor (0.0-1.0)
         battery_health: Battery health factor (0.0-1.0)
     """
+    if duration is not None and (not math.isfinite(duration) or duration <= 0):
+        raise ValueError("Duration must be positive and finite")
+    if not (0 < wear_factor <= 1 and 0 < battery_health <= 1):
+        raise ValueError("Wear and battery factors must be above zero and at most 1")
     # Load configuration
     if config_path:
         config_path = Path(config_path)
@@ -56,14 +98,18 @@ def run_emulator(config_path: str = None, duration: float = None, interactive: b
     else:
         config = EmulatorConfig()
 
-    # Create appropriate emulator
+    if model != "standard":
+        print(f"Using {model} simulation geometry")
+        merged = {**config.wheelchair.model_dump(), **WHEELCHAIR_MODELS[model]}
+        config.wheelchair = type(config.wheelchair).model_validate(merged)
     if realistic:
         if wear_factor < 1.0 or battery_health < 1.0:
-            print(f"Creating degraded emulator: wear={wear_factor:.1%}, battery={battery_health:.1%}")
-            loop = create_degraded_emulator(wear_factor, battery_health)
-        elif model != "standard":
-            print(f"Creating {model} model emulator")
-            loop = create_model_emulator(model)
+            print(
+                f"Creating degraded emulator: wear={wear_factor:.1%}, battery={battery_health:.1%}"
+            )
+            loop = create_degraded_emulator(
+                wear_factor, battery_health, config=config, scenario=scenario
+            )
         else:
             print(f"Creating realistic emulator with {scenario} scenario")
             loop = create_realistic_emulator(config, scenario)
@@ -74,18 +120,14 @@ def run_emulator(config_path: str = None, duration: float = None, interactive: b
     # Add state printing callback
     loop.add_callback(print_state)
 
-    # Set up interactive control if requested
-    if interactive:
-        print("Interactive mode not yet implemented. Running with scripted input.")
-        # Could add keyboard input here in future
-        # For now, set simple forward motion
-        loop.controller.set_input(linear=0.5, deadman_pressed=True)
-
     print(f"Starting wheelchair emulator (update rate: {config.simulation.update_rate} Hz)")
     print("Press Ctrl+C to stop\n")
 
     # Run simulation
-    loop.run(duration=duration)
+    if interactive:
+        practice_steps(loop, duration)
+    else:
+        loop.run(duration=duration)
 
     print("\n\nSimulation ended.")
     stats = loop.get_stats()
@@ -114,7 +156,7 @@ def main():
         "--interactive",
         "-i",
         action="store_true",
-        help="Enable interactive control (keyboard)",
+        help="Step the simulation with W, A, S, D and Enter",
     )
     parser.add_argument(
         "--basic",
@@ -130,20 +172,20 @@ def main():
     parser.add_argument(
         "--model",
         choices=list(WHEELCHAIR_MODELS.keys()),
-        default="standard", 
+        default="standard",
         help="Wheelchair model to simulate",
     )
     parser.add_argument(
         "--wear",
         type=float,
         default=1.0,
-        help="Motor wear factor (0.0=completely worn, 1.0=new)",
+        help="Motor wear factor (greater than 0 up to 1 for new)",
     )
     parser.add_argument(
         "--battery-health",
         type=float,
         default=1.0,
-        help="Battery health factor (0.0=dead, 1.0=new)",
+        help="Battery health factor (greater than 0 up to 1 for new)",
     )
 
     args = parser.parse_args()

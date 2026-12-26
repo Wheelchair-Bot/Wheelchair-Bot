@@ -1,16 +1,17 @@
 """Simulation event loop for wheelchair emulator."""
 
 import time
-from typing import Optional, Callable
+from typing import Callable, Optional
+
+from wheelchair.config import EmulatorConfig
 from wheelchair.interfaces import (
-    WheelchairDrive,
     Controller,
-    SensorSuite,
     PowerSystem,
     SafetyMonitor,
+    SensorSuite,
+    WheelchairDrive,
     WheelchairState,
 )
-from wheelchair.config import EmulatorConfig
 
 
 class SimulationLoop:
@@ -84,9 +85,15 @@ class SimulationLoop:
         self.state.deadman_active = controller_input.deadman_pressed
 
         # Apply control or emergency stop
-        if not is_safe or controller_input.emergency_stop:
+        if (
+            not self.controller.is_connected()
+            or not is_safe
+            or controller_input.emergency_stop
+            or not controller_input.deadman_pressed
+        ):
             self.drive.emergency_stop()
         else:
+            self.state.emergency_stop = False
             # Convert controller input to motor speeds
             left_speed, right_speed = self._controller_to_motors(
                 controller_input.linear, controller_input.angular
@@ -157,36 +164,44 @@ class SimulationLoop:
         dt = 1.0 / self.config.simulation.update_rate
         sleep_time = dt / self.config.simulation.realtime_factor
 
-        start_time = time.time()
-
         try:
             while self._running:
-                if not self._paused:
-                    step_start = time.time()
+                if self._paused:
+                    time.sleep(min(sleep_time, 0.05))
+                    continue
+                step_start = time.monotonic()
 
-                    self.step()
+                self.step()
 
-                    # Check duration
-                    if duration is not None and self._sim_time >= duration:
-                        break
+                # Check duration
+                if duration is not None and self._sim_time >= duration:
+                    break
 
-                    # Sleep to maintain update rate
-                    elapsed = time.time() - step_start
-                    if elapsed < sleep_time:
-                        time.sleep(sleep_time - elapsed)
+                # Sleep to maintain update rate
+                elapsed = time.monotonic() - step_start
+                if elapsed < sleep_time:
+                    time.sleep(sleep_time - elapsed)
 
         except KeyboardInterrupt:
             print("\nSimulation interrupted by user")
         finally:
-            self._running = False
+            self.stop()
+
+    def _neutralize(self):
+        self.drive.emergency_stop()
+        self.state.deadman_active = False
+        if hasattr(self.controller, "clear_input"):
+            self.controller.clear_input()
 
     def stop(self) -> None:
         """Stop the simulation loop."""
         self._running = False
+        self._neutralize()
 
     def pause(self) -> None:
         """Pause the simulation."""
         self._paused = True
+        self._neutralize()
 
     def resume(self) -> None:
         """Resume the simulation."""
@@ -196,6 +211,7 @@ class SimulationLoop:
         """Reset simulation state."""
         self._step_count = 0
         self._sim_time = 0.0
+        self._neutralize()
         self.state.__init__()  # Reset to defaults
         if hasattr(self.power, "reset"):
             self.power.reset()

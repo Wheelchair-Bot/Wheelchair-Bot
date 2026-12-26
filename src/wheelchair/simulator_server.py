@@ -3,8 +3,10 @@
 import asyncio
 import json
 import logging
-from typing import Set, Optional, Any
+from typing import Any
+
 import websockets
+
 from wheelchair.interfaces import WheelchairState
 
 logger = logging.getLogger(__name__)
@@ -23,7 +25,7 @@ class SimulatorServer:
         """
         self.host = host
         self.port = port
-        self.clients: Set[Any] = set()
+        self.clients: set[Any] = set()
         self.server = None
         self._running = False
 
@@ -37,7 +39,7 @@ class SimulatorServer:
         self.clients.discard(websocket)
         logger.info(f"Client disconnected. Total clients: {len(self.clients)}")
 
-    async def handle_client(self, websocket: Any, path: str):
+    async def handle_client(self, websocket: Any, path: str = ""):
         """Handle a client connection."""
         await self.register(websocket)
         try:
@@ -74,10 +76,10 @@ class SimulatorServer:
         }
 
         message = json.dumps(state_data)
-        
+
         # Send to all clients, removing any that have disconnected
         disconnected = set()
-        for client in self.clients:
+        for client in tuple(self.clients):
             try:
                 await client.send(message)
             except websockets.exceptions.ConnectionClosed:
@@ -134,7 +136,8 @@ class SimulatorBroadcaster:
 
         # Broadcast at the specified rate
         if self._sim_time - self._last_broadcast >= self.update_interval:
-            asyncio.create_task(self.server.broadcast_state(state))
+            if self.server.clients:
+                asyncio.create_task(self.server.broadcast_state(state))
             self._last_broadcast = self._sim_time
 
 

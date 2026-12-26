@@ -10,11 +10,11 @@ Phase 1 OvercurrentMonitor has per-chair thresholds to enforce.
 
 from .base import MotorConfig, Wheelchair, WheelchairSpec
 from .models import (
+    REGISTRY,
     InvacareTDXSP2,
     PermobilM3Corpus,
     PrideJazzyEliteHD,
     QuantumQ6Edge,
-    REGISTRY,
 )
 
 __all__ = [

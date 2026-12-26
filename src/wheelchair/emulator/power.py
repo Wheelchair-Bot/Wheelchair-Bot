@@ -1,7 +1,7 @@
 """Emulated power system."""
 
-from wheelchair.interfaces import PowerSystem
 from wheelchair.config import PowerConfig
+from wheelchair.interfaces import PowerSystem
 
 
 class EmulatedPowerSystem(PowerSystem):
@@ -57,9 +57,7 @@ class EmulatedPowerSystem(PowerSystem):
         self._consumed_ah += current_draw * (dt / 3600.0)
 
         # Calculate remaining percentage
-        self._percent = max(
-            0.0, 100.0 * (1.0 - self._consumed_ah / self._capacity_ah)
-        )
+        self._percent = max(0.0, 100.0 * (1.0 - self._consumed_ah / self._capacity_ah))
 
         # Update voltage based on discharge curve (simple linear model)
         voltage_range = self.config.max_voltage - self.config.min_voltage

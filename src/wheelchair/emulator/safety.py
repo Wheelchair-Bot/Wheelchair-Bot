@@ -1,9 +1,11 @@
 """Emulated safety monitor."""
 
-from typing import Optional
-from wheelchair.interfaces import SafetyMonitor, WheelchairState, SensorData, ControllerInput
-from wheelchair.config import SafetyConfig
+import math
 import time
+from typing import Optional
+
+from wheelchair.config import SafetyConfig
+from wheelchair.interfaces import ControllerInput, SafetyMonitor, SensorData, WheelchairState
 
 
 class EmulatedSafetyMonitor(SafetyMonitor):
@@ -21,7 +23,7 @@ class EmulatedSafetyMonitor(SafetyMonitor):
             config: Safety configuration
         """
         self.config = config
-        self._last_deadman_time = time.time()
+        self._last_deadman_time = time.monotonic()
         self._deadman_active = False
 
     def check_safety(
@@ -42,12 +44,30 @@ class EmulatedSafetyMonitor(SafetyMonitor):
         if controller.emergency_stop:
             return False
 
+        # Never let an invalid or unenabled request start motion. Check
+        # the requested direction even when the chair is still at rest.
+        axes = (controller.linear, controller.angular)
+        if not all(type(v) in (int, float) and abs(v) <= 1 for v in axes):
+            return False
+        if any(axes) and controller.deadman_pressed is not True:
+            return False
+        for distance, toward in (
+            (sensors.proximity_front, controller.linear > 0),
+            (sensors.proximity_rear, controller.linear < 0),
+        ):
+            if (
+                toward
+                and distance is not None
+                and (not math.isfinite(distance) or distance <= self.config.obstacle_stop_distance)
+            ):
+                return False
+
         # Check deadman switch
         if controller.deadman_pressed:
-            self._last_deadman_time = time.time()
+            self._last_deadman_time = time.monotonic()
             self._deadman_active = True
         else:
-            elapsed = time.time() - self._last_deadman_time
+            elapsed = time.monotonic() - self._last_deadman_time
             if elapsed > self.config.deadman_timeout:
                 self._deadman_active = False
 
@@ -64,9 +84,7 @@ class EmulatedSafetyMonitor(SafetyMonitor):
 
         return True
 
-    def should_limit_speed(
-        self, state: WheelchairState, sensors: SensorData
-    ) -> Optional[float]:
+    def should_limit_speed(self, state: WheelchairState, sensors: SensorData) -> Optional[float]:
         """
         Check if speed should be limited based on obstacles.
 
@@ -89,17 +107,13 @@ class EmulatedSafetyMonitor(SafetyMonitor):
         # Slow down if within slow zone
         if min_distance < self.config.obstacle_slow_distance:
             # Linear interpolation between stop and slow distances
-            range_distance = (
-                self.config.obstacle_slow_distance - self.config.obstacle_stop_distance
-            )
+            range_distance = self.config.obstacle_slow_distance - self.config.obstacle_stop_distance
             factor = (min_distance - self.config.obstacle_stop_distance) / range_distance
             return max(0.0, min(1.0, factor))
 
         return None
 
-    def _check_collision_risk(
-        self, state: WheelchairState, sensors: SensorData
-    ) -> bool:
+    def _check_collision_risk(self, state: WheelchairState, sensors: SensorData) -> bool:
         """
         Check for imminent collision.
 
@@ -157,7 +171,7 @@ class EmulatedSafetyMonitor(SafetyMonitor):
 
     def reset(self) -> None:
         """Reset safety monitor state."""
-        self._last_deadman_time = time.time()
+        self._last_deadman_time = time.monotonic()
         self._deadman_active = False
         if hasattr(self, "_ever_activated"):
             delattr(self, "_ever_activated")

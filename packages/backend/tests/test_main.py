@@ -1,14 +1,23 @@
 """Tests for the main API endpoints."""
 
-from fastapi.testclient import TestClient
+import httpx
+import pytest
+import pytest_asyncio
 from wheelchair_bot.main import app
 
-client = TestClient(app)
+pytestmark = pytest.mark.asyncio
 
 
-def test_root():
+@pytest_asyncio.fixture
+async def client():
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as connection:
+        yield connection
+
+
+async def test_root(client):
     """Test root endpoint."""
-    response = client.get("/")
+    response = await client.get("/")
     assert response.status_code == 200
     data = response.json()
     assert data["name"] == "Wheelchair Bot API"
@@ -16,16 +25,16 @@ def test_root():
     assert "version" in data
 
 
-def test_health_check():
+async def test_health_check(client):
     """Test health check endpoint."""
-    response = client.get("/health")
+    response = await client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "healthy"}
 
 
-def test_get_status():
+async def test_get_status(client):
     """Test status endpoint."""
-    response = client.get("/api/status")
+    response = await client.get("/api/status")
     assert response.status_code == 200
     data = response.json()
     assert "battery_level" in data
@@ -34,9 +43,9 @@ def test_get_status():
     assert "direction" in data
 
 
-def test_move_valid():
+async def test_move_valid(client):
     """Test move endpoint with valid parameters."""
-    response = client.post("/api/move?direction=forward&speed=50")
+    response = await client.post("/api/move?direction=forward&speed=50")
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "success"
@@ -44,17 +53,17 @@ def test_move_valid():
     assert data["speed"] == 50
 
 
-def test_move_invalid_direction():
+async def test_move_invalid_direction(client):
     """Test move endpoint with invalid direction."""
-    response = client.post("/api/move?direction=invalid&speed=50")
+    response = await client.post("/api/move?direction=invalid&speed=50")
     assert response.status_code == 200
     data = response.json()
     assert "error" in data
 
 
-def test_move_invalid_speed():
+async def test_move_invalid_speed(client):
     """Test move endpoint with invalid speed."""
-    response = client.post("/api/move?direction=forward&speed=150")
+    response = await client.post("/api/move?direction=forward&speed=150")
     assert response.status_code == 200
     data = response.json()
     assert "error" in data

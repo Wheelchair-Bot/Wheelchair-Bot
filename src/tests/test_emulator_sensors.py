@@ -1,9 +1,10 @@
 """Tests for emulated sensors."""
 
 import pytest
-from wheelchair.interfaces import WheelchairState
+
 from wheelchair.config import SensorConfig
 from wheelchair.emulator.sensors import EmulatedSensorSuite
+from wheelchair.interfaces import WheelchairState
 
 
 class TestEmulatedSensorSuite:
@@ -48,11 +49,11 @@ class TestEmulatedSensorSuite:
         """Test IMU readings include noise."""
         config = SensorConfig(imu_noise_stddev=0.1)  # Higher noise for test
         state = WheelchairState()
-        
+
         # Create two separate sensors with different seeds to show noise varies
         sensors1 = EmulatedSensorSuite(config, state, seed=42)
         sensors2 = EmulatedSensorSuite(config, state, seed=43)
-        
+
         sensors1.update(0.02)
         data1 = sensors1.read_sensors()
 

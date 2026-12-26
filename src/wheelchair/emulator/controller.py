@@ -1,13 +1,15 @@
 """Emulated controller input."""
 
-from typing import List, Optional
-from wheelchair.interfaces import Controller, ControllerInput
+import math
+from typing import Optional
+
 from wheelchair.controller_families import (
-    ControllerFamily,
     BaseControllerFamily,
+    ControllerFamily,
     ControllerSignals,
     create_controller_family,
 )
+from wheelchair.interfaces import Controller, ControllerInput
 
 
 class EmulatedController(Controller):
@@ -29,7 +31,7 @@ class EmulatedController(Controller):
         """
         self._input = ControllerInput()
         self._connected = True
-        self._script: List[ControllerInput] = []
+        self._script: list[ControllerInput] = []
         self._script_index = 0
 
         # Controller family support
@@ -45,6 +47,11 @@ class EmulatedController(Controller):
         Returns:
             ControllerInput with current state
         """
+        if not self.is_connected():
+            return ControllerInput()
+        if self._script and self._script_index >= len(self._script):
+            return ControllerInput()
+
         # If script is active, advance through it
         if self._script and self._script_index < len(self._script):
             self._input = self._script[self._script_index]
@@ -84,6 +91,10 @@ class EmulatedController(Controller):
             deadman_pressed: Deadman switch state
             mode_switch: Mode switch button state
         """
+        if not all(type(v) in (int, float) and math.isfinite(v) for v in (linear, angular)):
+            self.clear_input()
+            self._input = ControllerInput(emergency_stop=True)
+            return
         self._input = ControllerInput(
             linear=max(-1.0, min(1.0, linear)),
             angular=max(-1.0, min(1.0, angular)),
@@ -95,7 +106,7 @@ class EmulatedController(Controller):
         self._script = []
         self._script_index = 0
 
-    def load_script(self, script: List[ControllerInput]) -> None:
+    def load_script(self, script: list[ControllerInput]) -> None:
         """
         Load a scripted sequence of inputs.
 
@@ -118,10 +129,17 @@ class EmulatedController(Controller):
     def disconnect(self) -> None:
         """Simulate controller disconnect."""
         self._connected = False
-        self._input = ControllerInput()
+        self.clear_input()
+
+    def clear_input(self) -> None:
+        """Forget previous commands without changing connection state."""
+        self.clear_script()
+        self._signals = ControllerSignals()
 
     def connect(self) -> None:
         """Simulate controller connect."""
+        if not self._connected:
+            self.clear_input()
         self._connected = True
 
     def set_controller_family(self, family: ControllerFamily) -> None:
@@ -167,6 +185,19 @@ class EmulatedController(Controller):
             profile_select: Drive profile selector (0-3)
             bus_data: Digital bus data for LiNX/Q-Logic controllers
         """
+        self.clear_script()
+        values = (axis_x_voltage, axis_y_voltage, speed_pot_voltage)
+        if bus_data is not None:
+            if not isinstance(bus_data, dict):
+                self._signals = ControllerSignals(emergency_stop=True)
+                return
+            bus_data = dict(bus_data)
+            values += tuple(
+                bus_data.get(k, 0) for k in ("linear_axis", "angular_axis", "drive_profile")
+            )
+        if not all(type(v) in (int, float) and math.isfinite(v) for v in values):
+            self._signals = ControllerSignals(emergency_stop=True)
+            return
         self._signals = ControllerSignals(
             axis_x_voltage=axis_x_voltage,
             axis_y_voltage=axis_y_voltage,
@@ -177,9 +208,6 @@ class EmulatedController(Controller):
             profile_select=profile_select,
             bus_data=bus_data,
         )
-        # Clear script when raw signals are set
-        self._script = []
-        self._script_index = 0
 
     def get_signal_characteristics(self) -> Optional[dict]:
         """Get characteristics of the current controller family.
@@ -190,4 +218,3 @@ class EmulatedController(Controller):
         if self._controller_family is None:
             return None
         return self._controller_family.get_signal_characteristics()
-

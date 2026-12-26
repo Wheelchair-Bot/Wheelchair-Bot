@@ -1,9 +1,9 @@
 """Emulated wheelchair drive system."""
 
 import math
-from typing import Tuple
-from wheelchair.interfaces import WheelchairDrive, WheelchairState
+
 from wheelchair.config import WheelchairConfig
+from wheelchair.interfaces import WheelchairDrive, WheelchairState
 
 
 class EmulatedDrive(WheelchairDrive):
@@ -40,7 +40,7 @@ class EmulatedDrive(WheelchairDrive):
         self._target_left_speed = max(-1.0, min(1.0, left))
         self._target_right_speed = max(-1.0, min(1.0, right))
 
-    def get_motor_speeds(self) -> Tuple[float, float]:
+    def get_motor_speeds(self) -> tuple[float, float]:
         """
         Get current motor speeds.
 
@@ -90,9 +90,7 @@ class EmulatedDrive(WheelchairDrive):
         self.state.linear_velocity = (left_velocity + right_velocity) / 2.0
 
         # Angular velocity based on wheel speed difference
-        self.state.angular_velocity = (
-            (right_velocity - left_velocity) / self.config.wheelbase
-        )
+        self.state.angular_velocity = (right_velocity - left_velocity) / self.config.wheelbase
 
         # Limit angular velocity
         if abs(self.state.angular_velocity) > self.config.max_angular_velocity:
@@ -107,9 +105,7 @@ class EmulatedDrive(WheelchairDrive):
         # Normalize theta to [-pi, pi]
         self.state.theta = math.atan2(math.sin(self.state.theta), math.cos(self.state.theta))
 
-    def _apply_acceleration_limit(
-        self, current: float, target: float, max_change: float
-    ) -> float:
+    def _apply_acceleration_limit(self, current: float, target: float, max_change: float) -> float:
         """
         Apply acceleration limit to speed change.
 

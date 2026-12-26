@@ -7,14 +7,13 @@ import warnings
 import pytest
 
 from wheelchair.wheelchairs import (
+    REGISTRY,
     InvacareTDXSP2,
     PermobilM3Corpus,
     PrideJazzyEliteHD,
     QuantumQ6Edge,
-    REGISTRY,
     Wheelchair,
 )
-
 
 CANONICAL = [PermobilM3Corpus, QuantumQ6Edge, InvacareTDXSP2, PrideJazzyEliteHD]
 
@@ -69,6 +68,7 @@ def test_legacy_import_warns_and_returns_canonical_class() -> None:
         warnings.simplefilter("always")
         # Force a fresh import so the module-level warn fires.
         import importlib
+
         import wheelchair_bot.wheelchairs as legacy
 
         importlib.reload(legacy)

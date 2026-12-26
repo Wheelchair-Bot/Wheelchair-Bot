@@ -6,9 +6,9 @@ signal characteristics, protocols, and feature sets.
 """
 
 from abc import ABC, abstractmethod
-from enum import Enum
-from typing import Optional, Dict, Any
 from dataclasses import dataclass
+from enum import Enum
+from typing import Any, Optional
 
 from wheelchair.interfaces import ControllerInput
 
@@ -47,7 +47,7 @@ class ControllerSignals:
     emergency_stop: bool = False  # Emergency stop button
 
     # Bus-based digital data (for LiNX, Q-Logic)
-    bus_data: Optional[Dict[str, Any]] = None
+    bus_data: Optional[dict[str, Any]] = None
 
     # Additional signals for advanced controllers
     speed_pot_voltage: float = 5.0  # Speed potentiometer (5V = max)
@@ -83,7 +83,7 @@ class BaseControllerFamily(ABC):
         pass
 
     @abstractmethod
-    def get_signal_characteristics(self) -> Dict[str, Any]:
+    def get_signal_characteristics(self) -> dict[str, Any]:
         """Get characteristics of this controller family.
 
         Returns:
@@ -155,9 +155,7 @@ class RNetController(BaseControllerFamily):
             Normalized axis value (-1.0 to 1.0)
         """
         # Normalize to -1.0 to 1.0 range
-        normalized = (voltage - self.center_voltage) / (
-            self.max_voltage - self.center_voltage
-        )
+        normalized = (voltage - self.center_voltage) / (self.max_voltage - self.center_voltage)
         return max(-1.0, min(1.0, normalized))
 
     def _apply_deadzone(self, value: float) -> float:
@@ -176,7 +174,7 @@ class RNetController(BaseControllerFamily):
         scaled = (abs(value) - self.deadzone) / (1.0 - self.deadzone)
         return sign * scaled
 
-    def get_signal_characteristics(self) -> Dict[str, Any]:
+    def get_signal_characteristics(self) -> dict[str, Any]:
         """Get R-Net signal characteristics."""
         return {
             "family": "PG Drives R-Net",
@@ -243,9 +241,7 @@ class SharkDXController(BaseControllerFamily):
 
     def _voltage_to_axis(self, voltage: float) -> float:
         """Convert voltage to normalized axis value."""
-        normalized = (voltage - self.center_voltage) / (
-            self.max_voltage - self.center_voltage
-        )
+        normalized = (voltage - self.center_voltage) / (self.max_voltage - self.center_voltage)
         return max(-1.0, min(1.0, normalized))
 
     def _apply_deadzone(self, value: float) -> float:
@@ -256,7 +252,7 @@ class SharkDXController(BaseControllerFamily):
         scaled = (abs(value) - self.deadzone) / (1.0 - self.deadzone)
         return sign * scaled
 
-    def get_signal_characteristics(self) -> Dict[str, Any]:
+    def get_signal_characteristics(self) -> dict[str, Any]:
         """Get Shark/DX signal characteristics."""
         return {
             "family": "Dynamic Controls Shark/DX",
@@ -325,9 +321,7 @@ class VR2PilotController(BaseControllerFamily):
 
     def _voltage_to_axis(self, voltage: float) -> float:
         """Convert voltage to normalized axis value."""
-        normalized = (voltage - self.center_voltage) / (
-            self.max_voltage - self.center_voltage
-        )
+        normalized = (voltage - self.center_voltage) / (self.max_voltage - self.center_voltage)
         return max(-1.0, min(1.0, normalized))
 
     def _apply_deadzone(self, value: float) -> float:
@@ -338,7 +332,7 @@ class VR2PilotController(BaseControllerFamily):
         scaled = (abs(value) - self.deadzone) / (1.0 - self.deadzone)
         return sign * scaled
 
-    def get_signal_characteristics(self) -> Dict[str, Any]:
+    def get_signal_characteristics(self) -> dict[str, Any]:
         """Get VR2/Pilot+ signal characteristics."""
         return {
             "family": "PG Drives VR2/Pilot+/VSI",
@@ -417,7 +411,7 @@ class LiNXDXController(BaseControllerFamily):
         scaled = (abs(value) - self.deadzone) / (1.0 - self.deadzone)
         return sign * scaled
 
-    def get_signal_characteristics(self) -> Dict[str, Any]:
+    def get_signal_characteristics(self) -> dict[str, Any]:
         """Get LiNX DX signal characteristics."""
         return {
             "family": "Dynamic Controls LiNX",
@@ -498,7 +492,7 @@ class QLogicController(BaseControllerFamily):
         scaled = (abs(value) - self.deadzone) / (1.0 - self.deadzone)
         return sign * scaled
 
-    def get_signal_characteristics(self) -> Dict[str, Any]:
+    def get_signal_characteristics(self) -> dict[str, Any]:
         """Get Q-Logic signal characteristics."""
         return {
             "family": "Quantum Q-Logic 3/NE Series",
@@ -557,7 +551,7 @@ class GenericController(BaseControllerFamily):
         scaled = (abs(value) - self.deadzone) / (1.0 - self.deadzone)
         return sign * scaled
 
-    def get_signal_characteristics(self) -> Dict[str, Any]:
+    def get_signal_characteristics(self) -> dict[str, Any]:
         """Get generic controller characteristics."""
         return {
             "family": "Generic Analog",

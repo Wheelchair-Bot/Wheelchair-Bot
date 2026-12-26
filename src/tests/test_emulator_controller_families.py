@@ -1,9 +1,8 @@
 """Tests for emulated controller with controller family support."""
 
-import pytest
-from wheelchair.interfaces import ControllerInput
-from wheelchair.emulator.controller import EmulatedController
 from wheelchair.controller_families import ControllerFamily
+from wheelchair.emulator.controller import EmulatedController
+from wheelchair.interfaces import ControllerInput
 
 
 class TestEmulatedControllerWithFamilies:
@@ -70,9 +69,7 @@ class TestEmulatedControllerWithFamilies:
         controller = EmulatedController(controller_family=ControllerFamily.VR2_PILOT)
 
         # Full forward at 50% speed setting
-        controller.set_raw_signals(
-            axis_x_voltage=2.5, axis_y_voltage=5.0, speed_pot_voltage=2.5
-        )
+        controller.set_raw_signals(axis_x_voltage=2.5, axis_y_voltage=5.0, speed_pot_voltage=2.5)
         input_data = controller.read_input()
         # Should be scaled by ~50%
         assert 0.3 < input_data.linear < 0.7
@@ -204,17 +201,11 @@ class TestEmulatedControllerWithFamilies:
                 controller.set_raw_signals(axis_x_voltage=1.65, axis_y_voltage=1.65)
             else:
                 # Digital controllers
-                controller.set_raw_signals(
-                    bus_data={"linear_axis": 0.0, "angular_axis": 0.0}
-                )
+                controller.set_raw_signals(bus_data={"linear_axis": 0.0, "angular_axis": 0.0})
 
             input_data = controller.read_input()
-            assert (
-                input_data.linear == 0.0
-            ), f"{family.value} failed neutral linear test"
-            assert (
-                input_data.angular == 0.0
-            ), f"{family.value} failed neutral angular test"
+            assert input_data.linear == 0.0, f"{family.value} failed neutral linear test"
+            assert input_data.angular == 0.0, f"{family.value} failed neutral angular test"
 
     def test_disconnect_with_family(self):
         """Test disconnect works with controller family."""
@@ -343,9 +334,7 @@ class TestControllerFamilyRealism:
         controller = EmulatedController(controller_family=ControllerFamily.VR2_PILOT)
 
         # Forward and right turn at 50% speed
-        controller.set_raw_signals(
-            axis_x_voltage=5.0, axis_y_voltage=5.0, speed_pot_voltage=2.5
-        )
+        controller.set_raw_signals(axis_x_voltage=5.0, axis_y_voltage=5.0, speed_pot_voltage=2.5)
         input_data = controller.read_input()
 
         # Both should be scaled down by speed pot
