@@ -12,6 +12,9 @@ header{border-top:.4rem solid #006c61;padding-top:1rem}strong,.eyebrow{color:#00
 h1{font-size:clamp(2rem,6vw,3.4rem);letter-spacing:-.035em;margin:.6em 0 .4em}
 h2{margin-top:2.1rem;font-size:1.65rem}h3{font-size:1.18rem;margin:0 0 .3rem}
 aside{background:#ffecd3;color:#743305;padding:1rem;border-left:solid .4rem #ac4906;font-weight:650}
+table{width:100%;border-collapse:collapse;background:white;font-size:clamp(1rem,3vw,1.12rem)}
+th,td{padding:.55rem .4rem;text-align:left;border-bottom:1px solid #b8cbda}td{white-space:nowrap}
+caption{font-weight:700;text-align:left;padding:.6rem 0}
 article{padding:1rem;background:white;border-bottom:2px solid #dce5ee}
 .clip{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 audio{width:100%;max-width:19rem;min-width:0}a{color:#164791;text-underline-offset:.18em}
@@ -31,19 +34,20 @@ footer a{display:inline-block;padding:.5rem 0}
 </style>
 <main>
 <header><div class="eyebrow">WHEELCHAIR BOT &nbsp; / &nbsp; CAMERA REPLAY</div>
-<h1>Can the two cameras measure distance?</h1>
-<p>The two forward cameras on the comma 3X and four stayed in sync across three minutes of road video. We could test image matching and speech. The recordings lack the measurements needed to verify real distances.</p>
+<h1>Did the warnings finish?</h1>
+<p><strong>All three thin-target warnings finished, up from one.</strong> The updated reader also ran through the full night recording. We replayed the same three minutes of comma 3X and four road video. The test obstacles were added digitally. The recordings lack the measurements needed to verify real distances.</p>
 <nav><a class="action" href="#warnings">Hear the seven warning previews</a></nav>
 <aside>Offline experiment only. No wheelchair or device was tested in person. These cues cannot tell anyone whether it is safe to move.</aside></header>
-<h2>What the cameras recorded</h2>
-<p>All 3,600 pairs met the 1,100 microsecond timing limit. Exposure was a separate issue. Each block covers 20 pairs, about one second. Green means all passed, gray means none did, and stripes mean some passed.</p>
+<h2>What changed in low light?</h2>
+<p>The old reader timed out 8.01 seconds into the night recording. Both cameras first passed exposure together at 21.15 seconds. The new reader checks for detail across the image in dim conditions. It accepted the first pair and all 1,199 that followed. Passing this check means the software can attempt a match.</p>
+<p>All 3,600 pairs met the 1,100 microsecond timing limit. The bars below show exposure checks. Each block covers 20 pairs, about one second. Green means all passed, gray means none did, and stripes mean some passed.</p>
 <div id="explore" hidden>
   <label for="second">Compare exposure across the three recordings</label>
   <input id="second" type="range" min="0" max="59" value="21" step="1">
   <div id="counts"></div>
 </div>
 <!--TIMING-->
-<p>Using the recorded timestamps, the app’s camera reader accepted all 2,400 daylight pairs. It timed out after 8.01 seconds in the night replay. Both views first passed exposure together at 21.15 seconds. The night warning tests used a later, brighter section offline.</p>
+<p>The two daylight clips also passed all 2,400 pairs. The night clip came from a single comma four. These scenes cannot tell us which device performs better.</p>
 <h2>What happened with no added targets?</h2>
 <p>The normal app stops before opening the speaker when a unit has no calibration file. In a separate experiment we aligned the views approximately and tested both directions of image shift using the demo settings. No spoken range was triggered. These clips have no independently measured near obstacles, so this cannot show whether obstacles were missed.</p>
 <h2 id="warnings" tabindex="-1">Spoken warning previews</h2>
@@ -53,8 +57,25 @@ footer a{display:inline-block;padding:.5rem 0}
   <audio id="preview" aria-label="All seven spoken warning examples, 23 seconds" controls preload="none" src="data:audio/mpeg;base64,{{PREVIEW}}"></audio>
 </div>
 <p>The 23-second preview starts with “Stereo test only” and plays the seven clips below in order. Each clip preserves the software’s timing, including silence and interruptions. We have yet to test a physical speaker.</p>
-<p>All nine large textured targets produced the expected phrase. A plain target or one visible to just one camera gave no range. Of the three thin-target tests, one gave a complete range, one said “Distance unavailable” and one stopped after “Under.”</p>
-<!--AUDIO-->
+<p>All nine large textured targets and all three thin targets produced the expected phrase. Plain targets and targets visible to only one camera produced “Distance unavailable.” Each thin target was six pixels wide in the 400-pixel test image.</p>
+<section aria-label="Seven warning clips" id="examples"><!--AUDIO--></section>
+<h2 id="comparison" tabindex="-1">The interrupted warning</h2>
+<p>The 3X example used to stop after “Under.” The revised player tolerates a brief gap while a phrase is playing. It still needs three fresh, consistent readings to announce a distance. A conflicting reading or camera fault stops the range warning.</p>
+<article class="clip"><div><h3>Before · 3X thin target</h3>“Under…” [interrupted]</div>
+<audio aria-label="Previous 3X interrupted warning" controls preload="none" src="data:audio/wav;base64,{{OLD_AUDIO}}"></audio></article>
+<article class="clip"><div><h3>After · same target</h3>“Under half a meter.”</div>
+<audio aria-label="Updated 3X complete warning" controls preload="none" src="data:audio/wav;base64,{{NEW_AUDIO}}"></audio></article>
+<h2>Harder examples</h2>
+<p>We also tried 24 cases on different sections of the recordings, with added image noise. We counted a success only when the complete expected phrase played once, without a false start.</p>
+<table>
+<caption>Complete responses on simulated targets</caption>
+<thead><tr><th scope="col">Test</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+<tbody>
+<tr><th scope="row">Thin strips, 4 to 9 pixels wide</th><td>0 / 9</td><td>9 / 9</td></tr>
+<tr><th scope="row">Dim squares and strips at night</th><td>0 / 6</td><td>6 / 6</td></tr>
+<tr><th scope="row">One camera only, “Distance unavailable”</th><td>9 / 9</td><td>9 / 9</td></tr>
+</tbody></table>
+<p>These are development checks on inserted textures. A real pole, glass door or step may still go undetected. The four-pixel target in daylight traffic gave only 47 stable estimates in 60 frames, even though the phrase finished.</p>
 <h2>What still needs a bench test?</h2>
 <ul>
 <li>Calibrate each individual unit with a measured board. Check the range against independent measurements from the camera lens.</li>
@@ -95,7 +116,7 @@ function compare() {
     bar.classList.add("selected");
     return bar.dataset.count;
   });
-  const text = `At ${index}–${index + 1} seconds, out of 20 pairs, ${counts[0]} passed on the 3X, ${counts[1]} on the four in daylight and ${counts[2]} on the four at night.`;
+  const text = `At ${index}–${index + 1} seconds, out of 20 pairs, ${counts[0]} passed on the 3X, ${counts[1]} on the four in daylight and ${counts[2]} on the four at night. The previous version passed ${counts[3]} at night.`;
   document.getElementById("counts").textContent = text;
   second.setAttribute("aria-valuetext", text);
 }

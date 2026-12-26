@@ -105,7 +105,7 @@
         ]
       },
       "thin_400": {
-        "stable": 50,
+        "stable": 58,
         "frames": 60,
         "median_virtual_mm": 400.0,
         "started": [
@@ -114,7 +114,9 @@
             "stereoNear"
           ]
         ],
-        "complete": []
+        "complete": [
+          "stereoNear"
+        ]
       },
       "occluded_400": {
         "stable": 0,
@@ -151,7 +153,111 @@
         "range_complete": 0,
         "unknown_complete": 1
       }
-    }
+    },
+    "challenges": [
+      {
+        "kind": "stripe",
+        "start": 240,
+        "expected": "stereoNear",
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 429.0,
+        "started": [
+          [
+            2,
+            "stereoNear"
+          ]
+        ],
+        "complete": [
+          "stereoNear"
+        ]
+      },
+      {
+        "kind": "one_view",
+        "start": 240,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "stripe",
+        "start": 540,
+        "expected": "stereoMid",
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 800.0,
+        "started": [
+          [
+            2,
+            "stereoMid"
+          ]
+        ],
+        "complete": [
+          "stereoMid"
+        ]
+      },
+      {
+        "kind": "one_view",
+        "start": 540,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "stripe",
+        "start": 1020,
+        "expected": "stereoFar",
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 1333.0,
+        "started": [
+          [
+            2,
+            "stereoFar"
+          ]
+        ],
+        "complete": [
+          "stereoFar"
+        ]
+      },
+      {
+        "kind": "one_view",
+        "start": 1020,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      }
+    ]
   },
   "stop": {
     "summary": {
@@ -259,17 +365,17 @@
         ]
       },
       "thin_400": {
-        "stable": 0,
+        "stable": 58,
         "frames": 60,
-        "median_virtual_mm": null,
+        "median_virtual_mm": 399.0,
         "started": [
           [
-            20,
-            "noDepth"
+            2,
+            "stereoNear"
           ]
         ],
         "complete": [
-          "noDepth"
+          "stereoNear"
         ]
       },
       "occluded_400": {
@@ -307,7 +413,111 @@
         "range_complete": 0,
         "unknown_complete": 1
       }
-    }
+    },
+    "challenges": [
+      {
+        "kind": "stripe",
+        "start": 240,
+        "expected": "stereoNear",
+        "stable": 47,
+        "frames": 60,
+        "median_virtual_mm": 429.0,
+        "started": [
+          [
+            9,
+            "stereoNear"
+          ]
+        ],
+        "complete": [
+          "stereoNear"
+        ]
+      },
+      {
+        "kind": "one_view",
+        "start": 240,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            20,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "stripe",
+        "start": 540,
+        "expected": "stereoMid",
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 797.0,
+        "started": [
+          [
+            2,
+            "stereoMid"
+          ]
+        ],
+        "complete": [
+          "stereoMid"
+        ]
+      },
+      {
+        "kind": "one_view",
+        "start": 540,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            20,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "stripe",
+        "start": 1020,
+        "expected": "stereoFar",
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 1333.0,
+        "started": [
+          [
+            2,
+            "stereoFar"
+          ]
+        ],
+        "complete": [
+          "stereoFar"
+        ]
+      },
+      {
+        "kind": "one_view",
+        "start": 1020,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            20,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      }
+    ]
   },
   "four": {
     "summary": {
@@ -322,25 +532,25 @@
       "median_skew_us": 13.593,
       "max_skew_us": 19.53,
       "standstill": 337,
-      "narrow_exposed": 452,
-      "wide_exposed": 369,
-      "both_exposed": 356,
-      "still_exposed": 249,
-      "first_exposed_s": 21.15
+      "narrow_exposed": 1200,
+      "wide_exposed": 1200,
+      "both_exposed": 1200,
+      "still_exposed": 337,
+      "first_exposed_s": 0.0
     },
     "capture": {
-      "delivered": 0,
-      "failure": "Timed out waiting for synchronized forward frames",
-      "elapsed_s": 8.0109
+      "delivered": 1200,
+      "failure": null,
+      "elapsed_s": 59.96
     },
     "pixels": {
       "evaluated": 1000,
-      "exposed": 356,
+      "exposed": 1000,
       "supported": 0,
-      "still": 249,
+      "still": 337,
       "still_supported": 0,
-      "median_correspondences": 8072.0,
-      "median_over_threshold": 44.0,
+      "median_correspondences": 7424.5,
+      "median_over_threshold": 15.0,
       "supported_all": 0
     },
     "controls": {
@@ -415,12 +625,12 @@
         ]
       },
       "thin_400": {
-        "stable": 41,
+        "stable": 58,
         "frames": 60,
         "median_virtual_mm": 400.0,
         "started": [
           [
-            19,
+            2,
             "stereoNear"
           ]
         ],
@@ -450,20 +660,226 @@
     },
     "stress": {
       "original": {
-        "evaluated": 355,
+        "evaluated": 1000,
         "stable": 0,
         "range_started": 0,
         "range_complete": 0,
-        "unknown_complete": 2
+        "unknown_complete": 1
       },
       "flipped": {
-        "evaluated": 355,
+        "evaluated": 1000,
         "stable": 0,
         "range_started": 0,
         "range_complete": 0,
-        "unknown_complete": 2
+        "unknown_complete": 1
       }
-    }
+    },
+    "challenges": [
+      {
+        "kind": "stripe",
+        "start": 240,
+        "expected": "stereoNear",
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 429.0,
+        "started": [
+          [
+            2,
+            "stereoNear"
+          ]
+        ],
+        "complete": [
+          "stereoNear"
+        ]
+      },
+      {
+        "kind": "one_view",
+        "start": 240,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "dim_square",
+        "start": 240,
+        "expected": "stereoNear",
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 429.0,
+        "started": [
+          [
+            2,
+            "stereoNear"
+          ]
+        ],
+        "complete": [
+          "stereoNear"
+        ]
+      },
+      {
+        "kind": "dim_stripe",
+        "start": 240,
+        "expected": "stereoNear",
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 429.0,
+        "started": [
+          [
+            2,
+            "stereoNear"
+          ]
+        ],
+        "complete": [
+          "stereoNear"
+        ]
+      },
+      {
+        "kind": "stripe",
+        "start": 540,
+        "expected": "stereoMid",
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 800.0,
+        "started": [
+          [
+            2,
+            "stereoMid"
+          ]
+        ],
+        "complete": [
+          "stereoMid"
+        ]
+      },
+      {
+        "kind": "one_view",
+        "start": 540,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "dim_square",
+        "start": 540,
+        "expected": "stereoMid",
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 800.0,
+        "started": [
+          [
+            2,
+            "stereoMid"
+          ]
+        ],
+        "complete": [
+          "stereoMid"
+        ]
+      },
+      {
+        "kind": "dim_stripe",
+        "start": 540,
+        "expected": "stereoMid",
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 800.0,
+        "started": [
+          [
+            2,
+            "stereoMid"
+          ]
+        ],
+        "complete": [
+          "stereoMid"
+        ]
+      },
+      {
+        "kind": "stripe",
+        "start": 1020,
+        "expected": "stereoFar",
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 1333.0,
+        "started": [
+          [
+            2,
+            "stereoFar"
+          ]
+        ],
+        "complete": [
+          "stereoFar"
+        ]
+      },
+      {
+        "kind": "one_view",
+        "start": 1020,
+        "expected": "noDepth",
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      {
+        "kind": "dim_square",
+        "start": 1020,
+        "expected": "stereoFar",
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 1333.0,
+        "started": [
+          [
+            2,
+            "stereoFar"
+          ]
+        ],
+        "complete": [
+          "stereoFar"
+        ]
+      },
+      {
+        "kind": "dim_stripe",
+        "start": 1020,
+        "expected": "stereoFar",
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 1333.0,
+        "started": [
+          [
+            2,
+            "stereoFar"
+          ]
+        ],
+        "complete": [
+          "stereoFar"
+        ]
+      }
+    ]
   },
   "indoor_timing_only": {
     "device": "tizi",
@@ -491,8 +907,8 @@
     "stop/textured_750.wav": "a5df5fbc8ef4b70aec8733da155997a71374f0fff0e278facde06e8667492bc4",
     "four/textured_1500.wav": "d94082e303a048437b8698afa6db12d1f9eead99d6faf5a8b9a853a108512b36",
     "stop/plain_400.wav": "8407432c21473daf970d1daeb334c03db74f119485da2f3dade0b4ac77938847",
-    "threex/thin_400.wav": "82a54b721b4d16f1abab0bf6e0e7767fa3c28f3d245b7c51f1e94343e72d0d05",
-    "stop/thin_400.wav": "8407432c21473daf970d1daeb334c03db74f119485da2f3dade0b4ac77938847",
-    "four/thin_400.wav": "2d967e05f0cb0a07642dc9af490380ab853c891763f86412f7d45899ff08b298"
+    "threex/thin_400.wav": "e91e536acc29c4d7284b798bef59d807f85ec1435dfcc41c6cb4b98f13397eff",
+    "stop/thin_400.wav": "5637825b883394cd49927e657658b5725e4ded9af78a0d0527cb268043ef94d5",
+    "four/thin_400.wav": "a0c2ee270bea3d9663283d1a4d9a90097d40c95eef5c4f9c2d2d2afbc93683fc"
   }
 }

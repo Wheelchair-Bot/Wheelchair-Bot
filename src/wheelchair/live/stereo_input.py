@@ -96,8 +96,39 @@ class _Stream:
 def _exposed(image: np.ndarray, margin: int) -> bool:
     h, w = image.shape
     dx, dy = w // margin, h // margin
-    middle = image[dy:-dy:4, dx:-dx:4]
-    return 38 <= middle.mean() <= 230 and middle.std() >= 6
+    crop = image[dy:-dy, dx:-dx]
+    sample = crop[::4, ::4]
+    mean, contrast = sample.mean(), sample.std()
+    if not 28 <= mean <= 230 or contrast < 6:
+        return False
+    # A well-lit checkerboard can have many black squares. Preserve its
+    # contrast when there is also substantial detail above the dark range.
+    if mean >= 38 and ((sample >= 38) & (sample <= 235)).mean() >= 0.25:
+        return True
+    # Reject crushed shadows even if a headlight lifts the mean.
+    if (sample < 24).mean() > 0.25:
+        return False
+
+    # The dim exception requires detail in the native image. Area averaging
+    # suppresses pixel noise and clipping limits the influence of bright lamps.
+    # This exposure check leaves the raw luma for calibration and rectification.
+    import cv2
+
+    grid = cv2.resize(crop, (96, 64), interpolation=cv2.INTER_AREA).clip(24, 96)
+    if grid.std() < max(6, contrast / 2):
+        return False
+    # A lone light against an otherwise flat wall can produce high contrast.
+    # Reject if three neighboring brightness levels cover most of the view.
+    hist = np.bincount(grid.ravel(), minlength=256)
+    if (hist[:-2] + hist[1:-1] + hist[2:]).max() > 0.75 * grid.size:
+        return False
+    # Look for contrast in both directions within at least eight of the
+    # central 8 x 8 tiles. One edge or a few isolated lights are insufficient.
+    tiles = grid[:, 16:-16].astype(np.int16).reshape(8, 8, 8, 8)
+    horizontal = (np.abs(np.diff(tiles, axis=3)) >= 5).sum(axis=(1, 3))
+    vertical = (np.abs(np.diff(tiles, axis=1)) >= 5).sum(axis=(1, 3))
+    detailed = (horizontal >= 2) & (vertical >= 2) & (tiles.std(axis=(1, 3)) >= 4)
+    return bool(np.count_nonzero(detailed) >= 8)
 
 
 def pairs(service: str = "camerad") -> Iterator[tuple[int, int, np.ndarray, np.ndarray]]:
