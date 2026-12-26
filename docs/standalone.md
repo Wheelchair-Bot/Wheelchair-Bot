@@ -4,6 +4,8 @@
 
 This test uses one built-in forward camera and the built-in speaker. The wide camera is the default. Narrow is an alternative. The app processes video locally without a laptop, depth camera, network service, robot or joystick. The camera worker sends only observations to a local speech process. There is no route planning, steering, braking or video storage by this app.
 
+For a separate experiment using both forward cameras, see the stereo calibration and testing guide in `docs/stereo.md` in the source checkout. It requires the stereo kit and a printed calibration target.
+
 ## Launch a short test
 
 1. Use a development device running a compatible AGNOS and openpilot build. It needs the native `camerad` binary, the device's own `msgq.visionipc` and `openpilot.common.params`, NumPy, and working local audio. The kit includes the detector and Linux ARM64 ONNX Runtime for CPython 3.11 and 3.12. It does not replace openpilot or change startup services.

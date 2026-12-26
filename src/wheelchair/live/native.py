@@ -34,7 +34,8 @@ def camera_env(camera: str) -> dict[str, str]:
     for name in ("DISABLE_WIDE_ROAD", "DISABLE_ROAD", "LOG_RAW_FRAMES", "DEBUG_FRAMES"):
         env.pop(name, None)
     env["DISABLE_DRIVER"] = "1"
-    env["DISABLE_ROAD" if camera == "wide" else "DISABLE_WIDE_ROAD"] = "1"
+    if camera != "stereo":
+        env["DISABLE_ROAD" if camera == "wide" else "DISABLE_WIDE_ROAD"] = "1"
     return env
 
 
@@ -56,8 +57,10 @@ def camera_session(params, camera: str, start_camera: bool):
         child = subprocess.Popen(
             [str(binary)], cwd=binary.parent, env=camera_env(camera), stdin=subprocess.DEVNULL
         )
-    elif ROAD_STREAMS[camera] not in available:
-        raise SensorError("Requested camera is offline. See the --start-camera bench instructions")
+    else:
+        required = set(ROAD_STREAMS.values()) if camera == "stereo" else {ROAD_STREAMS[camera]}
+        if not required.issubset(available):
+            raise SensorError("A requested camera is offline. See --start-camera instructions")
     try:
         yield
     finally:

@@ -161,8 +161,9 @@ jobs:
         python -m pip install -r requirements/dev.lock
     - name: Install depth bench dependencies and build the comma receiver
       run: |
-        python -m pip install ".[live]"
+        python -m pip install ".[live,stereo]"
         python scripts/build_live.py
         python dist/wheelchair-live.pyz demo --chair navigator_pro --text-only
+        python dist/wheelchair-live.pyz stereo demo --text-only
     - name: Run safety-marked tests
       run: python -m pytest -m safety -v src/tests tests

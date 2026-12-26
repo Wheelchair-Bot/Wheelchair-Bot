@@ -1,0 +1,73 @@
+# Standalone stereo depth bench
+
+**Stationary, unoccupied experiment only.** Use separate bench power away from vehicles. Keep any chair switched off and disconnected. Keep the camera fixed and move the test targets. Never use a reading or silence to decide whether to move. No physical comma or chair has been validated.
+
+The comma 3X and comma four can be tested with both built-in forward cameras and the local speaker. After transferring the kit, processing stays on the comma. No laptop, external depth camera, cloud service or model weights are needed. This mode has no route, steering, braking or joystick interface.
+
+## 1. Check the kit and speaker
+
+Use an isolated development device with compatible AGNOS, Linux ARM64, glibc 2.28 or later, CPython 3.11 or 3.12, and the device's own openpilot installation. You need working camera synchronization, `camerad`, `msgq.visionipc` compatible with NumPy 2, `openpilot.common.params` and local 48 kHz mono playback through sounddevice with PortAudio or ALSA `aplay`. The kit includes OpenCV and NumPy in a private directory. It does not install services or change firmware.
+
+Transfer `Wheelchair-Bot-stereo.zip` to the device home directory, for example by SFTP from a phone. Use [comma's connection guide](https://docs.comma.ai/how-to/connect-to-comma/) on your own verified device. Unpack into a new directory and run the synthetic speaker check at a comfortable volume.
+
+```sh
+python3 -m zipfile -e Wheelchair-Bot-stereo.zip stereo-test
+cd stereo-test/Wheelchair-Bot-stereo
+sh run.sh demo
+```
+
+Expect three simulated ranges (400, 750 and 1500 mm), then an unavailable result. The included `Stereo-voice.wav` contains the six prompts. Confirm that speech comes from the device speaker. Stop if it cuts out or plays elsewhere. The demo opens no cameras. Only the synthetic demo permits `--text-only`.
+
+## 2. Calibrate each physical device
+
+Print `examples/stereo/board.svg` from the ZIP in landscape at actual size. The target is 10 by 7 squares with a white margin, giving 9 by 6 inner corners. Mount it flat. Measure the printed grid across ten squares and divide by ten. Check the vertical spacing too. Reprint if stretched. The example assumes **24 mm per square**. Substitute the measured value, including decimals. A wrong value scales every estimate and can pass the fit checks.
+
+```sh
+sh run.sh calibrate --square-mm 24 --start-camera --seconds 300
+```
+
+- Use both lenses on the back of the screen. Keep the whole board in both views, well lit without glare. Hold it still until a pose is captured. The app tries again about every two seconds.
+- Collect 16 distinct poses. Move the board across the central area and toward all four corners of the narrow view. Vary distance and tilt in both axes throughout the sequence. Try a closer pose if the wide lens cannot resolve the squares. Repeated poses are ignored.
+- The fit uses 12 poses. Every fourth pose is reserved to check alignment and disparity. If rejected, retake the series. Rejection can also indicate an unsupported sensor, lens configuration or insufficient overlap. Never substitute a nominal lens spacing.
+- A successful run writes `unit.stereo` containing corner coordinates, measured scale, image dimensions, a device identifier digest and a checksum. Keep it private. The app does not save camera frames. Recalibrate after changes to the lenses, sensor mode or camera software. To retain the old file, use a new `--calibration NAME.stereo` for both calibration and tests. Existing files are never overwritten.
+
+For both camera commands, `--start-camera` starts only an idle camera service with the cabin stream disabled. If a compatible authorized service already supplies both forward streams, omit this flag. The app never reads the cabin stream or stops an existing publisher. It requires the device to report offroad and stops on camera or timing faults. If synchronization or offroad checks fail, leave the device isolated and investigate the build. Do not bypass the checks.
+
+## 3. Compare with a tape measure
+
+Place a large matte board with a nonrepeating, high-contrast texture square to the camera, filling the shared view. Remove other nearer surfaces from the view. Use a tape measure along the viewing axis from the narrow lens to the plane. Allow for uncertainty in the optical center. With a 750 mm reference, use the command for the chair setup being recorded.
+
+```sh
+sh run.sh run --chair navigator_pro --start-camera --seconds 30 --reference-mm 750
+sh run.sh run --chair pw_999ul --start-camera --seconds 30 --reference-mm 750
+```
+
+The profile labels the Forcemech Navigator PRO or Foldawheel PW-999UL. **Depth starts at the camera, not the footrests.** Neither the chair footprint nor the floor is subtracted. The app reports one textured surface, which can be a floor, wall or background behind a missed object. The reference value is used only to score the estimates. Omit it for a scene with multiple surfaces. End a test with Ctrl+C.
+
+| Estimated axial depth | Spoken prompt |
+| --- | --- |
+| 250 to under 500 mm | Under half a meter. |
+| 500 to under 1000 mm | Half a meter to one meter. |
+| 1000 to 2000 mm | One to two meters. |
+| Sustained uncertainty or detected fault, when audio works | Distance unavailable. |
+
+These are test bands. Actual measurable coverage can be much smaller. Three successive samples must agree within 10% in the same band. Repeats are limited to once every five seconds, with at least 2.5 seconds between different range cues. The app announces sustained uncertainty once and may be silent during short gaps. Power or audio loss can also be silent.
+
+Repeat with several independently measured distances and lighting conditions on **each** setup. Record the reference, stable sample fraction, median and 95th-percentile absolute errors, oldest result age, any missed or wrong bands and observed delay until audible speech. Error statistics exclude unavailable samples. Result age excludes speaker delay. No readings at all are a failed test. Check side edges, low targets and occlusion separately. The central overlap can miss footrest-height objects, drop-offs, steps, thin poles, glass, plain walls and repeating textures. No result establishes clearance.
+
+## Implementation and rebuild
+
+The [openpilot lens profiles](https://github.com/commaai/openpilot/blob/master/openpilot/common/transformations/camera.py) provide starting values for 1928 × 1208 and 1344 × 760 streams. The software pairs equal frame IDs and requires start times within [1.1 ms](https://github.com/commaai/openpilot/blob/master/openpilot/system/camerad/test/test_camerad.py). Frame starts alone cannot establish identical exposures. Bad geometry, repeated images, stale results or an interrupted stream stop the session. A separate process supervises the camera worker with a 600 ms freshness limit after startup.
+
+Only the observed central regions are rectified. The matcher uses [OpenCV StereoSGBM](https://docs.opencv.org/4.x/d2/d85/classcv_1_1StereoSGBM.html), a reverse match, local texture and correlation, neighboring support and an ambiguity check. It divides focal length in pixels times fitted lens separation in millimeters by disparity in pixels. Five pixels is the minimum accepted disparity. This cannot identify an object or prove which surface is nearest in the real scene.
+
+From the source checkout on a development machine, use Python 3.11 or 3.12. The build command downloads missing pinned ARM64 wheels and verifies their SHA-256 hashes. Subsequent builds can omit `--download` with the cache present.
+
+```sh
+python -m pip install -e ".[stereo,dev]"
+python -m wheelchair.live stereo demo --text-only
+python -m pytest src/tests/test_stereo*.py
+python scripts/build_stereo.py --download
+```
+
+The output is `dist/Wheelchair-Bot-stereo.zip`. The single-camera and indoor replay kits are separate. The automated tests use generated targets. They cannot establish on-device speed, actual lens spacing, accuracy, recognition of hazards or suitability for human use.
