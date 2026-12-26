@@ -215,6 +215,7 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 package-lock.json
+!sim/package-lock.json
 
 # Build outputs
 dist/
@@ -231,3 +232,13 @@ dist-ssr/
 *.njsproj
 *.sln
 *.sw?
+
+# Local comma recordings and the quick-start timing exports
+rlog
+rlog.zst
+rlog.bz2
+*.rlog
+*.rlog.zst
+*.rlog.bz2
+/timing*.json
+/wide.json

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fb">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Wheelchair Bot · Practice simulator</title>
+  <style>/*INLINE*/</style>
+</head>
+<body>
+  <header>
+    <h1><svg class="mark" width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+      <rect width="44" height="44" rx="13" fill="currentColor"/>
+      <g fill="none" stroke="white" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 20a8.5 8.5 0 1 0 10.7 10M18.2 16l2.7 10h8.7l3.1 6 2.2-1M20 20h7"/>
+        <circle cx="16.8" cy="10.8" r="3" fill="white" stroke="none"/>
+        <path d="M27 10q4 .8 4.5 5M28.5 5.8q6.2 1.5 7.4 8" stroke-width="2"/>
+      </g></svg>Wheelchair Bot<span>Simulator</span>
+    </h1>
+    <nav aria-label="Preferences">
+      <button id="contrast" aria-pressed="false"><i data-icon="contrast"></i>Contrast</button>
+      <button id="voice" aria-keyshortcuts="V" aria-pressed="true"><i data-icon="sound"></i><span>Voice on</span></button>
+      <button id="help" aria-label="Help and keyboard shortcuts" title="Help and keyboard shortcuts"><i data-icon="help"></i></button>
+    </nav>
+  </header>
+  <main>
+    <section class="display" aria-label="Virtual apartment">
+      <div class="world">
+        <canvas aria-label="Virtual chair in a furnished apartment. The dashed line shows the demo path." role="img"></canvas>
+        <div class="top">
+          <span class="status" id="status" role="status">Ready</span>
+          <div id="views" class="views" role="group" aria-label="Camera view">
+            <button data-view="room" aria-pressed="true"><i data-icon="cube"></i>Room</button>
+            <button data-view="follow" aria-pressed="false"><i data-icon="focus"></i>Follow</button>
+            <button data-view="plan" aria-pressed="false"><i data-icon="grid"></i>Top</button>
+          </div>
+        </div>
+        <div class="metrics">
+          <div><i data-icon="speed"></i><span>Speed</span><b id="speed">0.00</b> m/s</div>
+          <div><i data-icon="distance"></i><span id="rangeLabel">Ahead</span><b id="range">—</b> m</div>
+        </div>
+      </div>
+      <div id="cueBar">
+        <div class="wave" aria-hidden="true"><i data-icon="wave"></i></div>
+        <div class="message"><div class="eyebrow" id="cueLabel">Voice guidance</div>
+          <div id="cue" role="status" aria-atomic="true">Doorway ahead. Go straight.</div>
+        </div>
+        <button id="repeat" aria-keyshortcuts="R" aria-label="Repeat spoken cue" title="Repeat spoken cue (R)"><i data-icon="repeat"></i><span>Repeat</span></button>
+      </div>
+    </section>
+    <aside aria-label="Simulation controls">
+      <div class="fields">
+        <div>
+          <label for="route">Practice route</label>
+          <div class="pick"><i data-icon="home"></i><select id="route"></select><i data-icon="chevron"></i></div>
+        </div>
+        <div>
+          <div class="row"><label for="chair">Power chair</label><button class="link" id="tune"><i data-icon="sliders"></i>Dimensions</button></div>
+          <div class="pick"><i data-icon="seat"></i><select id="chair"></select><i data-icon="chevron"></i></div>
+          <div id="dimensions"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="play" class="primary" aria-keyshortcuts="Enter"><i data-icon="play"></i><span>Play demo</span></button>
+        <button id="reset" aria-keyshortcuts="Home" title="Reset route" aria-label="Reset route"><i data-icon="reset"></i></button>
+      </div>
+      <section class="manual" aria-labelledby="manualTitle">
+        <h2 id="manualTitle">Steer manually</h2>
+        <p>Hold a button or use the arrow keys.</p>
+        <div class="pad">
+          <button data-move="up" aria-label="Move forward"><i data-icon="arrow"></i></button>
+          <button data-move="left" aria-label="Turn left"><i data-icon="arrow"></i></button>
+          <button id="stop" aria-label="Stop simulation" aria-keyshortcuts="Escape"><i data-icon="stop"></i>Stop</button>
+          <button data-move="right" aria-label="Turn right"><i data-icon="arrow"></i></button>
+          <button data-move="down" aria-label="Back up"><i data-icon="arrow"></i></button>
+        </div>
+      </section>
+      <button id="camera" aria-haspopup="dialog"><i data-icon="camera"></i><span>comma camera replay</span><i data-icon="next"></i></button>
+    </aside>
+  </main>
+  <footer><i data-icon="info"></i>Simulation only. No live obstacle detection or wheelchair control.</footer>
+  <div id="audioNotice" role="alert" hidden>Audio unavailable. Read the guidance panel or use a screen reader.</div>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <form id="settingsForm">
+      <h2 id="settingsTitle">Practice dimensions</h2>
+      <p id="basis"></p>
+      <label>Chair width (cm)<input required id="width" type="number" min="40" max="120" step="any"></label>
+      <label>Chair length (cm)<input required id="length" type="number" min="60" max="180" step="any"></label>
+      <label>Door opening (cm)<input required id="gap" type="number" min="50" max="160" step="any"></label>
+      <p>Use the widest points, including accessories. A simple rectangle cannot predict whether a real chair fits.</p>
+      <div class="actions"><button class="primary">Apply and reset</button><button type="button" data-close>Cancel</button></div>
+    </form>
+  </dialog>
+  <dialog id="replay" aria-labelledby="replayTitle">
+    <h2 id="replayTitle">Camera timing replay</h2>
+    <p>Try a synthetic camera outage or load a local timing file from <code>wheelchair-comma</code>. A gap of 250 ms stops the simulation. The room model supplies all obstacles.</p>
+    <label for="timing">Source</label>
+    <select id="timing">
+      <option value="">Off</option>
+      <option value="tizi">comma 3X · sample outage</option>
+      <option value="mici">comma four · sample outage</option>
+      <option value="import">Local timing file</option>
+    </select>
+    <label id="importLabel" hidden>Choose a JSON replay<input type="file" id="import" accept=".json,application/json"></label>
+    <p id="result" role="status"></p>
+    <div class="actions"><button id="useTiming" class="primary">Apply and reset</button><button data-close>Cancel</button></div>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <h2 id="guideTitle">Practicing by ear</h2>
+    <p>Play a demo to hear the route. To try it yourself, hold an arrow. Release it to pause movement. Manual steering takes over from the demo. Playing again starts a fresh demo.</p>
+    <dl>
+      <dt>1 – 5</dt><dd>Living room, delivery box, stair landing, narrow doorway or right turn</dd>
+      <dt>Enter</dt><dd>Play or pause the demo</dd>
+      <dt>↑ ↓</dt><dd>Forward or back</dd>
+      <dt>← →</dt><dd>Turn left or right</dd>
+      <dt>Esc</dt><dd>Stop the simulation</dd>
+      <dt>R</dt><dd>Repeat the cue</dd>
+      <dt>V</dt><dd>Turn voice on or off</dd>
+      <dt>Home</dt><dd>Reset route</dd>
+    </dl>
+    <p>Try Delivery box to hear a warning and a stop. The distance is measured along the chair’s path in the virtual room. The simulation cannot see your surroundings.</p>
+    <div class="actions"><button class="primary" id="listen">Hear instructions</button><button data-close>Close</button></div>
+  </dialog>
+  <script>/*APP*/</script>
+</body>
+</html>

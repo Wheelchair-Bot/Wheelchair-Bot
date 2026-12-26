@@ -1,0 +1,19 @@
+{
+  "name": "wheelchair-bot-sim",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.js",
+    "smoke": "node test/browser.mjs",
+    "film": "node promo/render.mjs"
+  },
+  "dependencies": {
+    "three": "0.184.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.59.0"
+  }
+}

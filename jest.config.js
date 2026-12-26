@@ -1,4 +1,5 @@
 module.exports = {
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/sim/'],
   testEnvironment: 'jsdom',
   testMatch: ['**/__tests__/**/*.test.js', '**/?(*.)+(spec|test).js'],
   collectCoverageFrom: [

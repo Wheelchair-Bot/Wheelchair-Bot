@@ -1,0 +1,32 @@
+# Practice demo and film
+
+- [Wheelchair-Bot.html](Wheelchair-Bot.html) is a standalone offline build. Download and open the file in a browser. [Source](../sim/app.js) and [build instructions](../README.md#development) are included.
+- [Wheelchair-Bot.mp4](Wheelchair-Bot.mp4) is a 38-second, 1920 × 1080 film at 24 frames per second with stereo narration, example cues, original music and visible captions. A separate [SRT transcript](Wheelchair-Bot.srt) is available. Avoid displaying both sets of captions at once.
+- [The preview](practice.png) shows the browser app at the start of the living room demo.
+
+The 3D room, furnishings, chair and camera animation are generated in code. The video uses the simulator's motion engine with selected viewpoints, time compression and enlarged controls for legibility. It depicts simulated behavior. The spoken clips, narration and instrumental backing were generated with OpenAI Sound. The browser contains the English cue clips and no music. Three.js license information is embedded in the standalone HTML.
+
+## Rebuilding the visuals
+
+With Node 22, Chromium installed through Playwright, and FFmpeg available, start in the repository root.
+
+```sh
+npm --prefix sim ci
+cd sim
+npx playwright install chromium
+cd ..
+npm --prefix sim run film -- --preview
+npm --prefix sim run film
+```
+
+Previews go to `dist/thumbs`. The full run writes 912 JPEG frames to `dist/frames` and updates the SRT. Set `WORKERS=1` on constrained machines. The renderer can resume a partial run. When changing shots, move the prior frames directory aside before rendering again.
+
+The delivered film includes the finished audio mix. The following command keeps it intact when rebuilding the visuals. If you retime a scene, adjust both the audio and captions.
+
+```sh
+ffmpeg -framerate 24 -i dist/frames/%04d.jpg -i media/Wheelchair-Bot.mp4 \
+  -map 0:v:0 -map 1:a:0 -t 38 \
+  -vf scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p \
+  -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+  -c:v libx264 -crf 17 -preset medium -c:a copy -movflags +faststart dist/new-film.mp4
+```

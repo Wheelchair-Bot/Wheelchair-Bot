@@ -1,0 +1,63 @@
+1
+00:00:00,230 --> 00:00:03,460
+What if you could hear the next turn?
+
+2
+00:00:03,880 --> 00:00:06,040
+With Wheelchair Bot,
+
+3
+00:00:06,040 --> 00:00:09,100
+you can practice by ear in a virtual apartment.
+
+4
+00:00:09,420 --> 00:00:10,650
+Pick a chair,
+
+5
+00:00:10,650 --> 00:00:12,800
+set the width of your doorway,
+
+6
+00:00:12,800 --> 00:00:13,960
+and listen.
+
+7
+00:00:14,000 --> 00:00:16,170
+Doorway ahead. Go straight.
+
+8
+00:00:16,350 --> 00:00:18,180
+Left turn coming up.
+
+9
+00:00:18,620 --> 00:00:20,210
+Turn left.
+
+10
+00:00:20,500 --> 00:00:22,950
+And when something’s in the way?
+
+11
+00:00:23,150 --> 00:00:25,120
+Box ahead.
+
+12
+00:00:26,020 --> 00:00:28,180
+Stop. Path blocked.
+
+13
+00:00:28,450 --> 00:00:31,050
+Try Wheelchair Bot in your browser.
+
+14
+00:00:31,250 --> 00:00:34,100
+This is a simulation only.
+
+15
+00:00:34,250 --> 00:00:35,960
+No live sensing.
+
+16
+00:00:36,130 --> 00:00:37,930
+No chair control.
