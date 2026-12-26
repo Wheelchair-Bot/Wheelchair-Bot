@@ -1,5 +1,9 @@
 # Wheelchair Bot
 
+**[Download the standalone stereo testing kit (ZIP, 67 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip)** · **[Print the calibration checkerboard (SVG)](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-checkerboard.svg)** · **[Hear the stereo voice preview (MP3, 14 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-voice.mp3)**
+
+**Comma 3X and 4 · Stationary, unoccupied tests only.** Measure the printed squares and calibrate each device. Depth is measured from the camera. The warnings cannot establish wheelchair clearance. [Setup guide](docs/stereo.md) · [WAV preview](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-voice.wav) · [Checksums](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.sha256)
+
 **[Explore the indoor test results](https://wheelchair-bot.github.io/Wheelchair-Bot/Indoor-results.html)** · **[Download the standalone replay kit (ZIP, 218 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Indoor-replay.zip)** · **[Hear the replay voice preview (MP3, 25 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/Recorded-cues.mp3)**
 
 **Recorded examples only.** The [replay guide](experiments/indoor/README.md) covers the comma 3X and four. ViNT missed turns and Depth Anything V2 gave conflicting ranges. Never follow these cues for travel. [WAV preview](https://wheelchair-bot.github.io/Wheelchair-Bot/Recorded-cues.wav) · [Test details](experiments/indoor/FINDINGS.md)

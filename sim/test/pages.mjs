@@ -1,7 +1,7 @@
 // Check the static site bundle or the public Pages URL supplied on the command line.
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-import { mkdirSync, statSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync } from "node:fs";
 
 const url = process.argv[2] || new URL("../../dist/pages/index.html", import.meta.url).href;
 const browser = await chromium.launch({
@@ -106,6 +106,19 @@ try {
   assert.equal(await replay.locator("a[download]").getAttribute("href"), "Indoor-replay.zip");
   await replay.locator("audio").evaluate((audio) => audio.play());
   await page.waitForFunction(() => document.querySelector("#replayVoice").currentTime > 0 && document.querySelector("#cameraPrompts").paused);
+  const stereo = page.locator("#stereoBench");
+  await stereo.locator("summary").click();
+  assert.match(await stereo.innerText(), /Distance unavailable/);
+  assert.equal(await stereo.locator("a").first().getAttribute("href"), "Stereo-voice.wav");
+  assert.equal(await stereo.getByRole("link", { name: /Download standalone stereo/ }).getAttribute("href"), "Wheelchair-Bot-stereo.zip");
+  const board = stereo.getByRole("link", { name: /calibration checkerboard/ });
+  const [target] = await Promise.all([page.waitForEvent("download"), board.click()]);
+  assert.equal(target.suggestedFilename(), "Stereo-checkerboard.svg");
+  assert.deepEqual(readFileSync(await target.path()), readFileSync("../examples/stereo/board.svg"));
+  const stereoAudio = stereo.getByLabel("Stereo distance preview, 14 seconds");
+  await stereoAudio.evaluate((audio) => audio.play());
+  await page.waitForFunction(() => document.querySelector("#stereoVoice").currentTime > 0 && document.querySelector("#replayVoice").paused);
+  assert.ok(Math.abs(await stereoAudio.evaluate((audio) => audio.duration) - 13.86) < 0.1);
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => [...document.querySelectorAll("#guide audio")].every((audio) => audio.paused));
   for (const width of [320, 360, 390, 680, 768, 920, 1024, 1280]) {
