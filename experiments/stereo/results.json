@@ -1,0 +1,498 @@
+{
+  "threex": {
+    "summary": {
+      "device": "tizi",
+      "sensor": "ox03c10",
+      "version": "0.9.9",
+      "paired": 1200,
+      "first": 5912,
+      "last": 7111,
+      "duration_s": 59.932,
+      "state_confirmed": 1199,
+      "median_skew_us": 20.071,
+      "max_skew_us": 118.654,
+      "standstill": 0,
+      "narrow_exposed": 1200,
+      "wide_exposed": 1200,
+      "both_exposed": 1200,
+      "still_exposed": 0,
+      "first_exposed_s": 0.0
+    },
+    "capture": {
+      "delivered": 1200,
+      "failure": null,
+      "elapsed_s": 59.9464
+    },
+    "pixels": {
+      "evaluated": 1000,
+      "exposed": 1000,
+      "supported": 208,
+      "still": 0,
+      "still_supported": 0,
+      "median_correspondences": 10793.5,
+      "median_over_threshold": 512.0,
+      "supported_all": 208
+    },
+    "controls": {
+      "background": {
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      "textured_400": {
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 400.0,
+        "started": [
+          [
+            2,
+            "stereoNear"
+          ]
+        ],
+        "complete": [
+          "stereoNear"
+        ]
+      },
+      "textured_750": {
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 750.0,
+        "started": [
+          [
+            2,
+            "stereoMid"
+          ]
+        ],
+        "complete": [
+          "stereoMid"
+        ]
+      },
+      "textured_1500": {
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 1500.0,
+        "started": [
+          [
+            2,
+            "stereoFar"
+          ]
+        ],
+        "complete": [
+          "stereoFar"
+        ]
+      },
+      "plain_400": {
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      "thin_400": {
+        "stable": 50,
+        "frames": 60,
+        "median_virtual_mm": 400.0,
+        "started": [
+          [
+            2,
+            "stereoNear"
+          ]
+        ],
+        "complete": []
+      },
+      "occluded_400": {
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      "missing_calibration": {
+        "status": 1,
+        "camera_opened": false,
+        "speaker_opened": false
+      }
+    },
+    "stress": {
+      "original": {
+        "evaluated": 1000,
+        "stable": 0,
+        "range_started": 0,
+        "range_complete": 0,
+        "unknown_complete": 1
+      },
+      "flipped": {
+        "evaluated": 1000,
+        "stable": 0,
+        "range_started": 0,
+        "range_complete": 0,
+        "unknown_complete": 1
+      }
+    }
+  },
+  "stop": {
+    "summary": {
+      "device": "mici",
+      "sensor": "os04c10",
+      "version": "0.11.2",
+      "paired": 1200,
+      "first": 2402,
+      "last": 3601,
+      "duration_s": 59.953,
+      "state_confirmed": 1199,
+      "median_skew_us": 13.595,
+      "max_skew_us": 16.667,
+      "standstill": 410,
+      "narrow_exposed": 1200,
+      "wide_exposed": 1200,
+      "both_exposed": 1200,
+      "still_exposed": 410,
+      "first_exposed_s": 0.0
+    },
+    "capture": {
+      "delivered": 1200,
+      "failure": null,
+      "elapsed_s": 59.9642
+    },
+    "pixels": {
+      "evaluated": 1000,
+      "exposed": 1000,
+      "supported": 0,
+      "still": 410,
+      "still_supported": 0,
+      "median_correspondences": 23047.5,
+      "median_over_threshold": 0.0,
+      "supported_all": 0
+    },
+    "controls": {
+      "background": {
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            20,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      "textured_400": {
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 400.0,
+        "started": [
+          [
+            2,
+            "stereoNear"
+          ]
+        ],
+        "complete": [
+          "stereoNear"
+        ]
+      },
+      "textured_750": {
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 750.0,
+        "started": [
+          [
+            2,
+            "stereoMid"
+          ]
+        ],
+        "complete": [
+          "stereoMid"
+        ]
+      },
+      "textured_1500": {
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 1500.0,
+        "started": [
+          [
+            2,
+            "stereoFar"
+          ]
+        ],
+        "complete": [
+          "stereoFar"
+        ]
+      },
+      "plain_400": {
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            20,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      "thin_400": {
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            20,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      "occluded_400": {
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            20,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      "missing_calibration": {
+        "status": 1,
+        "camera_opened": false,
+        "speaker_opened": false
+      }
+    },
+    "stress": {
+      "original": {
+        "evaluated": 1000,
+        "stable": 0,
+        "range_started": 0,
+        "range_complete": 0,
+        "unknown_complete": 1
+      },
+      "flipped": {
+        "evaluated": 1000,
+        "stable": 0,
+        "range_started": 0,
+        "range_complete": 0,
+        "unknown_complete": 1
+      }
+    }
+  },
+  "four": {
+    "summary": {
+      "device": "mici",
+      "sensor": "os04c10",
+      "version": "0.10.2",
+      "paired": 1200,
+      "first": 1202,
+      "last": 2401,
+      "duration_s": 59.949,
+      "state_confirmed": 1199,
+      "median_skew_us": 13.593,
+      "max_skew_us": 19.53,
+      "standstill": 337,
+      "narrow_exposed": 452,
+      "wide_exposed": 369,
+      "both_exposed": 356,
+      "still_exposed": 249,
+      "first_exposed_s": 21.15
+    },
+    "capture": {
+      "delivered": 0,
+      "failure": "Timed out waiting for synchronized forward frames",
+      "elapsed_s": 8.0109
+    },
+    "pixels": {
+      "evaluated": 1000,
+      "exposed": 356,
+      "supported": 0,
+      "still": 249,
+      "still_supported": 0,
+      "median_correspondences": 8072.0,
+      "median_over_threshold": 44.0,
+      "supported_all": 0
+    },
+    "controls": {
+      "background": {
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      "textured_400": {
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 400.0,
+        "started": [
+          [
+            2,
+            "stereoNear"
+          ]
+        ],
+        "complete": [
+          "stereoNear"
+        ]
+      },
+      "textured_750": {
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 750.0,
+        "started": [
+          [
+            2,
+            "stereoMid"
+          ]
+        ],
+        "complete": [
+          "stereoMid"
+        ]
+      },
+      "textured_1500": {
+        "stable": 58,
+        "frames": 60,
+        "median_virtual_mm": 1500.0,
+        "started": [
+          [
+            2,
+            "stereoFar"
+          ]
+        ],
+        "complete": [
+          "stereoFar"
+        ]
+      },
+      "plain_400": {
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      "thin_400": {
+        "stable": 41,
+        "frames": 60,
+        "median_virtual_mm": 400.0,
+        "started": [
+          [
+            19,
+            "stereoNear"
+          ]
+        ],
+        "complete": [
+          "stereoNear"
+        ]
+      },
+      "occluded_400": {
+        "stable": 0,
+        "frames": 60,
+        "median_virtual_mm": null,
+        "started": [
+          [
+            21,
+            "noDepth"
+          ]
+        ],
+        "complete": [
+          "noDepth"
+        ]
+      },
+      "missing_calibration": {
+        "status": 1,
+        "camera_opened": false,
+        "speaker_opened": false
+      }
+    },
+    "stress": {
+      "original": {
+        "evaluated": 355,
+        "stable": 0,
+        "range_started": 0,
+        "range_complete": 0,
+        "unknown_complete": 2
+      },
+      "flipped": {
+        "evaluated": 355,
+        "stable": 0,
+        "range_started": 0,
+        "range_complete": 0,
+        "unknown_complete": 2
+      }
+    }
+  },
+  "indoor_timing_only": {
+    "device": "tizi",
+    "segments": 3,
+    "encoded_pairs_verified_against_states": 3600,
+    "skew_limit_ns": 1100000,
+    "median_skew_ns": 120571.5,
+    "p95_skew_ns": 636514.0,
+    "max_skew_ns": 1703098,
+    "over_limit": 8,
+    "over_limit_by_segment": [
+      5,
+      2,
+      1
+    ],
+    "first_violation": {
+      "frame_id": 100,
+      "segment": 0,
+      "segment_index": 96,
+      "skew_ns": 1656120
+    }
+  },
+  "example_sha256": {
+    "threex/textured_400.wav": "e91e536acc29c4d7284b798bef59d807f85ec1435dfcc41c6cb4b98f13397eff",
+    "stop/textured_750.wav": "a5df5fbc8ef4b70aec8733da155997a71374f0fff0e278facde06e8667492bc4",
+    "four/textured_1500.wav": "d94082e303a048437b8698afa6db12d1f9eead99d6faf5a8b9a853a108512b36",
+    "stop/plain_400.wav": "8407432c21473daf970d1daeb334c03db74f119485da2f3dade0b4ac77938847",
+    "threex/thin_400.wav": "82a54b721b4d16f1abab0bf6e0e7767fa3c28f3d245b7c51f1e94343e72d0d05",
+    "stop/thin_400.wav": "8407432c21473daf970d1daeb334c03db74f119485da2f3dade0b4ac77938847",
+    "four/thin_400.wav": "2d967e05f0cb0a07642dc9af490380ab853c891763f86412f7d45899ff08b298"
+  }
+}

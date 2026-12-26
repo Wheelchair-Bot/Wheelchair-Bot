@@ -66,7 +66,10 @@ if (hosted) {
   for (const name of ["Indoor-results.html", "Recorded-cues.mp3", "Recorded-cues.wav", "Indoor-replay.sha256"]) {
     copyFileSync("../media/indoor/" + name, destination + "/" + name);
   }
-  for (const name of ["Stereo-voice.mp3", "Stereo-voice.wav", "Wheelchair-Bot-stereo.sha256"]) {
+  for (const name of [
+    "Stereo-voice.mp3", "Stereo-voice.wav", "Wheelchair-Bot-stereo.sha256",
+    "Stereo-replay.html", "Stereo-replay.mp3", "Stereo-replay.wav",
+  ]) {
     copyFileSync("../media/stereo/" + name, destination + "/" + name);
   }
   copyFileSync("../examples/stereo/board.svg", destination + "/Stereo-checkerboard.svg");

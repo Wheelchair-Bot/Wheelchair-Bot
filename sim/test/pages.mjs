@@ -123,6 +123,14 @@ try {
   await stereoAudio.evaluate((audio) => audio.play());
   await page.waitForFunction(() => document.querySelector("#stereoVoice").currentTime > 0 && document.querySelector("#replayVoice").paused);
   assert.ok(Math.abs(await stereoAudio.evaluate((audio) => audio.duration) - 13.86) < 0.1);
+  const paired = page.locator("#stereoReplay");
+  await paired.locator("summary").click();
+  assert.equal(await paired.locator("a").first().getAttribute("href"), "Stereo-replay.html");
+  assert.equal(await paired.locator("a").nth(1).getAttribute("href"), "Stereo-replay.html#warnings");
+  assert.equal(await paired.locator("a").last().getAttribute("href"), "Stereo-replay.wav");
+  await paired.locator("audio").evaluate(audio => audio.play());
+  await page.waitForFunction(() => document.querySelector("#stereoReplayVoice").currentTime > 0 && document.querySelector("#stereoVoice").paused);
+  assert.ok(Math.abs(await paired.locator("audio").evaluate(audio => audio.duration) - 23.16) < 0.1);
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => [...document.querySelectorAll("#guide audio")].every((audio) => audio.paused));
   for (const width of [320, 360, 390, 680, 768, 920, 1024, 1280]) {
@@ -141,8 +149,35 @@ try {
   await page.waitForFunction(() => document.querySelector("audio").currentTime > 0);
   assert.ok(Math.abs(await page.locator("audio").evaluate((audio) => audio.duration) - 24.79) < 0.1);
   assert.ok((await page.locator("a[download]").getAttribute("href")).endsWith("/Indoor-replay.zip"));
+  const pairedURL = new URL("Stereo-replay.html", url);
+  assert.ok((await page.goto(pairedURL.href)).ok());
+  assert.equal(await page.locator(".timeline i").count(), 180);
+  const second = page.getByRole("slider");
+  await second.press("Home");
+  assert.match(await second.getAttribute("aria-valuetext"), /0–1 seconds.*0 on the four at night/);
+  await second.press("End");
+  assert.match(await page.innerText("#counts"), /59–60 seconds/);
+  assert.equal(await page.locator(".timeline .selected").count(), 3);
+  await page.getByRole("link", {name: /Hear the seven/}).click();
+  assert.equal(page.url(), pairedURL.href + "#warnings");
+  await page.getByRole("button", {name: "Play all seven"}).click();
+  await page.waitForFunction(() => document.querySelector("#preview").currentTime > 0);
+  await page.getByRole("button", {name: "Pause preview"}).click();
+  await page.getByRole("button", {name: "Resume preview"}).click();
+  const examples = page.locator(".clip audio");
+  assert.equal(await examples.count(), 7);
+  for (const audio of await examples.all()) {
+    await audio.evaluate(a => a.play());
+    assert.ok(Math.abs(await audio.evaluate(a => a.duration) - 2.95) < 0.02);
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll("audio")].filter(a => !a.paused).length), 1);
+  }
+  assert.match(await page.innerText(".clip:has-text('3X · thin')"), /Under… \[canceled\]/);
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 820 });
+    assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), "stereo width " + width);
+  }
   assert.deepEqual(errors, []);
-  console.log("Verified simulator, film, bench downloads, indoor results and all voice previews.");
+  console.log("Verified simulator, film, bench downloads, indoor and stereo results and all voice previews.");
 } finally {
   await browser.close();
 }

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stereo test results and spoken warnings | Wheelchair Bot</title>
+<meta name="description" content="Explore three minutes of paired comma 3X and four road footage and hear seven software warning examples with simulated obstacles.">
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f3f6fa;color:#132e47;font:1.15rem/1.55 system-ui,sans-serif}
+main{margin:auto;max-width:54rem;padding:2rem clamp(1rem,4vw,3rem) 4rem}
+header{border-top:.4rem solid #006c61;padding-top:1rem}strong,.eyebrow{color:#006459}
+.eyebrow{font-weight:800;letter-spacing:.1em;font-size:1rem}h1,h2,h3{line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,3.4rem);letter-spacing:-.035em;margin:.6em 0 .4em}
+h2{margin-top:2.1rem;font-size:1.65rem}h3{font-size:1.18rem;margin:0 0 .3rem}
+aside{background:#ffecd3;color:#743305;padding:1rem;border-left:solid .4rem #ac4906;font-weight:650}
+article{padding:1rem;background:white;border-bottom:2px solid #dce5ee}
+.clip{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+audio{width:100%;max-width:19rem;min-width:0}a{color:#164791;text-underline-offset:.18em}
+:focus-visible{outline:4px solid #c74b00;outline-offset:3px}
+.timeline{display:grid;grid-template-columns:repeat(60,1fr);gap:1px;margin-top:1rem}
+i{display:block;height:1.35rem;background:#006e64}.none{background:#c7d2df}.some{background:repeating-linear-gradient(120deg,#006e64 0 3px,#c7d2df 3px 6px)}
+li{margin-bottom:.55rem}ul{padding-left:1.25rem}footer{margin-top:2rem;border-top:2px solid #c7d2df;padding-top:1rem}
+.action{background:#006459;color:white;display:inline-block;font:inherit;font-weight:700;border:0;padding:.8rem 1.1rem;border-radius:.4rem;text-decoration:none;cursor:pointer}
+.action:hover{background:#004740}.action[hidden]{display:none}
+nav{margin:1.3rem 0}h2[id]{scroll-margin-top:1rem}
+#explore{background:#e2eef4;padding:1rem}#explore label{font-weight:700}
+#second{width:100%;min-height:2.8rem;accent-color:#006459;cursor:pointer}
+.selected{outline:3px solid #982e02;outline-offset:2px;z-index:1}
+#listen{display:flex;align-items:center;flex-wrap:wrap;gap:1rem;margin:1rem 0}
+#listen audio{flex:1 1 17rem;max-width:100%}
+footer a{display:inline-block;padding:.5rem 0}
+</style>
+<main>
+<header><div class="eyebrow">WHEELCHAIR BOT &nbsp; / &nbsp; CAMERA REPLAY</div>
+<h1>Can the two cameras measure distance?</h1>
+<p>The two forward cameras on the comma 3X and four stayed in sync across three minutes of road video. We could test image matching and speech. The recordings lack the measurements needed to verify real distances.</p>
+<nav><a class="action" href="#warnings">Hear the seven warning previews</a></nav>
+<aside>Offline experiment only. No wheelchair or device was tested in person. These cues cannot tell anyone whether it is safe to move.</aside></header>
+<h2>What the cameras recorded</h2>
+<p>All 3,600 pairs met the 1,100 microsecond timing limit. Exposure was a separate issue. Each block covers 20 pairs, about one second. Green means all passed, gray means none did, and stripes mean some passed.</p>
+<div id="explore" hidden>
+  <label for="second">Compare exposure across the three recordings</label>
+  <input id="second" type="range" min="0" max="59" value="21" step="1">
+  <div id="counts"></div>
+</div>
+<!--TIMING-->
+<p>Using the recorded timestamps, the app’s camera reader accepted all 2,400 daylight pairs. It timed out after 8.01 seconds in the night replay. Both views first passed exposure together at 21.15 seconds. The night warning tests used a later, brighter section offline.</p>
+<h2>What happened with no added targets?</h2>
+<p>The normal app stops before opening the speaker when a unit has no calibration file. In a separate experiment we aligned the views approximately and tested both directions of image shift using the demo settings. No spoken range was triggered. These clips have no independently measured near obstacles, so this cannot show whether obstacles were missed.</p>
+<h2 id="warnings" tabindex="-1">Spoken warning previews</h2>
+<p><strong>Simulated obstacles on recorded road scenes.</strong> These are software tests only. Never use the cues or silence to decide whether to move.</p>
+<div id="listen">
+  <button class="action" id="toggle" aria-controls="preview" hidden>Play all seven</button>
+  <audio id="preview" aria-label="All seven spoken warning examples, 23 seconds" controls preload="none" src="data:audio/mpeg;base64,{{PREVIEW}}"></audio>
+</div>
+<p>The 23-second preview starts with “Stereo test only” and plays the seven clips below in order. Each clip preserves the software’s timing, including silence and interruptions. We have yet to test a physical speaker.</p>
+<p>All nine large textured targets produced the expected phrase. A plain target or one visible to just one camera gave no range. Of the three thin-target tests, one gave a complete range, one said “Distance unavailable” and one stopped after “Under.”</p>
+<!--AUDIO-->
+<h2>What still needs a bench test?</h2>
+<ul>
+<li>Calibrate each individual unit with a measured board. Check the range against independent measurements from the camera lens.</li>
+<li>Test low, narrow and plain objects at the center and edges of both chair setups, in different lighting. Record missed targets and incomplete speech.</li>
+<li>Measure time from target appearance to audible warning on the actual hardware. Keep chairs unoccupied, powered off and disconnected.</li>
+</ul>
+<p><strong>Separate indoor timing check.</strong> The indoor robot segments we checked contain only driver-camera video. Of 3,600 logged forward frame pairs, eight exceeded the timing limit. A continuous test would have stopped at the first violation, around 4.8 seconds.</p>
+<p><a href="https://github.com/Wheelchair-Bot/Wheelchair-Bot/tree/main/experiments/stereo">Read the test method and detailed results</a></p>
+<footer>Public openpilot recordings &nbsp;·&nbsp;
+<a href="https://github.com/commaai/openpilot/blob/v0.10.0/selfdrive/test/process_replay/model_replay.py#L20-L21">3X highway</a> &nbsp;·&nbsp;
+<a href="https://github.com/commaai/openpilot/blob/8acf04083f23506c550aec6d19a8725c7c90a737/openpilot/selfdrive/test/process_replay/test_processes.py">Four daylight</a> &nbsp;·&nbsp;
+<a href="https://github.com/commaai/openpilot/blob/8acf04083f23506c550aec6d19a8725c7c90a737/openpilot/selfdrive/test/process_replay/model_replay.py">Four night</a> &nbsp;·&nbsp;
+<a href="https://huggingface.co/datasets/commaai/commabody">Indoor logs</a></footer>
+</main>
+<script>
+const players = document.querySelectorAll("audio");
+for (const player of players) player.addEventListener("play", () => {
+  for (const other of players) if (player !== other) other.pause();
+});
+const preview = document.getElementById("preview");
+const toggle = document.getElementById("toggle");
+toggle.hidden = false;
+toggle.addEventListener("click", () => {
+  if (preview.paused) preview.play().catch(() => { toggle.hidden = true; });
+  else preview.pause();
+});
+preview.addEventListener("play", () => { toggle.textContent = "Pause preview"; });
+preview.addEventListener("pause", () => {
+  toggle.textContent = preview.ended || !preview.currentTime ? "Play all seven" : "Resume preview";
+});
+const second = document.getElementById("second");
+const timelines = document.querySelectorAll(".timeline");
+function compare() {
+  const index = Number(second.value);
+  const counts = Array.from(timelines, line => {
+    line.querySelector(".selected")?.classList.remove("selected");
+    const bar = line.children[index];
+    bar.classList.add("selected");
+    return bar.dataset.count;
+  });
+  const text = `At ${index}–${index + 1} seconds, out of 20 pairs, ${counts[0]} passed on the 3X, ${counts[1]} on the four in daylight and ${counts[2]} on the four at night.`;
+  document.getElementById("counts").textContent = text;
+  second.setAttribute("aria-valuetext", text);
+}
+document.getElementById("explore").hidden = false;
+second.addEventListener("input", compare);
+compare();
+</script>
+</html>
