@@ -1,5 +1,7 @@
 # Wheelchair-Bot — System Architecture
 
+> **Historical reference.** This is a historical audit. Some findings predate the current code. Use the [offline voice simulator](../QUICKSTART.md) for practice. See [current chair coverage](wheelchair-support.md) and [camera timing](comma.md). Do not connect this project to a chair or use it for driving.
+
 **Audit date:** 2026-05-18
 **Scope:** The three repositories under [github.com/orgs/Wheelchair-Bot](https://github.com/orgs/Wheelchair-Bot/repositories):
 - `Wheelchair-Bot/Wheelchair-Bot` — Raspberry-Pi powered-wheelchair controller (Python + JS + Kotlin), 146 files, ~10 kLOC Python + ~2 kLOC JS

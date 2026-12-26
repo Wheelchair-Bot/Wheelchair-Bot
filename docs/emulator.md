@@ -1,5 +1,7 @@
 # Wheelchair Emulator and Testing Framework
 
+> **Historical reference.** This page describes the separate Python emulator and older viewer. Some example commands predate the current CLI. Use the [offline voice simulator](../QUICKSTART.md) for practice. See [current chair coverage](wheelchair-support.md) and [camera timing](comma.md). Do not connect this project to a chair or use it for driving.
+
 This document describes the wheelchair emulator layer that enables development and testing without physical hardware.
 
 ## 3D Simulator GUI

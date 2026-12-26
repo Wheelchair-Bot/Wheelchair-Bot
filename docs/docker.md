@@ -1,5 +1,7 @@
 # Docker images
 
+> **Historical reference.** These container experiments are separate from the offline simulator. Use the [offline voice simulator](../QUICKSTART.md) for practice. See [current chair coverage](wheelchair-support.md) and [camera timing](comma.md). Do not connect this project to a chair or use it for driving.
+
 Phase 0 / Phase 1 of the audit roadmap. Closes [G-21](https://github.com/Wheelchair-Bot/Wheelchair-Bot/issues/39).
 
 The single Docker image that came with this project stripped `RPi.GPIO`

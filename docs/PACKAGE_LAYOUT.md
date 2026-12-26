@@ -1,37 +1,19 @@
-# Package Layout — canonical vs. legacy
+# Package layout
 
-This file is the rule that resolves the four overlapping Python layouts
-documented in [AUDIT_architecture.md §3](AUDIT_architecture.md). It is the
-contract Phase 0 of the roadmap enforces.
+| Location | Purpose |
+| --- | --- |
+| [sim](../sim) | Offline browser practice app, scene, cues, tests and promo source |
+| [media](../media) | Finished HTML, video, captions, preview and reproduction notes |
+| [src/wheelchair](../src/wheelchair) | Python emulator, camera timing adapter and command line |
+| [wheelchair/wheelchairs/profiles.json](../src/wheelchair/wheelchairs/profiles.json) | Shared chair sizes, provenance and group examples |
+| [src/tests](../src/tests) | Emulator, timing and profile tests |
+| [tests](../tests) | Compatibility and WebRTC tests |
+| [wheelchair_controller](../wheelchair_controller) | Older motor interface and mock keyboard launcher |
+| [wheelchair_bot](../wheelchair_bot) | Older controller and motor abstractions with compatibility imports |
+| [packages](../packages) | Separate sample API, shared types and React frontend |
 
-## Canonical: `src/wheelchair/`
+Use `wheelchair` for new Python simulation work. The original `wheelchair.wheelchairs.REGISTRY` holds four legacy motor examples with aliases. The broader `wheelchair.wheelchairs.profiles.PROFILES` holds geometry. Never infer a motor rating or control protocol from a footprint.
 
-All new code goes here. It is the most mature layer: rich interfaces
-(`interfaces.py`), real controller-family signal models
-(`controller_families.py`), realistic emulator (`emulator/`), and now the
-safety subsystem (`safety/`) introduced for audit gap G-01.
+The sample API under `packages/backend` has its own package named `wheelchair_bot`. Avoid installing that package alongside the root package in the same environment. The [test runner](../scripts/run_tests.py) launches the suites separately so each finds its intended package.
 
-The Python package is imported as `wheelchair` (pyproject pythonpath maps
-`src/` onto sys.path).
-
-## Legacy — being phased out
-
-| Package | Status | Replacement | Deadline |
-|---------|--------|-------------|----------|
-| `wheelchair_controller/` | **DEPRECATED** | `wheelchair.drives.hardware.l298n` (Phase 0/1) | Phase 1 end |
-| `wheelchair_bot/` (root pkg) | partially folded in | safety + wheelchairs models migrate into `wheelchair.*` | Phase 0 end |
-| `packages/backend/` | **DEPRECATED** | `wheelchair.app.server` (FastAPI + WS, Phase 2) | Phase 2 end |
-| `packages/shared/` | **DEPRECATED** | `wheelchair.interfaces` covers this | Phase 0 end |
-| `packages/frontend/` | retained as `web/` | rename in Phase 2 | Phase 2 |
-
-## Enforcement
-
-`scripts/check_deprecated_imports.py` (added in Phase 0) fails CI if a
-non-test file imports any deprecated package after the deadline for that
-package has passed. Until the deadline, it only warns.
-
-## Contributor rule
-
-> If you are adding a feature and find yourself opening a file in a
-> deprecated package, **stop**. Move the file (or your new code) into
-> `src/wheelchair/` first. Open a separate PR for the move if it's large.
+The older [WebSocket viewer](../simulator.html), [WebRTC interface](../index.html), Android project, Docker experiments and mock keyboard launcher are separate from the [current offline simulator](../media/Wheelchair-Bot.html). Do not connect the experiments to a wheelchair. Earlier audit documents describe proposals and historical issues.

@@ -1,5 +1,7 @@
 # Three.js Wheelchair Simulator GUI
 
+> **Historical reference.** This page covers the older WebSocket viewer. Use the [offline voice simulator](../QUICKSTART.md) for practice. See [current chair coverage](wheelchair-support.md) and [camera timing](comma.md). Do not connect this project to a chair or use it for driving.
+
 A real-time 3D visualization for the wheelchair emulator using Three.js.
 
 ## Overview

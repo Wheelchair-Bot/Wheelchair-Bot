@@ -1,5 +1,7 @@
 # API Documentation
 
+> **Historical reference.** This is a historical API proposal. The sample server exposes only a subset of these routes. Use the [offline voice simulator](../QUICKSTART.md) for practice. See [current chair coverage](wheelchair-support.md) and [camera timing](comma.md). Do not connect this project to a chair or use it for driving.
+
 The Wheelchair Bot API is built with FastAPI and provides RESTful endpoints for controlling the wheelchair bot.
 
 ## Base URL

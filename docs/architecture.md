@@ -1,5 +1,7 @@
 # Architecture - Wheelchair-Bot Tele-Robotics Kit
 
+> **Historical reference.** This is a proposed architecture. The services and hardware support described below have not been validated. Use the [offline voice simulator](../QUICKSTART.md) for practice. See [current chair coverage](wheelchair-support.md) and [camera timing](comma.md). Do not connect this project to a chair or use it for driving.
+
 This document describes the architecture of the Wheelchair-Bot universal tele-robotics kit.
 
 ## Overview

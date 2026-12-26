@@ -1,5 +1,7 @@
 # Example Usage
 
+> **Historical reference.** This page covers the older WebRTC interface. Use the [offline voice simulator](../QUICKSTART.md) for practice. See [current chair coverage](wheelchair-support.md) and [camera timing](comma.md). Do not connect this project to a chair or use it for driving.
+
 ## Opening the Controller
 
 Simply open `index.html` in your web browser. No build step or dependencies required!
