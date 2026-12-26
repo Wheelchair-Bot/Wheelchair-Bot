@@ -1,1 +1,1 @@
-"""Stationary depth-camera experiments. No control or vehicle interfaces."""
+"""Stationary depth and onboard camera experiments. No control or vehicle interfaces."""

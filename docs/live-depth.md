@@ -1,5 +1,7 @@
 # Live depth and spoken warnings
 
+For the experimental laptop-free mode using a built-in forward camera and speaker, see [Standalone comma camera test](standalone.md). That mode does not estimate distance.
+
 **Stationary, unoccupied bench testing only.** Keep the chair powered off and separate from this equipment. Never follow the prompts while moving a chair. Silence does not mean a path is clear. The program has no steering, braking, joystick, motor or wheelchair electrical connection.
 
 An OAK-D Lite on a Linux laptop supplies live stereo depth. By default the laptop detects obstacles and plays the same English voice used in the simulator. With `--comma HOST`, a comma 3X or comma four runs the detector and plays the warnings while the laptop continues to host the OAK. Both paths need the external camera for live input. The [browser simulator](https://wheelchair-bot.github.io/Wheelchair-Bot/) and [camera timing replay](comma.md) remain separate.

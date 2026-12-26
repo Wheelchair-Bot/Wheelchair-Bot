@@ -10,6 +10,8 @@ Practice listening for turns and obstacle warnings in a virtual apartment. Pick 
 
 **[Live depth and spoken warnings](docs/live-depth.md)** is a separate Python prototype for stationary, unoccupied bench tests. A Linux laptop hosts an OAK-D Lite. The laptop or an experimental comma 3X or four receiver processes depth and plays voice cues. Both chair setups require measurements. Physical operation remains unverified. Do not rely on it for mobility or connect it to chair controls.
 
+**[Standalone comma camera test](docs/standalone.md)** uses a built-in forward camera and speaker on a 3X or four. It reports image positions only. The [model review and test findings](docs/navigation-models.md) cover the indoor robot research, missed obstacles and device limitations. This separate experiment requires the standalone package. The testing kit linked above uses the laptop and OAK-D Lite.
+
 [Quick start](QUICKSTART.md) · [Offline simulator](media/Wheelchair-Bot.html) · [Read the captions](media/Wheelchair-Bot.srt)
 
 Select **Play demo** or press **Enter** to hear the first route. For an obstacle warning, press **2** then **Enter**. Use **R** to repeat the last cue and **Escape** to stop.

@@ -1,5 +1,7 @@
 # comma camera timing replay
 
+The [standalone camera test](standalone.md) consumes actual forward image buffers using VisionIPC. Read the [navigation model review](navigation-models.md) for its limitations.
+
 For the separate OAK-D Lite pipeline with detection and speech on a laptop, comma 3X or comma four, see [Live depth and spoken warnings](live-depth.md). This page only describes the simulator timing adapter.
 
 This is a receive-only timing experiment for a simulator. It does not process camera images, find objects, calculate routes in the real world, steer, brake, publish control messages or connect to wheelchair wiring. All obstacle warnings describe the virtual apartment.
