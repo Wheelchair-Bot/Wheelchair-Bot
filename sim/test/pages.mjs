@@ -99,14 +99,33 @@ try {
   assert.equal(archive.suggestedFilename(), filename);
   assert.equal(statSync(await archive.path()).size, statSync("../media/" + filename).size);
   await voice.evaluate((audio) => audio.play());
+  const replay = page.locator("#indoorReplay");
+  await replay.locator("summary").click();
+  const reportURL = new URL("Indoor-results.html", url);
+  assert.equal(await replay.locator("a").first().getAttribute("href"), "Indoor-results.html");
+  assert.equal(await replay.locator("a[download]").getAttribute("href"), "Indoor-replay.zip");
+  await replay.locator("audio").evaluate((audio) => audio.play());
+  await page.waitForFunction(() => document.querySelector("#replayVoice").currentTime > 0 && document.querySelector("#cameraPrompts").paused);
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => [...document.querySelectorAll("#guide audio")].every((audio) => audio.paused));
   for (const width of [320, 360, 390, 680, 768, 920, 1024, 1280]) {
     await page.setViewportSize({ width, height: 820 });
     assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), "width " + width);
   }
+  assert.ok((await page.goto(reportURL.href)).ok());
+  assert.match(await page.innerText("#values"), /4\.74 m/);
+  await page.click('[data-time="28"]');
+  await page.locator("#scene").evaluate((img) => img.decode());
+  assert.match(await page.innerText("#values"), /0\.90 m/);
+  await page.click('[data-angle="5"]');
+  assert.match(await page.innerText("#falseCalls"), /158/);
+  await page.getByRole("link", { name: /Listen to the replay/ }).click();
+  await page.locator("audio").evaluate((audio) => audio.play());
+  await page.waitForFunction(() => document.querySelector("audio").currentTime > 0);
+  assert.ok(Math.abs(await page.locator("audio").evaluate((audio) => audio.duration) - 24.79) < 0.1);
+  assert.ok((await page.locator("a[download]").getAttribute("href")).endsWith("/Indoor-replay.zip"));
   assert.deepEqual(errors, []);
-  console.log("Verified video, speech, both kit downloads, both previews, controls and layout.");
+  console.log("Verified simulator, film, bench downloads, indoor results and all voice previews.");
 } finally {
   await browser.close();
 }

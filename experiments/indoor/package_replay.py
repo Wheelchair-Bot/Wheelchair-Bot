@@ -1,4 +1,4 @@
-"""Make a private replay bundle. No model downloads happen on the target."""
+"""Build a standalone replay bundle. No model downloads happen on the target."""
 
 import argparse
 import csv
@@ -56,7 +56,14 @@ def bundle(args):
                 m for m in source if m.name.count("/") == 1 and m.name.endswith("/LICENSE")
             ]
             (out / dest).write_bytes(source.extractfile(license_file).read())
-    for name in ("indoor_models.py", "replay.py", "run.sh", "README.md", "NOTICE.txt"):
+    for name in (
+        "indoor_models.py",
+        "replay.py",
+        "run.sh",
+        "README.md",
+        "NOTICE.txt",
+        "LICENSE-commabody",
+    ):
         shutil.copyfile(ROOT / name, out / name)
     shutil.copyfile(REPO / "LICENSE", out / "LICENSE")
     (out / "voice").mkdir()

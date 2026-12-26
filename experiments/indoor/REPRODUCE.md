@@ -12,7 +12,7 @@ python -m unittest test_replay
 
 ## Inputs and model conversion
 
-The [ViNT](export_vint.py) and [Depth Anything](export_depth.py) exporters define the upstream revisions, URLs and hashes. They verify the archive and checkpoints before loading. The exporters use the upstream implementation files from the pinned sources. Model files can be hundreds of megabytes. The ViNT training checkpoint is loaded in weights-only mode using inert records for training types. Keep the bundle private. The upstream ViNT repository supplies an MIT code license. We did not establish a separate checkpoint redistribution grant.
+The [ViNT](export_vint.py) and [Depth Anything](export_depth.py) exporters define the upstream revisions, URLs and hashes. They verify the archive and checkpoints before loading. The exporters use the upstream implementation files from the pinned sources. Model files can be hundreds of megabytes. The ViNT training checkpoint is loaded in weights-only mode using inert records for training types. The authors describe [ViNT](https://github.com/robodhruv/visualnav-transformer) as a code and checkpoint release. The archive includes the upstream MIT license. We found no separate checkpoint license. See [model and recording credits](NOTICE.txt).
 
 ```sh
 python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0+cpu torchvision==0.21.0+cpu

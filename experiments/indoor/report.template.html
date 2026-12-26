@@ -12,6 +12,9 @@ h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(2.15rem,5vw,3.75rem);line-height:1
 header p{max-width:810px;font-size:1.21rem}.notice{background:#fff0db;color:#722d0e;padding:13px 18px;border-left:5px solid var(--rust);margin-top:24px;font-weight:650}
 section{margin:0 0 24px;background:white;border:1px solid var(--rule);border-radius:18px;padding:clamp(16px,3.8vw,34px)}
 a{color:var(--teal)}p,footer{color:var(--slate)}.row{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+nav.row a{padding:10px 14px;font-weight:650;display:inline-flex;align-items:center;min-height:48px;border:1px solid var(--teal);border-radius:9px}
+nav.row a:first-child{background:var(--teal);color:white}
+nav.row a:hover{text-decoration-thickness:3px}
 button{border:1px solid #69858a;color:var(--ink);border-radius:9px;background:#fff;font:inherit;font-weight:650;cursor:pointer;min-height:48px;padding:7px 17px}
 button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
 :focus-visible{outline:4px solid #b95414;outline-offset:3px}
@@ -34,6 +37,11 @@ footer{padding:2px 0 44px;font-size:1rem}
 <h1>Can we trust the spoken cues?</h1>
 <p>The models missed turns and gave conflicting distance estimates in three minutes of comma’s office video. The replay can demonstrate the voices. It cannot guide a rider.</p>
 <div class="notice">Recorded examples only. Never follow these cues to move a wheelchair.</div>
+<nav class="row" aria-label="Replay resources">
+<a href="#voice">Listen to the replay · 25 seconds</a>
+<a href="https://wheelchair-bot.github.io/Wheelchair-Bot/Indoor-replay.zip" download>Download replay kit · 218 MB</a>
+<a href="https://github.com/Wheelchair-Bot/Wheelchair-Bot/blob/main/experiments/indoor/README.md">Setup guide</a>
+</nav>
 </header>
 <main>
 <section>
@@ -63,9 +71,10 @@ footer{padding:2px 0 44px;font-size:1rem}
 <p>ViNT received six observations and an image from three seconds later as its goal. We compared its third predicted waypoint with the path estimated from the robot’s gyro and wheel speed. A future frame is a favorable test input unavailable in live travel. Actual navigation would need a goal or a route map.</p>
 <p>365 windows had usable images, valid motion logs and sufficient forward displacement without appreciable reversing. At 15° the model matched 282 windows. Always predicting straight would match 287. These are overlapping observations from one route, not independent trips or evidence of a safe path.</p></details>
 </section>
-<section><h2>Listen to the replay</h2>
+<section id="voice" tabindex="-1"><h2>Listen to the replay</h2>
 <p>These six examples were selected to illustrate the cues. A depth warning takes priority. A turn is spoken only if it agrees with the stored path. The last example suppresses a wrong turn. A live system would lack this check.</p>
 <audio controls preload="none" aria-label="Recorded test voice preview" src="data:audio/mpeg;base64,@AUDIO@"></audio>
+<p><a href="https://wheelchair-bot.github.io/Wheelchair-Bot/Recorded-cues.mp3">Open MP3 preview</a> · <a href="https://wheelchair-bot.github.io/Wheelchair-Bot/Recorded-cues.wav">Open WAV preview</a></p>
 <details><summary>Read the transcript</summary><p>Recorded test only. Do not use for travel. Center depth estimate under one meter. Center depth estimate under two meters. Model predicts a left turn. Model predicts a right turn. Model predicts straight ahead. Depth and direction uncertain. Recorded test finished.</p></details>
 </section>
 </main>
@@ -104,4 +113,7 @@ function bind(group,field,fn,initial){
 }
 bind('examples','time',display,0);bind('angles','angle',direction,2);
 </script>
+<!-- Recorded image excerpts from comma.ai's commabody dataset.
+@LICENSE@
+-->
 </html>

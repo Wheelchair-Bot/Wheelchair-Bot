@@ -46,11 +46,11 @@ In all 18 paired cases where the largest input gave under 1 m, the smallest gave
 
 ## What can run locally?
 
-The [private replay kit](README.md) uses ONNX Runtime on CPU. It runs both models on six selected preprocessed examples, including a wrong turn. It can play the recording through the device speaker or render the same phrases to a WAV. The two spoken correct turns were deliberately selected from the two matches. The final disagreement is announced as uncertain using recorded telemetry. This test gives no basis to enable live guidance. The package contains no camera capture or control interface.
+The [standalone replay kit](README.md) uses ONNX Runtime on CPU. It runs both models on six selected preprocessed examples, including a wrong turn. It can play the recording through the device speaker or render the same phrases to a WAV. The two spoken correct turns were deliberately selected from the two matches. The final disagreement is announced as uncertain using recorded telemetry. This test gives no basis to enable live guidance. The package contains no camera capture or control interface.
 
 Both graphs were checked against their source PyTorch models. We extracted the ZIP and ran all six examples with its own ONNX Runtime libraries under Linux ARM64 emulation (QEMU, Cortex-A72, NumPy 2.2.6, CPython 3.11.18 and 3.12.16). Both rendered WAVs were byte-identical to the desktop run. A separate virtual ALSA test matched all eight sound clips. No physical comma device was available. Emulation cannot determine actual camera latency, thermal throttling, speaker quality or performance on AGNOS.
 
-The test ZIP has SHA-256 `f92b21e3290010363f8bb22fac6445757e0b5bc04ea18cdf9a7e751e1af3bdd6`. The 24.79-second WAV has SHA-256 `cdfd707ee55ada64dea3413ae4d8390b1567be574ba597da8096d8cd11a86c30`. Rebuilding the archive can change timestamps and the ZIP hash.
+The [published ZIP](https://wheelchair-bot.github.io/Wheelchair-Bot/Indoor-replay.zip) has SHA-256 `0abec9e4fa3cd8efff5f7737b9cadcdc6d206fc559a475bcb4be82fe95459316`. Its updated links and notices leave the tested code, models and samples unchanged. The 24.79-second WAV has SHA-256 `cdfd707ee55ada64dea3413ae4d8390b1567be574ba597da8096d8cd11a86c30`. Rebuilding the archive can change timestamps and the ZIP hash.
 
 Next, test the isolated hardware on a stationary bench. Record capture-to-audio delay and dropouts on each device. For distance evaluation collect independently measured reference distances with a calibrated depth sensor or surveyed targets, including thin objects and differing light. Evaluate route suggestions against held-out runs with independently supplied goal photos. Keep these experiments disconnected from the chair and out of occupied use.
 

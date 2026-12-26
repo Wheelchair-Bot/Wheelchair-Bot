@@ -1,0 +1,50 @@
+name: Publish Wheelchair Bot
+
+on:
+  push:
+    branches: [gh-pages]
+  workflow_dispatch:
+
+concurrency:
+  group: wheelchair-bot-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  assemble:
+    if: github.ref == 'refs/heads/gh-pages'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Assemble static site and verify the release download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir site
+          cp -- *.html *.mp3 *.mp4 *.srt *.wav *.zip Indoor-replay.sha256 site/
+          gh release download indoor-replay-v1 --repo "$GITHUB_REPOSITORY" \
+            --pattern Indoor-replay.zip --dir site
+          cd site
+          sha256sum --check Indoor-replay.sha256
+          unzip -tq Indoor-replay.zip
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  publish:
+    needs: assemble
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

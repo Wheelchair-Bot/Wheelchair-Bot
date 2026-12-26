@@ -1,5 +1,7 @@
 # Indoor model replay on a comma 3X or four
 
+[Interactive results](https://wheelchair-bot.github.io/Wheelchair-Bot/Indoor-results.html) · [Download the replay kit (ZIP, 218 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Indoor-replay.zip) · [Listen to the 25-second voice preview](https://wheelchair-bot.github.io/Wheelchair-Bot/Recorded-cues.mp3)
+
 **Recorded test only. Keep the device on a stationary bench away from vehicles and powered chairs. Never follow these predictions for travel.** No hardware has been validated. This test does not open a camera, connect to the chair or run a service. It uses six selected examples from comma's office recording.
 
 Transfer `Indoor-replay.zip` once to a compatible development device with AGNOS, openpilot, CPython 3.11 or 3.12, NumPy, and sounddevice or aplay. Use a verified device and [comma's SSH guide](https://docs.comma.ai/how-to/connect-to-comma/). Keep at least 600 MB free for the transfer and extraction. Use a fresh folder. Start at a comfortable speaker volume.

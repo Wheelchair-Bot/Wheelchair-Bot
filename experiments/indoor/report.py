@@ -54,6 +54,9 @@ def main():
             raise ValueError("JPEG encoding failed")
         shots[s * 60 + i // 20] = base64.b64encode(jpg).decode("ascii")
     template = Path(__file__).with_name("report.template.html").read_text()
+    template = template.replace(
+        "@LICENSE@", Path(__file__).with_name("LICENSE-commabody").read_text()
+    )
     for marker, value in {"ANGLES": angles, "DEPTH": values, "STILLS": shots}.items():
         template = template.replace("@" + marker + "@", json.dumps(value, separators=(",", ":")))
     args.output.write_text(template.replace("@AUDIO@", encode(args.audio)), encoding="utf8")

@@ -4,6 +4,7 @@
 - [Wheelchair-Bot.mp4](Wheelchair-Bot.mp4) is a 38-second, 1920 × 1080 film at 24 frames per second with stereo narration, example cues, original music and visible captions. A separate [SRT transcript](Wheelchair-Bot.srt) is available. Avoid displaying both sets of captions at once.
 - [The preview](practice.png) shows the browser app at the start of the living room demo.
 - [Standalone comma testing kit](Wheelchair-Bot-comma.zip) includes the detector, ARM64 runtimes and [bench guide](../docs/standalone.md). The [14-second voice preview](Comma-camera-prompts.wav) plays all six camera prompts, including both possible endings.
+- [Interactive indoor results](https://wheelchair-bot.github.io/Wheelchair-Bot/Indoor-results.html) compare recorded turns and depth estimates. The [25-second replay preview](indoor/Recorded-cues.mp3) is also available in [WAV](indoor/Recorded-cues.wav). See the [replay guide](../experiments/indoor/README.md) for the separate 218 MB offline kit.
 - [Spoken warning preview](bench-warnings.wav) plays the five bench cues, ending with a simulated loss of camera data.
 - [Linux testing kit](Wheelchair-Bot-bench.zip) includes the same recording, the Python receiver, dependencies list, setup guide and blank measurement templates for both chairs. See [stationary testing limits](../docs/live-depth.md).
 
@@ -15,7 +16,9 @@ The 3D room, furnishings, chair and camera animation are generated in code. The 
 
 From the repository root, run `npm --prefix sim run pages` after installing the dependencies below. Run `npm --prefix sim run smoke:pages` to check the hosted build locally. Append `-- https://wheelchair-bot.github.io/Wheelchair-Bot/` to test the public site instead.
 
-Pages serves the root of the separate `gh-pages` branch. Publish the contents of `dist/pages/` including `.nojekyll` when updating that branch. The hosted **Help** dialog includes both voice players, transcripts and kit downloads. The standalone offline simulator remains separate.
+Publish the contents of `dist/pages/` to the separate `gh-pages` branch, including the generated `.github/workflows/pages.yml`. The [Pages workflow](../.github/workflows/pages.yml) retrieves the large replay ZIP from [the GitHub release](https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/tag/indoor-replay-v1), verifies its SHA-256 and ZIP integrity, and publishes it alongside the static files. Only `gh-pages` deploys. All previews, transcripts and download links are available in **Help**.
+
+For a replay update, follow the [reproduction guide](../experiments/indoor/REPRODUCE.md). Copy the report and both audio formats to `media/indoor/`. Publish the ZIP as `Indoor-replay.zip` in a new versioned release. Update the release tag in the workflow and the digest in `media/indoor/Indoor-replay.sha256` together before building Pages. Keep the large ZIP out of Git.
 
 To update the standalone kit, follow the [build instructions](../docs/navigation-models.md#build-the-offline-package), copy `Wheelchair-Bot-comma.zip` and `Comma-camera-prompts.wav` from `dist/` to `media/` together, then rebuild and check Pages.
 
