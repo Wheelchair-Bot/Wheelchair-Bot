@@ -1,0 +1,24 @@
+Wheelchair Bot indoor replay · Recorded examples for stationary testing only
+
+Recorded image samples are resized excerpts from comma.ai's commabody dataset
+https://huggingface.co/datasets/commaai/commabody/tree/16123f8d2cf28e39cf52e0e1bfb5c0e6975287d0
+Segments 0, 1 and 2 in data-00000.tar.gz, driver camera. Dataset marked MIT.
+Copyright comma.ai. See LICENSE-commabody for the MIT terms.
+
+Depth Anything V2 Metric Indoor Small, authors of Depth Anything V2
+https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Hypersim-Small
+Converted to an ONNX graph fixed at 168 by 266. See LICENSE-depth.
+
+ViNT, Dhruv Shah et al.
+https://github.com/robodhruv/visualnav-transformer
+Converted from the project's released checkpoint to a fixed ONNX graph.
+The authors describe their MIT-licensed project as a code and checkpoint
+release. The project's license is included in LICENSE-vint. No separate
+license for the checkpoint was identified.
+
+ONNX Runtime 1.23.2 from https://pypi.org/project/onnxruntime/1.23.2/
+Unmodified ARM64 wheel contents. See LICENSE and ThirdPartyNotices.txt
+in each runtime's onnxruntime directory.
+
+Speech clips generated with OpenAI Sound and trimmed for this experiment.
+Wheelchair Bot source and recordings are subject to the repository LICENSE.

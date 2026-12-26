@@ -1,12 +1,16 @@
 # Wheelchair Bot
 
+**[Explore the indoor test results](https://wheelchair-bot.github.io/Wheelchair-Bot/Indoor-results.html)** · **[Download the standalone replay kit (ZIP, 218 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Indoor-replay.zip)** · **[Hear the replay voice preview (MP3, 25 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/Recorded-cues.mp3)**
+
+**Recorded examples only.** The [replay guide](experiments/indoor/README.md) covers the comma 3X and four. ViNT missed turns and Depth Anything V2 gave conflicting ranges. Never follow these cues for travel. [WAV preview](https://wheelchair-bot.github.io/Wheelchair-Bot/Recorded-cues.wav) · [Test details](experiments/indoor/FINDINGS.md)
+
 **[Launch the live simulator](https://wheelchair-bot.github.io/Wheelchair-Bot/)** · **[Watch the promo video (38 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot.mp4)**
 
 **[Download the standalone comma 3X and 4 testing kit (ZIP, 36 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-comma.zip)** · **[Hear the six camera prompts (WAV, 14 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/Comma-camera-prompts.wav)** · [Setup guide](docs/standalone.md)
 
 **[Download the laptop and OAK-D Lite testing kit (ZIP, 1.3 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-bench.zip)** · **[Listen to five spoken warnings (WAV, 12 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/bench-warnings.wav)**
 
-**Both kits are for stationary, unoccupied tests only.** Keep the chair off and disconnected. Neither kit has been validated for mobility.
+**All kits are for stationary, unoccupied tests only.** Keep the chair off and disconnected. None has been validated for mobility.
 
 Practice listening for turns and obstacle warnings in a virtual apartment. Pick a power chair, set a doorway width and hear the same short cues in a guided demo or while steering with the keyboard.
 

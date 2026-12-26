@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Wheelchair Bot | Indoor replay results</title>
+<style>
+*{box-sizing:border-box}body{--ink:#152a3a;--slate:#405966;--teal:#00675c;--rust:#a03e14;--rule:#ccdad9;font:18px/1.5 system-ui,sans-serif;margin:0;color:var(--ink);background:#f6f7f3}
+main,header,footer{width:min(1030px,92%);margin:auto}
+header{padding:36px 0 22px}strong,.label{font-weight:750}.label{color:var(--teal);font-size:.85rem;letter-spacing:.13em;text-transform:uppercase}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(2.15rem,5vw,3.75rem);line-height:1.07;letter-spacing:-.044em;margin:12px 0 16px}h2{font-size:clamp(1.55rem,3.2vw,2rem);line-height:1.16;letter-spacing:-.024em}h3{font-size:1.12rem}
+header p{max-width:810px;font-size:1.21rem}.notice{background:#fff0db;color:#722d0e;padding:13px 18px;border-left:5px solid var(--rust);margin-top:24px;font-weight:650}
+section{margin:0 0 24px;background:white;border:1px solid var(--rule);border-radius:18px;padding:clamp(16px,3.8vw,34px)}
+a{color:var(--teal)}p,footer{color:var(--slate)}.row{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+nav.row a{padding:10px 14px;font-weight:650;display:inline-flex;align-items:center;min-height:48px;border:1px solid var(--teal);border-radius:9px}
+nav.row a:first-child{background:var(--teal);color:white}
+nav.row a:hover{text-decoration-thickness:3px}
+button{border:1px solid #69858a;color:var(--ink);border-radius:9px;background:#fff;font:inherit;font-weight:650;cursor:pointer;min-height:48px;padding:7px 17px}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+:focus-visible{outline:4px solid #b95414;outline-offset:3px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:25px;align-items:center}
+figure{margin:0}.shot{position:relative;background:#142532;border-radius:12px;overflow:hidden}img{display:block;width:100%}
+.shot::after{content:"";position:absolute;left:33.33%;width:33.33%;top:40%;height:25%;border:2px solid #fff;box-shadow:0 0 0 2px #04193099}
+figcaption{color:var(--slate);margin-top:6px;font-size:.98rem}.readout{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding:7px 0}
+.readout b{font-size:1.56rem;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#depthStats,#turnStats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0 0}
+.metric{border-top:1px solid var(--rule);padding:10px 0 0}
+.metric b{display:block;font-size:clamp(1.5rem,3vw,2rem);color:var(--rust);font-variant-numeric:tabular-nums}
+.metric small{font-size:1rem}.note{font-size:1rem;margin:18px 0 0}
+.track{display:flex;height:24px;border-radius:6px;overflow:hidden;margin-top:22px;background:#ced5d8}.track i{display:block;background:var(--teal)}.track i+i{background:#c2d0d6}.track i+i+i{background:var(--rust)}
+audio{width:100%;margin:7px 0 14px}summary{cursor:pointer;font-weight:650;color:var(--teal)}details p{margin:12px 0}
+footer{padding:2px 0 44px;font-size:1rem}
+@media(max-width:710px){.grid{grid-template-columns:1fr;gap:10px}#depthStats,#turnStats{grid-template-columns:1fr;gap:7px}.metric{display:flex;gap:14px;align-items:center}.metric b{font-size:1.42rem;min-width:86px}.row button{padding-inline:10px}section{border-radius:12px}header{padding-top:24px}}
+</style>
+<header>
+<div class="label">Wheelchair Bot &nbsp; / &nbsp; Indoor replay</div>
+<h1>Can we trust the spoken cues?</h1>
+<p>The models missed turns and gave conflicting distance estimates in three minutes of comma’s office video. The replay can demonstrate the voices. It cannot guide a rider.</p>
+<div class="notice">Recorded examples only. Never follow these cues to move a wheelchair.</div>
+<nav class="row" aria-label="Replay resources">
+<a href="#voice">Listen to the replay · 25 seconds</a>
+<a href="https://wheelchair-bot.github.io/Wheelchair-Bot/Indoor-replay.zip" download>Download replay kit · 218 MB</a>
+<a href="https://github.com/Wheelchair-Bot/Wheelchair-Bot/blob/main/experiments/indoor/README.md">Setup guide</a>
+</nav>
+</header>
+<main>
+<section>
+<h2>One frame, three depth estimates</h2>
+<p>Depth Anything V2 saw the same scene at three input sizes. Select a timestamp to compare the estimates and warning categories.</p>
+<div class="row" id="examples" role="group" aria-label="Recorded scene">
+<button data-time="171">2:51 · Doorway</button><button data-time="28">0:28 · Wall</button><button data-time="71">1:11 · Office</button>
+</div>
+<div class="grid">
+<figure><div class="shot"><img id="scene" alt=""></div><figcaption>White box shows the region sampled. The distance is the 10th percentile of its estimated depths.</figcaption></figure>
+<div><div id="values" aria-live="polite"></div><p class="note">The three categories are under 1 m, 1 to under 2 m and no distance cue. Silence gives no clearance.</p></div>
+</div>
+<div id="depthStats"></div>
+<p class="note">Across 179 matched frames, these differences measure sensitivity to input size. The recording contains no measured obstacle distances for comparison.</p>
+</section>
+<section>
+<h2>What if ViNT called turns sooner?</h2>
+<p>Choose the minimum predicted angle for a turn cue. The recorded path labels stay fixed at 15°. Each sample covers the next 0.75 seconds. Adjacent samples overlap.</p>
+<div class="row" id="angles" role="group" aria-label="Predicted angle threshold">
+<button data-angle="5">5°</button><button data-angle="10">10°</button><button data-angle="15">15°</button><button data-angle="20">20°</button>
+</div>
+<h3>78 turning samples</h3>
+<div class="track" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="turnStats" aria-live="polite"></div>
+<p class="note" id="falseCalls"></p>
+<details><summary>How we compared directions</summary>
+<p>ViNT received six observations and an image from three seconds later as its goal. We compared its third predicted waypoint with the path estimated from the robot’s gyro and wheel speed. A future frame is a favorable test input unavailable in live travel. Actual navigation would need a goal or a route map.</p>
+<p>365 windows had usable images, valid motion logs and sufficient forward displacement without appreciable reversing. At 15° the model matched 282 windows. Always predicting straight would match 287. These are overlapping observations from one route, not independent trips or evidence of a safe path.</p></details>
+</section>
+<section id="voice" tabindex="-1"><h2>Listen to the replay</h2>
+<p>These six examples were selected to illustrate the cues. A depth warning takes priority. A turn is spoken only if it agrees with the stored path. The last example suppresses a wrong turn. A live system would lack this check.</p>
+<audio controls preload="none" aria-label="Recorded test voice preview" src="data:audio/mpeg;base64,@AUDIO@"></audio>
+<p><a href="https://wheelchair-bot.github.io/Wheelchair-Bot/Recorded-cues.mp3">Open MP3 preview</a> · <a href="https://wheelchair-bot.github.io/Wheelchair-Bot/Recorded-cues.wav">Open WAV preview</a></p>
+<details><summary>Read the transcript</summary><p>Recorded test only. Do not use for travel. Center depth estimate under one meter. Center depth estimate under two meters. Model predicts a left turn. Model predicts a right turn. Model predicts straight ahead. Depth and direction uncertain. Recorded test finished.</p></details>
+</section>
+</main>
+<footer>Data from <a href="https://huggingface.co/datasets/commaai/commabody">comma.ai’s commabody</a>, segments 0–2. Models from <a href="https://github.com/robodhruv/visualnav-transformer">ViNT</a> and <a href="https://huggingface.co/depth-anything/Depth-Anything-V2-Metric-Hypersim-Small">Depth Anything V2 Metric Indoor Small</a>. This report runs offline. No physical comma 3X, four or wheelchair was tested.</footer>
+<script>
+const samples=@ANGLES@, pairs=@DEPTH@, photos=@STILLS@;
+const el=id=>document.getElementById(id);
+const legends=['266 × 168','448 × 280','826 × 518'];
+function metric(text,detail){return '<div class="metric"><b>'+text+'</b><small>'+detail+'</small></div>'}
+function category(d){return d<1?0:d<2?1:2}
+function display(t){
+ const match=pairs.find(a=>a[0]===t);
+ el('scene').src='data:image/jpeg;base64,'+photos[t];
+ el('scene').alt=({171:'A dim office seen through an open doorway.',28:'A close wall and a metal fixture.',71:'An office doorway with a chair and a table beyond it.'})[t];
+ el('values').innerHTML=match.slice(1).map((m,i)=>'<div class="readout"><span>'+legends[i]+'</span><b>'+m.toFixed(2)+' m</b><span>'+['Under 1 m','Under 2 m','No cue'][category(m)]+'</span></div>').join('');
+}
+const gaps=pairs.map(a=>Math.abs(a[1]-a[3])).sort((a,b)=>a-b);
+const changes=i=>pairs.filter(a=>category(a[i])!==category(a[3])).length;
+el('depthStats').innerHTML=metric(changes(1)+' / '+pairs.length,'categories changed, small vs. large')+metric(changes(2)+' / '+pairs.length,'categories changed, medium vs. large')+metric(gaps[Math.floor(gaps.length/2)].toFixed(2)+' m','median gap, small vs. large');
+function direction(t){
+ let ok=0,miss=0,wrong=0,bad=0,n=0;
+ for(const [a,truth] of samples){
+   const call=a>t?'left':a<-t?'right':'straight';
+   if(truth==='straight'){n++; if(call!==truth)bad++}
+   else if(call===truth)ok++;else if(call==='straight')miss++;else wrong++;
+ }
+ const counts=[ok,miss,wrong];
+ document.querySelectorAll('.track i').forEach((e,i)=>e.style.width=(counts[i]*100/(ok+miss+wrong))+'%');
+ el('turnStats').innerHTML=metric(ok,'correct direction')+metric(miss,'predicted straight')+metric(wrong,'opposite direction');
+ el('falseCalls').textContent='On the '+n+' straight samples, the '+t+'° cutoff produced '+bad+' false turn cues.';
+}
+function bind(group,field,fn,initial){
+ const buttons=el(group).querySelectorAll('button');
+ function choose(b){buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(+b.dataset[field]);}
+ buttons.forEach(b=>b.onclick=()=>choose(b));choose(buttons[initial]);
+}
+bind('examples','time',display,0);bind('angles','angle',direction,2);
+</script>
+<!-- Recorded image excerpts from comma.ai's commabody dataset.
+@LICENSE@
+-->
+</html>
