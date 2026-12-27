@@ -100,7 +100,7 @@ Open `dist/indoor-stereo/report.html` locally. Each range phrase links to the or
 
 ## Preview the results locally
 
-The [public results](https://wheelchair-bot.github.io/Wheelchair-Bot/indoor-stereo/) and [public preview](https://wheelchair-bot.github.io/Wheelchair-Bot/indoor-stereo/#warnings) currently show v2. Generate the local v3 preview and web report from the repository root after replay and comparison, with FFmpeg installed.
+The [public results](https://wheelchair-bot.github.io/Wheelchair-Bot/indoor-stereo/?v=3) and [public preview](https://wheelchair-bot.github.io/Wheelchair-Bot/indoor-stereo/?v=3#warnings) show the v3 run. Generate the local v3 preview and web report from the repository root after replay and comparison, with FFmpeg installed.
 
 ```sh
 python -m experiments.indoor_stereo.preview
@@ -115,7 +115,7 @@ The preview in `dist/indoor-stereo/pages/Indoor-stereo-preview.wav` joins excerp
 For a future release, refresh the hosted files and update any version-specific smoke checks before deployment.
 
 ```sh
-cp -R dist/indoor-stereo/pages/. media/indoor-stereo/
+rsync -a --delete dist/indoor-stereo/pages/ media/indoor-stereo/
 npm --prefix sim run pages
 npm --prefix sim run smoke:pages
 ```

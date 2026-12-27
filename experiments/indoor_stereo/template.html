@@ -169,7 +169,7 @@ function choose(name,idx){
  document.querySelectorAll('.chosen').forEach(el=>el.classList.remove('chosen'));id('row-'+name).className='chosen';
  id('context').textContent=s.kind+' reference · '+num(s.pairs)+' pairs · '+sec(s.seconds)+' recorded · '+(s.stop_s!=null?'Exposure stop at '+sec(s.stop_s):s.live?'Session reached the end':'Recording ended during warm-up');
  id('score').textContent=cues.length?cues.filter(e=>e.complete).length+' of '+cues.length+' distance phrases finished':'No distance phrase started';
- player.src=s.audio;
+ player.src=s.audio.startsWith('data:')?s.audio:s.audio+'?v=3';
  id('events').replaceChildren();id('frames').replaceChildren();
  for(const i of Object.keys(s.photos).map(Number).filter(x=>x===middle||s.points.some(p=>p.index===x))){
   id('frames').append(button('View pair '+i,()=>{player.pause();still(i);inspect(i)}));
