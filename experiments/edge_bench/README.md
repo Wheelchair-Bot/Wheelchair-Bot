@@ -45,6 +45,8 @@ Ten recordings produced distance speech. The initial band matched the nearest re
 
 ## Reproduce
 
+For v3 image processing, use a separate checkout of `d20ab02`. The saved observations below still replay with the archived v3 speech rules. See the [36-session comparison](../stereo_v4/README.md) to test the updated matcher and speech together.
+
 From the repository root, use Python 3.11. The run used NumPy 2.4.6 and OpenCV 4.13.0.92. To reconstruct all speaker WAV files and the tables from the saved observations without downloading footage, run
 
 ```sh

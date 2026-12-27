@@ -54,5 +54,6 @@ def test_kit_contains_both_runtimes_guide_board_and_voice(kit, tmp_path, monkeyp
         assert b'wheelchair-live.pyz stereo "$@"' in launcher
         with ZipFile(io.BytesIO(archive.read(kit.PREFIX + kit.OUTPUT.name))) as app:
             assert "wheelchair/live/stereo_input.py" in app.namelist()
+            assert "wheelchair/live/stereo_track.py" in app.namelist()
             for cue in kit.CUES:
                 assert app.read(f"wheelchair/live/audio/{cue}.wav").startswith(b"RIFF")

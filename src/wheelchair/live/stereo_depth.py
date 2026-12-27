@@ -146,7 +146,62 @@ def _surface(a, b, disparity, valid, masks, scale, radius, *, dim=False) -> Surf
     return _verify_tiles(halfway, b, fractional, masks[1], scale, radius, offset=0.5)
 
 
-def _verify_tiles(a, b, candidates, mask, scale, radius, offset=0.0, *, same_row=False):
+def _edge_surface(a, b, disparity, valid, masks, scale, radius, current):
+    """Recover close edge texture split across patches or lost in local shadows.
+
+    A broad tile normally needs contrast in most small overlapping windows.
+    On an edge we can instead require contrast and reciprocal correlation
+    across the entire tile, with dense two-way disparity support at its core.
+    """
+    # In positive-disparity coordinates the accessible edges are the right
+    # of the first view and the left of the second. Check both at the actual
+    # displacement. Neither a shifted search border nor a padded pixel counts.
+    half, step = TILE // 2, TILE // 4
+    width = a.shape[1]
+    region = np.s_[half : 1 - half : step, half : 1 - half : step]
+    cols = np.arange(half, width - half + 1, step)
+    centers = disparity[region]
+    margin = width // 5
+    peripheral = (cols > width - margin) | (cols - centers < margin)
+    # Keep the current verified patch unless the new layer is distinctly closer.
+    minimum = max(scale / 500, scale / current.depth_mm + 1 if current else 0)
+    y, x = np.nonzero(valid[region] & peripheral & (centers > minimum))
+    if not len(x):
+        return None
+
+    # The center itself must be a reciprocal pixel. Limit the cost in scenes
+    # densely covered by near texture, then favor coherent close surfaces.
+    seed = centers[y, x]
+    if len(seed) > 512:
+        keep = np.argsort(-seed)[:512]
+        y, x, seed = y[keep], x[keep], seed[keep]
+    x, y = x * step, y * step
+    samples = np.lib.stride_tricks.sliding_window_view(np.where(valid, disparity, 0), (TILE, TILE))[
+        y, x
+    ]
+    d = seed[:, None, None]
+    agree = np.abs(samples - d) <= np.maximum(1.5, 0.04 * d)
+    counts = agree.sum(axis=(1, 2))
+    core = agree[:, half - 2 : half + 2, half - 2 : half + 2]
+    indices = np.flatnonzero((counts >= 0.60 * TILE**2) & (core.sum(axis=(1, 2)) >= 12))
+    # Stronger support can break a tie within a couple of disparity pixels.
+    order = np.argsort(-(seed[indices] + counts[indices] / 50))
+    candidates = []
+    for i in indices[order[:18]]:
+        u, v = int(x[i]), int(y[i])
+        if not _textured(a, masks[0], u, v):
+            continue
+        median = float(np.median(samples[i][agree[i]]))
+        if median > minimum and round(scale / median) < 500:
+            candidates.append((u, v, median))
+    return _verify_tiles(
+        a, b, candidates, masks[1], scale, radius, same_row=True, require_contrast=True
+    )
+
+
+def _verify_tiles(
+    a, b, candidates, mask, scale, radius, offset=0.0, *, same_row=False, require_contrast=False
+):
     minimum = 0.85 if same_row else 0.75
     for u, v, d in candidates:
         match = _match(a, b, u, v, TILE, radius, minimum, 0.08, same_row=same_row)
@@ -155,6 +210,11 @@ def _verify_tiles(a, b, candidates, mask, scale, radius, offset=0.0, *, same_row
         other, row = match
         if not _textured(b, mask, other, row):
             continue
+        if require_contrast:
+            # Reject weak correlated noise even if SGBM found a plateau.
+            patches = a[v : v + TILE, u : u + TILE], b[row : row + TILE, other : other + TILE]
+            if any(cv2.meanStdDev(p)[1][0, 0] < 8 for p in patches):
+                continue
         reverse = _match(b, a, other, row, TILE, radius, minimum, 0.08, same_row=same_row)
         if reverse is None or abs(reverse[0] - u) > 1 or abs(reverse[1] - v) > 1:
             continue
@@ -299,7 +359,7 @@ class StereoDepth:
         self.reverse = _matcher(1 - self.count, self.count)
         self.y, self.x = np.indices(self.masks[0].shape, dtype=np.float32)
 
-    def observe(self, narrow: np.ndarray, wide: np.ndarray) -> Surface | None:
+    def observe(self, narrow: np.ndarray, wide: np.ndarray, *, tracker=None) -> Surface | None:
         images = []
         for image, maps in zip((narrow, wide), self.maps):
             if image.shape != self.size[::-1] or image.dtype != np.uint8:
@@ -345,6 +405,22 @@ class StereoDepth:
             *rectified, disparity, valid, self.masks, self.scale, self.count, limit
         )
         result = strip or result
+        edge = _edge_surface(
+            *rectified, disparity, valid, self.masks, self.scale, self.count, result
+        )
+        result = edge or result
+        if tracker is not None:
+            support = "edge" if edge else "strip" if strip else "tile"
+            result = tracker.select(
+                result,
+                *rectified,
+                disparity,
+                valid,
+                self.masks,
+                self.scale,
+                self.count,
+                support=support if result else None,
+            )
         if result is not None and self.flip:
             result = Surface(result.depth_mm, a.shape[1] - result.x, result.y)
         return result
