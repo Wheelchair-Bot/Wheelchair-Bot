@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wheelchair Bot · Indoor stereo comparison</title>
+<title>Wheelchair Bot · Compare spoken warnings in 36 indoor replays</title>
+<meta name="description" content="Listen to the original and updated warnings, check measured distances and explore low-light misses in 36 indoor stereo recordings. Stationary tests only.">
+<!--SITE-->
 <style>
 *{box-sizing:border-box}
 :root{--ink:#1c1a34;--sub:#545471;--line:#dfdeed;--violet:#5230cf;--warn:#9e3517}
-body{font:18px/1.48 system-ui,sans-serif;background:#f7f7ff;color:var(--ink);margin:0;font-variant-numeric:tabular-nums}
+body{font:18px/1.48 "DM Sans",system-ui,sans-serif;background:#f7f7ff;color:var(--ink);margin:0;font-variant-numeric:tabular-nums}
 header{background:#211b40;color:white}
 header div,main{width:min(1150px,92%);margin:auto}
 header div,.row,.links{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
@@ -46,22 +48,26 @@ td:last-child{font-weight:720}
 th button{font-size:1rem;color:var(--violet);border:0;padding:4px;text-decoration:underline;text-underline-offset:3px;text-align:left;background:transparent}
 footer{padding:24px 0 44px;border-top:1px solid var(--line)}
 .links{justify-content:flex-start}
+.links a,summary{padding-block:10px}
+summary{cursor:pointer;font-weight:650}
+section:target{scroll-margin-top:20px}
 @media(max-width:730px){.panes,.metrics{grid-template-columns:minmax(0,1fr)}.metrics{gap:8px}.metrics div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 12px}.metrics small{width:100%}.metrics strong{font-size:1.5rem}select{width:100%}.panes>div+div{margin-top:16px}h2{font-size:1.4rem}}
 </style></head>
 <body>
-<header><div><b>Wheelchair Bot &nbsp; / &nbsp; Stereo bench</b><a href="#listen">Listen to a comparison ↓</a></div></header>
+<header><div><b>Wheelchair Bot &nbsp; / &nbsp; Stereo bench</b><!--HOME--><a href="#listen">Listen to a comparison ↓</a></div></header>
 <main>
 <h1>Spoken warnings in 36 indoor replays</h1>
 <p class="intro" id="lead"></p>
 <p class="warn">Stationary software tests only. No physical comma or wheelchair was tested. Never use these warnings or silence to decide whether to move.</p>
 <div class="metrics" id="numbers"></div>
 <p>Each edge count requires a stable close reading and a selected patch on that side. These are repeated camera pairs. A surface can appear many times.</p>
+<!--PREVIEW-->
 <section class="plate" id="listen">
 <div class="row"><h2>Listen before and after</h2><select id="choice" aria-label="Recording"></select></div>
 <p id="source"></p>
 <p>Choose a line to play from its start. Each transcript shows the intended words. A cut can leave only a faint sound.</p>
 <div class="panes">
-<div id="before"><h3>v3 · Published</h3><audio controls preload="metadata" aria-label="Published replay"></audio><small></small><ol></ol></div>
+<div id="before"><h3>v3 · Original</h3><audio controls preload="metadata" aria-label="Original replay"></audio><small></small><ol></ol></div>
 <div id="after"><h3>v4 · Updated</h3><audio controls preload="metadata" aria-label="Updated replay"></audio><small></small><ol></ol></div>
 </div>
 <div id="scrub"><label for="moment"><b>Inspect distances at the same camera time</b></label>
@@ -73,13 +79,14 @@ footer{padding:24px 0 44px;border-top:1px solid var(--line)}
 <small>Rows show the nearest measured tile, v3 and v4. Purple means 25 to under 50 cm, teal means 50 cm to under 1 m, blue means 1 to 2 m. Blank areas are outside these bands or have no reading. Use the slider for exact values. The footage can outlast a stopped audio session.</small></div>
 <p id="fail" role="alert"></p>
 </section>
-<section>
+<section id="changes">
 <div class="row"><h2>What changed?</h2><select aria-label="Comparison group" id="subset"><option value="all">All 36 sessions</option><option value="first14">First 14 sessions</option><option value="additional22">Additional 22 sessions</option></select></div>
+<p>Across all 36 recordings, v4 found more close surfaces on both dim edges but still missed most of them. Close readings when the nearest measured tile was at least 50 cm away rose from 69 to 151. Different surfaces can appear in the same view.</p>
 <div class="scroller" tabindex="0" role="region" aria-label="Results by version"><table><thead><tr><th>Measurement</th><th>v3</th><th>v4</th></tr></thead><tbody id="summary"></tbody></table></div>
 <p>“Close” means axial depth of 250–499 mm from the camera. Each comparison uses the same reference tiles, including those seen during warmup or after exposure stopped the test. A wrong band can mean the software selected a different surface.</p>
 <p>Dim means both frames averaged below 38 on a grayscale of 0–255. Left uses the leftmost fifth of camera 1, right the rightmost fifth of camera 2. A local match additionally needs a nearby reference within 10% of the estimate. These two-edge checks use the 32 infrared sessions.</p>
 </section>
-<section><h2>All recordings</h2>
+<section id="recordings"><h2>All recordings</h2>
 <p>Choose a recording to compare its two audio tracks. A dash means no distance warning began.</p>
 <div class="scroller" tabindex="0" role="region" aria-label="Recording list"><table>
 <thead><tr><th>Recording</th><th>Pairs</th><th>v3 finished</th><th>v4 finished</th><th>v4 onset matches</th><th>v4 exposure stop</th></tr></thead>
@@ -95,7 +102,12 @@ const seconds=t=>t.toFixed(2)+' s', mm=x=>x==null?'unavailable':integer(x)+' mm'
 const distance=e=>e.index!=null, ranges=s=>s.events.filter(distance);
 const count=s=>ratio(ranges(s).filter(e=>e.complete).length,ranges(s).length);
 const band=x=>x<250||x>2000?0:x<500?1:x<1000?2:3;
-const audio=[...document.querySelectorAll('audio')], seek=$('moment'), menu=$('choice');
+const audio=[...document.querySelectorAll('#listen audio')], seek=$('moment'), menu=$('choice');
+const players=[...document.querySelectorAll('audio')];
+for(const player of players){
+ player.onplay=()=>players.forEach(other=>{if(other!==player)other.pause()});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')players.forEach(a=>a.pause())});
 const {v3,v4}=groups.all;
 function element(root,tag,text,cls=''){
  const el=document.createElement(tag);if(text!=null)el.textContent=text;el.className=cls;root.append(el);return el;
@@ -167,12 +179,12 @@ function render(i){
  seek.setAttribute('aria-valuetext',label+' · '+$('edges').textContent);draw();
 }
 function choose(n){
- audio.forEach(a=>a.pause());scene=scenes[n];menu.value=n;
+ players.forEach(a=>a.pause());scene=scenes[n];menu.value=n;
  $('fail').textContent='';
  $('source').textContent=scene.title+' · '+integer(scene.track.length)+' pairs · '+seconds(scene.seconds)+' · '+(scene.reference==='laser'?'Laser reference':'Infrared reference');
  for(const [i,key] of ['before','after'].entries()){
   const panel=$(key), player=audio[i], list=panel.querySelector('ol'), s=scene[key];
-  list.replaceChildren();player.src=(i?'audio/':'baseline/')+scene.name+'.wav';
+  list.replaceChildren();player.src=(i?'audio/':scene.baseline)+scene.name+'.wav';
   const completed=count(s);
   panel.querySelector('small').textContent=(completed==='—'?'No distance warnings':completed+' distance warnings finished')+(s.stop_s!=null?' · Stopped at '+seconds(s.stop_s):'');
   for(const e of s.events){
@@ -181,10 +193,9 @@ function choose(n){
    if(distance(e))element(btn,'small','Estimate '+mm(e.stable_mm)+' · Measured '+mm(e.nearest_mm));
    if(!e.complete)element(btn,'small','Cut after '+Math.round(e.samples/48)+' ms. '+(e.reason||''),'warn');
    if(e.complete && e.same_band_throughout===false)element(btn,'small','Band did not agree throughout.','warn');
-   btn.onclick=()=>{player.currentTime=e.start;player.play().catch(()=>{$('fail').textContent='Audio unavailable. Check the local audio folders.';});};
+   btn.onclick=()=>{player.currentTime=e.start;player.play().catch(err=>{if(err.name!=='AbortError')$('fail').textContent='Audio unavailable. Try again or read the transcript.';});};
   }
   list.scrollTop=0;
-  player.onplay=()=>audio[1-i].pause();
   player.ontimeupdate=()=>{
    if(player.paused)return;
    let j=scene.track.findIndex(p=>p[0]>player.currentTime);
@@ -222,5 +233,7 @@ function nextEdge(column){
 $('goLeft').onclick=()=>nextEdge(7);$('goRight').onclick=()=>nextEdge(8);
 seek.oninput=()=>inspect(+seek.value);
 window.onresize=draw;menu.onchange=()=>choose(+menu.value);$('subset').onchange=summary;
-summary();choose(scenes.findIndex(s=>s.name==='plant_2'));
+const requested=new URLSearchParams(location.search).get('scene');
+const initial=scenes.findIndex(s=>s.name===requested);
+summary();choose(initial<0?scenes.findIndex(s=>s.name==='plant_2'):initial);
 </script></body></html>

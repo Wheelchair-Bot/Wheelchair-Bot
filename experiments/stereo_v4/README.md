@@ -1,5 +1,7 @@
 # Stereo tracking and speech across 36 indoor recordings
 
+[Interactive comparison](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v4/) · [Listen to the warning previews](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v4/#warnings) · [Standalone testing kit v4](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip?v=4)
+
 **Stationary, unoccupied bench research only.** The updated software completed all 46 distance warnings it started. It gave no distance warning in 21 recordings and missed most close surfaces at both dim edges. Silence cannot establish clearance. No physical comma, speaker or wheelchair was tested.
 
 [Compare v3 and v4](results/comparison.json) · [All sessions and speech events](results/summary.json) · [Warning log](results/warnings.csv) · [Per-pair decisions](results/session.csv) · [Bench instructions](../../docs/stereo.md)
@@ -73,6 +75,17 @@ python -m experiments.stereo_v4.measure --workers 4
 python -m experiments.stereo_v4.replay
 python -m experiments.stereo_v4.report
 ```
+
+To prepare the public version after replay and the offline report, use FFmpeg with libmp3lame. The preview joins unedited excerpts of Plant 2 from each version with v4 excerpts from Trashbin, Boxes and Foreground occlusion. The WAV preserves the original samples within each excerpt. The MP3 is a compact listening copy. The [transcript](../../media/stereo-v4/warnings-preview.txt) marks every edit and warning.
+
+```sh
+python -m experiments.stereo_v4.preview
+python -m experiments.stereo_v4.report --pages
+(cd dist/stereo-v4/pages && sha256sum --check --quiet checksums.sha256)
+python -m pytest -q --no-cov experiments/stereo_v4
+```
+
+Review the generated files in `dist/stereo-v4/pages` before copying them to `media/stereo-v4`. The hosted report loads the original v3 WAVs from the two existing study directories. Follow the [Pages instructions](../../media/README.md#github-pages) to test the full site and ship the kit.
 
 The archived v3 replays use a frozen copy of the earlier speech rules. To reproduce v3 from images, use a separate checkout of commit `d20ab02`. The live matcher in this checkout implements v4.
 

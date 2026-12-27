@@ -1,6 +1,6 @@
 # Close surfaces and speech in 22 additional indoor recordings
 
-[Explore all 22 recordings](https://wheelchair-bot.github.io/Wheelchair-Bot/edge-bench/) · [Watch the captioned replay](https://wheelchair-bot.github.io/Wheelchair-Bot/#replay) · [Listen to the warning samples](https://wheelchair-bot.github.io/Wheelchair-Bot/#warnings)
+[Explore all 22 recordings](https://wheelchair-bot.github.io/Wheelchair-Bot/edge-bench/) · [Watch the captioned replay](https://wheelchair-bot.github.io/Wheelchair-Bot/#replay) · [Listen to the warning samples](https://wheelchair-bot.github.io/Wheelchair-Bot/edge-bench/warnings-preview.mp3)
 
 **Stationary research only.** Just 7 of 17 distance warnings finished. Only 1 of 7 that began in dim light finished. The software often missed close surfaces, especially at the edges. Silence gives no assurance of clearance. No physical comma 3X, comma four, wheelchair or speaker was tested.
 

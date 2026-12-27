@@ -32,6 +32,9 @@ try {
   }
   assert.ok((await page.goto(url)).ok());
   await checkLayout("home");
+  const stats = await page.locator(".numbers dd").allTextContents();
+  assert.deepEqual(stats.map(s => s.trim()), ["36", "22,688", "46 of 46", "9 of 9"]);
+  assert.equal(await page.locator('#kits a[href*="Wheelchair-Bot-stereo.zip"]').getAttribute("href"), "Wheelchair-Bot-stereo.zip?v=4");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator("#menu").click();
   await page.locator("#navigation a[href='#warnings']").click();
@@ -59,11 +62,76 @@ try {
     });
     clips.add(await page.locator("#sample-audio").evaluate(a => new URL(a.currentSrc).pathname.split("/").pop()));
   }
-  assert.deepEqual([...clips].sort(), ["preview-close.wav", "preview-cutoff.wav", "preview-range.wav"]);
+  assert.deepEqual([...clips].sort(), ["preview-after.wav", "preview-before.wav", "preview-ranges.wav"]);
   await video.evaluate(v => v.play());
   await page.waitForFunction(() => document.querySelector("#sample-audio").paused);
   await video.evaluate(v => v.pause());
 
+  await openFromHome("stereo-v4/index.html");
+  await checkLayout("stereo-v4");
+  const comparison = JSON.parse(await page.textContent("#data"));
+  const { scenes, groups } = comparison;
+  assert.equal(await page.locator("#list tr").count(), 36);
+  assert.equal(await page.locator("#choice option").count(), 36);
+  assert.equal(new Set(scenes.map(s => s.name)).size, 36);
+  assert.equal(scenes.reduce((n, s) => n + s.track.length, 0), 22688);
+  assert.equal(groups.all.v4.speech.matched, 37);
+  assert.equal(groups.all.v4.speech.sessions, 15);
+  for (const [subset, before, after] of [
+    ["first14", "26 / 26", "26 / 26"],
+    ["additional22", "7 / 17", "20 / 20"],
+    ["all", "33 / 43", "46 / 46"],
+  ]) {
+    await page.selectOption("#subset", subset);
+    const row = page.locator("#summary tr").filter({ hasText: "Distance warnings completed" });
+    assert.deepEqual(await row.locator("td").allTextContents(), [before, after]);
+  }
+  // Decode both complete timelines locally. Use the Plant 2 comparison on the live site.
+  if (new URL(url).protocol === "file:") {
+    const tracks = new Set();
+    for (const [index, scene] of scenes.entries()) {
+      await page.selectOption("#choice", String(index));
+      for (const version of ["before", "after"]) {
+        const panel = page.locator("#" + version);
+        const events = scene[version].events;
+        assert.equal(await panel.locator("li button").count(), events.length);
+        const [src, duration] = await panel.locator("audio").evaluate(async audio => {
+          await audio.play();
+          audio.pause();
+          return [audio.currentSrc, audio.duration];
+        });
+        assert.ok(new URL(src).pathname.endsWith("/" + scene.name + ".wav"), src);
+        assert.ok(duration >= events.at(-1).stop - 0.001, src);
+        tracks.add(src);
+      }
+    }
+    assert.equal(tracks.size, 72);
+  }
+  await page.locator("#list button").filter({ hasText: /^Plant 2$/ }).click();
+  assert.match(await page.innerText("#before"), /Cut after 111 ms/);
+  assert.doesNotMatch(await page.innerText("#after"), /Cut after/);
+  const preview = page.locator("#warnings audio");
+  await preview.evaluate(a => a.play());
+  assert.ok(Math.abs(await preview.evaluate(a => a.duration) - 12) < 0.1);
+  for (const version of ["before", "after"]) {
+    await page.locator("#" + version + " li button").filter({ hasText: "Close." }).click();
+    await page.waitForFunction(id => {
+      const player = document.querySelector("#" + id + " audio");
+      return !player.paused && player.currentTime > 1.6 &&
+        [...document.querySelectorAll("audio")].every(a => a === player || a.paused);
+    }, version);
+  }
+  await page.locator("#moment").press("End");
+  assert.ok(await page.locator("#moment").evaluate(s => s.value === s.max));
+  assert.ok(await page.locator("#listen audio").evaluateAll(players => players.every(a => a.paused)));
+  for (const [side, column] of [["Left", 7], ["Right", 8]]) {
+    await page.click("#go" + side);
+    const selected = scenes[await page.inputValue("#choice")].track[await page.inputValue("#moment")];
+    assert.ok(selected[6] && selected[column] >= 250 && selected[column] < 500);
+    assert.match(await page.innerText("#edges"), /Dim light/);
+  }
+  console.log("Verified the 36-recording comparison, speech and dim edge examples.");
+  await page.goto(url);
   await openFromHome("edge-bench/index.html");
   await checkLayout("edge-bench");
   const edge = JSON.parse(await page.textContent("#data"));
@@ -205,10 +273,10 @@ try {
   await page.waitForFunction(() => document.querySelector("#replayVoice").currentTime > 0 && document.querySelector("#cameraPrompts").paused);
   const stereo = page.locator("#stereoBench");
   await stereo.locator("summary").click();
-  async function checkV3(locator, expected, attribute = "href") {
+  async function checkVersion(version, locator, expected, attribute = "href") {
     const actual = new URL(await locator.getAttribute(attribute), page.url());
     const asset = new URL(expected, page.url());
-    asset.searchParams.set("v", "3");
+    asset.searchParams.set("v", String(version));
     assert.equal(actual.href, asset.href);
   }
   async function checkWav(link, duration) {
@@ -222,9 +290,9 @@ try {
   }
   assert.match(await stereo.innerText(), /Close\..*Distance unavailable/s);
   const kitWav = stereo.locator('a[href*="Stereo-voice.wav"]');
-  await checkV3(kitWav, "Stereo-voice.wav");
+  await checkVersion(4, kitWav, "Stereo-voice.wav");
   await checkWav(kitWav, 13.367);
-  await checkV3(stereo.getByRole("link", { name: /Download standalone stereo kit v3/ }), "Wheelchair-Bot-stereo.zip");
+  await checkVersion(4, stereo.getByRole("link", { name: /Download standalone stereo kit v4/ }), "Wheelchair-Bot-stereo.zip");
   const board = stereo.getByRole("link", { name: /calibration checkerboard/ });
   const [target] = await Promise.all([page.waitForEvent("popup"), board.click()]);
   await target.waitForLoadState();
@@ -234,7 +302,7 @@ try {
   assert.equal(await target.locator("pattern").getAttribute("width"), "48");
   await target.close();
   const stereoAudio = stereo.getByLabel(/13 seconds/);
-  await checkV3(stereoAudio, "Stereo-voice.mp3", "src");
+  await checkVersion(4, stereoAudio, "Stereo-voice.mp3", "src");
   await stereoAudio.evaluate((audio) => audio.play());
   await page.waitForFunction(() => document.querySelector("#stereoVoice").currentTime > 0 && document.querySelector("#replayVoice").paused);
   assert.ok(Math.abs(await stereoAudio.evaluate((audio) => audio.duration) - 13.367) < 0.1);
@@ -249,13 +317,19 @@ try {
   assert.ok(Math.abs(await paired.locator("audio").evaluate(audio => audio.duration) - 23.16) < 0.1);
   const measured = page.locator("#indoorStereo");
   await measured.locator("summary").click();
-  await checkV3(measured.locator("a").first(), "indoor-stereo/index.html");
-  await checkV3(measured.locator('a[href*="#warnings"]'), "indoor-stereo/index.html#warnings");
-  await checkV3(measured.locator('a[href*="Indoor-stereo-preview.wav"]'), "indoor-stereo/Indoor-stereo-preview.wav");
-  await checkV3(measured.getByLabel(/12 seconds/), "indoor-stereo/Indoor-stereo-preview.mp3", "src");
+  await checkVersion(3, measured.locator("a").first(), "indoor-stereo/index.html");
+  await checkVersion(3, measured.locator('a[href*="#warnings"]'), "indoor-stereo/index.html#warnings");
+  await checkVersion(3, measured.locator('a[href*="Indoor-stereo-preview.wav"]'), "indoor-stereo/Indoor-stereo-preview.wav");
+  await checkVersion(3, measured.getByLabel(/12 seconds/), "indoor-stereo/Indoor-stereo-preview.mp3", "src");
   await measured.locator("audio").evaluate(audio => audio.play());
   await page.waitForFunction(() => document.querySelector("#indoorStereoVoice").currentTime > 0 && document.querySelector("#stereoReplayVoice").paused);
   assert.ok(Math.abs(await measured.locator("audio").evaluate(a => a.duration) - 11.75) < 0.1);
+  const latest = page.locator("#stereoV4");
+  await latest.locator("summary").click();
+  assert.equal(await latest.locator('a[href="stereo-v4/index.html"]').count(), 1);
+  await latest.locator("audio").evaluate(a => a.play());
+  await page.waitForFunction(() => document.querySelector("#stereoV4 audio").currentTime > 0 && document.querySelector("#indoorStereoVoice").paused);
+  assert.ok(Math.abs(await latest.locator("audio").evaluate(a => a.duration) - 12) < 0.1);
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => [...document.querySelectorAll("#guide audio")].every((audio) => audio.paused));
   for (const width of [320, 360, 390, 680, 768, 920, 1024, 1280]) {
@@ -288,11 +362,16 @@ try {
   await page.getByRole("button", {name: "Play all seven"}).click();
   await page.waitForFunction(() => document.querySelector("#preview").currentTime > 0);
   await page.getByRole("button", {name: "Pause preview"}).click();
+  const pausedAt = await page.locator("#preview").evaluate(a => a.currentTime);
   await page.getByRole("button", {name: "Resume preview"}).click();
+  // Wait for the resumed player's play event to silence other sources before switching.
+  await page.getByRole("button", {name: "Pause preview"}).waitFor();
+  await page.waitForFunction(t => document.querySelector("#preview").currentTime > t + 0.1, pausedAt);
   const examples = page.locator("#examples audio");
   assert.equal(await examples.count(), 7);
-  for (const audio of await examples.all()) {
+  for (const [index, audio] of (await examples.all()).entries()) {
     await audio.evaluate(a => a.play());
+    await page.waitForFunction(i => document.querySelectorAll("#examples audio")[i].currentTime > 0, index);
     assert.ok(Math.abs(await audio.evaluate(a => a.duration) - 2.95) < 0.02);
     assert.equal(await page.evaluate(() => [...document.querySelectorAll("audio")].filter(a => !a.paused).length), 1);
   }
@@ -301,6 +380,7 @@ try {
   const previous = page.getByLabel("Previous 3X interrupted warning");
   const updated = page.getByLabel("Updated 3X complete warning");
   await previous.evaluate(a => a.play());
+  await page.waitForFunction(() => document.querySelector('audio[aria-label="Previous 3X interrupted warning"]').currentTime > 0);
   await updated.evaluate(a => a.play());
   assert.ok(await previous.evaluate(a => a.paused));
   assert.notEqual(await previous.getAttribute("src"), await updated.getAttribute("src"));
@@ -313,10 +393,10 @@ try {
   assert.ok((await page.goto(indoorStereo.href)).ok());
   assert.match(await page.innerText("#lead"), /26 of 26 distance warnings finished/);
   assert.equal(await page.locator("#recordings tr").count(), 14);
-  await checkV3(page.locator('#warnings a[href*=".mp3"]'), "Indoor-stereo-preview.mp3");
-  await checkV3(page.locator("#preview"), "Indoor-stereo-preview.mp3", "src");
+  await checkVersion(3, page.locator('#warnings a[href*=".mp3"]'), "Indoor-stereo-preview.mp3");
+  await checkVersion(3, page.locator("#preview"), "Indoor-stereo-preview.mp3", "src");
   const previewWav = page.locator("#warnings a[download]");
-  await checkV3(previewWav, "Indoor-stereo-preview.wav");
+  await checkVersion(3, previewWav, "Indoor-stereo-preview.wav");
   await checkWav(previewWav, 11.75);
   await page.locator("#warnings summary").click();
   assert.match(await page.innerText("#warnings details"), /Close\..*Half a meter to one meter\..*One to two meters\./s);
@@ -341,7 +421,7 @@ try {
     assert.equal(await page.locator("#events button").count(), scene.events.length);
     assert.doesNotMatch(await page.innerText("#events"), /Cut short/);
     const player = page.locator("#voice");
-    await checkV3(player, scene.name + ".wav", "src");
+    await checkVersion(3, player, scene.name + ".wav", "src");
     const duration = await player.evaluate(async audio => {
       await audio.play();
       audio.pause();

@@ -29,8 +29,8 @@ export function buildHome(destination) {
   copyFileSync(font + "LICENSE", assets + "DM-Sans-LICENSE.txt");
   copyFileSync("../src/wheelchair/live/audio/stereoClose.wav", assets + "stereoClose.wav");
   let home = readFileSync("home/index.html", "utf8");
-  for (const id of ["close", "range", "cutoff"]) {
-    home = home.replace("<!--" + id + "-->", waveform(destination + "/edge-bench/preview-" + id + ".wav"));
+  for (const id of ["before", "after", "ranges"]) {
+    home = home.replace("<!--" + id + "-->", waveform(destination + "/stereo-v4/preview-" + id + ".wav"));
   }
   writeFileSync(destination + "/index.html", home);
 }

@@ -76,6 +76,7 @@ if (hosted) {
   copyFileSync("../examples/stereo/board.svg", destination + "/Stereo-checkerboard.svg");
   cpSync("../media/indoor-stereo", destination + "/indoor-stereo", { recursive: true });
   cpSync("../media/edge-bench", destination + "/edge-bench", { recursive: true });
+  cpSync("../media/stereo-v4", destination + "/stereo-v4", { recursive: true });
   buildHome(destination);
   // The publishing branch adds the large ZIPs from their matching GitHub releases.
   mkdirSync(destination + "/.github/workflows", { recursive: true });
