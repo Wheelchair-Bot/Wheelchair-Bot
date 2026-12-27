@@ -1,6 +1,6 @@
 # Why 21 indoor replays had no distance warning
 
-[Interactive comparison](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v5/) · [Listen to the new warnings](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v5/#warnings) · [Download the v5 testing kit](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip?v=5)
+[Interactive comparison](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v5/) · [Listen to the new warnings](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v5/#warnings) · [Download the v5 testing kit](https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/download/stereo-bench-v5/Wheelchair-Bot-stereo.zip)
 
 **Stationary, unoccupied bench experiment only.** The updated software gave a distance warning in 19 of 36 recordings, up from 15. It missed most close surfaces at both dim edges. Silence cannot establish clearance. These tests used recorded ETH3D images on a host computer. No physical comma 3X, comma four, speaker or wheelchair was tested.
 

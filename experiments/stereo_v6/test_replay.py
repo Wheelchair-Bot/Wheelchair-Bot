@@ -8,10 +8,12 @@ import pytest
 
 from experiments.edge_bench.replay import close
 from experiments.stereo_v4 import replay as v4
+from experiments.stereo_v4.preview import excerpt
 from experiments.stereo_v4.report import check_audio
 from experiments.stereo_v5 import replay as v5
+from experiments.stereo_v5.report import preview
 
-from .replay import RESULTS, run, windows
+from .replay import ARCHIVE, RESULTS, run, windows
 
 
 @pytest.fixture(scope="module")
@@ -46,6 +48,19 @@ def test_reproduces_every_pair_and_audio_clip(replayed):
     assert speech["sessions"] == 19
     assert speech["starts"] == speech["finished"] == 51
     assert speech["matching_onset"] == 50 and speech["matched"] == 42
+
+
+def test_published_previews_match_the_v6_replay(replayed):
+    folder, _, _, _ = replayed
+    published = ARCHIVE.parents[1] / "stereo-v6"
+    combined = preview(folder, "warnings-preview.wav")
+    assert combined.read_bytes() == (published / combined.name).read_bytes()
+    for cue, start, end in (("far", 0, 5450), ("middle", 5450, 7950), ("close", 7950, 15150)):
+        sample = published / f"preview-{cue}.wav"
+        assert excerpt(sample, 0, end - start) == excerpt(combined, start, end)
+    for name in v5.SCENES:
+        wav = name + ".wav"
+        assert (folder / "audio" / wav).read_bytes() == (published / "audio" / wav).read_bytes()
 
 
 def test_accounts_for_the_same_17_recordings_and_overlapping_starts(replayed):

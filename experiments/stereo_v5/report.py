@@ -15,7 +15,7 @@ from .publish import player, stage
 from .replay import HERE, REASONS, RESULTS, ROOT, SCENES, compare
 
 
-def preview(root):
+def preview(root, name="new-warnings.wav"):
     """Join unaltered replay excerpts, including the pause between Desk 2 warnings."""
     clips = (
         ("terrains_67", 0, 5450),
@@ -23,7 +23,7 @@ def preview(root):
         ("mannequin_head", 12550, 13650),
         ("desk_2", 15050, 21150),
     )
-    path = root / "new-warnings.wav"
+    path = root / name
     with wave.open(str(path), "wb") as out:
         out.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
         for name, start, end in clips:

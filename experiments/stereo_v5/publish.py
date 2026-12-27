@@ -18,8 +18,12 @@ DOWNLOADS = """<div class="links">
   <a href="warnings-preview.txt">Timed transcript</a>
   <a href="../#warnings">Play individual samples</a>
 </div>"""
-RESOURCES = """<nav class="links" aria-label="Study resources">
-  <a href="../Wheelchair-Bot-stereo.zip?v=5" download>Download v5 bench kit · 67 MB</a>
+KIT = (
+    "https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/download/"
+    "stereo-bench-v5/Wheelchair-Bot-stereo.zip"
+)
+RESOURCES = f"""<nav class="links" aria-label="Study resources">
+  <a href="{KIT}">Download v5 bench kit · 67 MB</a>
   <a href="#changes">Compare results</a>
   <a href="#recordings">All recordings</a>
   <a href="diagnosis.csv" download>Recording diagnoses</a>
@@ -42,19 +46,29 @@ def player(pages):
     return html.replace("<!--RESOURCES-->", RESOURCES if pages else "")
 
 
-def stage(root, html, preview):
+def stage(
+    root,
+    html,
+    preview,
+    *,
+    archive=ARCHIVE,
+    results=RESULTS,
+    transcript=HERE / "warnings-preview.txt",
+    extra_tables=(),
+):
+    """Package a comparison with the reviewed excerpts and an archived baseline."""
     folder = root / "pages"
     (folder / "audio").mkdir(parents=True, exist_ok=True)
     files = {}
     for name in SCENES:
         wav = name + ".wav"
-        if (root / "baseline" / wav).read_bytes() != (ARCHIVE / wav).read_bytes():
-            raise ValueError(f"Baseline differs from published v4 audio for {name}")
+        if (root / "baseline" / wav).read_bytes() != (archive / wav).read_bytes():
+            raise ValueError(f"Baseline differs from archived audio for {name}")
         files["audio/" + wav] = root / "audio" / wav
-    for name in ("comparison.json", "diagnosis.csv", "warnings.csv"):
-        files[name] = RESULTS / name
+    for name in ("comparison.json", "diagnosis.csv", "warnings.csv", *extra_tables):
+        files[name] = results / name
     files["warnings-preview.wav"] = preview
-    files["warnings-preview.txt"] = HERE / "warnings-preview.txt"
+    files["warnings-preview.txt"] = transcript
     if hashlib.sha256(excerpt(preview, 0, 15150)).hexdigest() != PREVIEW_SHA256:
         raise ValueError("Speech changed. Check excerpts and transcript before publishing.")
     # Keep the pause between the two Desk warnings in the last sample.

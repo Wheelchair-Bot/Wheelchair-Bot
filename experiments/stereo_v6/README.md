@@ -1,5 +1,7 @@
 # Why the same 17 indoor recordings still have no distance warnings
 
+[Explore all 36 recordings](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/) · [Hear the spoken previews](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/#warnings) · [Download the v6 testing kit](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip?v=6)
+
 **Stationary, unoccupied bench tests only.** This is an offline replay on a computer. No physical comma 3X, comma four, speaker or wheelchair was tested. Most dim edge targets were missed. Silence gives no assurance of clearance. Do not use the results to decide whether to move.
 
 Open `report.html` in the extracted comparison archive to listen to both versions. Keep the `baseline` and `audio` folders beside it. Choose a group and recording to jump to a recovered estimate or a representative pair. Use the time slider to compare both decisions. The inspector uses the original camera clock even when the test ended early. Escape pauses audio.
@@ -105,5 +107,16 @@ python -m pip install libarchive-c==5.3
 python -c "from experiments.indoor_stereo.videos import ROOMS, SOURCE, unpack; [unpack(SOURCE, r) for r in ROOMS]"
 python -m experiments.stereo_v4.measure --workers 4 --out experiments/stereo_v6/results
 ```
+
+## Build the web report
+
+After replay, use FFmpeg with libmp3lame installed. The web report compares 36 archived v5 tracks with 36 v6 tracks. The preview joins five unchanged warnings from four v6 replays. The build checks the original speech samples before encoding the MP3 and splitting the three homepage excerpts.
+
+```sh
+python -m experiments.stereo_v6.report --pages
+(cd dist/stereo-v6/pages && sha256sum --check --quiet checksums.sha256)
+```
+
+Review the staged files and copy the contents of `dist/stereo-v6/pages` into `media/stereo-v6`. Keep the v5 archive in place for baseline audio. See the [site build and release instructions](../../media/README.md#github-pages).
 
 Original images and measurements by Thomas Schöps and colleagues at ETH3D. [Indoor sequences](https://eth3d.ethz.ch/slam_datasets) · [Multi-camera data](https://eth3d.ethz.ch/datasets) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The archive includes derived measurements and rendered speech and omits source images.

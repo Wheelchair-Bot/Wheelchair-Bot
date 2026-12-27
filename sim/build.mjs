@@ -1,6 +1,7 @@
 import { buildHome } from "./home.mjs";
 import { build } from "esbuild";
 import { copyFileSync, cpSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
 const hosted = process.argv.includes("--pages");
@@ -76,8 +77,24 @@ if (hosted) {
   copyFileSync("../examples/stereo/board.svg", destination + "/Stereo-checkerboard.svg");
   cpSync("../media/indoor-stereo", destination + "/indoor-stereo", { recursive: true });
   cpSync("../media/edge-bench", destination + "/edge-bench", { recursive: true });
-  cpSync("../media/stereo-v4", destination + "/stereo-v4", { recursive: true });
-  cpSync("../media/stereo-v5", destination + "/stereo-v5", { recursive: true });
+  // Each comparison links to the previous version's audio. Copy only the
+  // reviewed files in each study's manifest and verify them before staging.
+  for (const study of ["stereo-v4", "stereo-v5", "stereo-v6"]) {
+    const source = "../media/" + study + "/";
+    const target = destination + "/" + study + "/";
+    const manifest = read(source + "checksums.sha256");
+    mkdirSync(target + "audio", { recursive: true });
+    for (const entry of manifest.trim().split(/\r?\n/)) {
+      const match = /^([a-f0-9]{64})  ((?:audio\/)?[\w-]+\.[\w]+)$/.exec(entry);
+      if (!match) throw new Error("Invalid checksum entry in " + study);
+      const [, hash, name] = match;
+      const data = readFileSync(source + name);
+      if (createHash("sha256").update(data).digest("hex") !== hash)
+        throw new Error("Checksum mismatch in " + study + "/" + name);
+      writeFileSync(target + name, data);
+    }
+    writeFileSync(target + "checksums.sha256", manifest);
+  }
   buildHome(destination);
   // The publishing branch adds the large ZIPs from their matching GitHub releases.
   mkdirSync(destination + "/.github/workflows", { recursive: true });

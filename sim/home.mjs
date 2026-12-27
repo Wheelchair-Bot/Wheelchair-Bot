@@ -30,7 +30,7 @@ export function buildHome(destination) {
   copyFileSync("../src/wheelchair/live/audio/stereoClose.wav", assets + "stereoClose.wav");
   let home = readFileSync("home/index.html", "utf8");
   for (const id of ["far", "middle", "close"]) {
-    home = home.replace("<!--" + id + "-->", waveform(destination + "/stereo-v5/preview-" + id + ".wav"));
+    home = home.replace("<!--" + id + "-->", waveform(destination + "/stereo-v6/preview-" + id + ".wav"));
   }
   writeFileSync(destination + "/index.html", home);
 }
