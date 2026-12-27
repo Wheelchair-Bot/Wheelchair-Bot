@@ -24,6 +24,7 @@ h1, h2, h3 { text-wrap: balance; line-height: 1.1; font-weight: 770; }
 h2 { font-size: clamp(1.85rem, 2.5vw, 2.3rem); letter-spacing: -.021em; }
 h3 { font-size: 1.25rem; letter-spacing: -.018em; }
 p { color: var(--muted); }
+p a { display: inline; text-decoration: underline; }
 svg { height: 1.2em; width: 1.2em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .icons, .skip:not(:focus), #message:empty, [hidden] { position: absolute; width: 0; height: 0; overflow: hidden; }
 [hidden], #menu, .phone-label { display: none; }
