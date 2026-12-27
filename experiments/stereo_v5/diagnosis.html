@@ -1,0 +1,103 @@
+<section class="plate" id="why">
+<div class="row"><h2>Why 21 recordings had no distance warning</h2>
+<a href="#recordings">All recordings ↓</a></div>
+<p>Three scenes were too dark to start. In 15, only middle or far readings stabilized. Most lasted too briefly to speak. In three more, close readings were tentative or arrived during the opening message. A test announcement or “Distance unavailable” does not count as a distance warning.</p>
+<p><strong>Four of those recordings now have warnings.</strong> Two gained close warnings after the cameras recovered from low light. Two had sustained evidence for a longer range.</p>
+<h3>Hear the five additional warnings</h3>
+<audio controls preload="metadata" aria-label="Five new warnings in four separate excerpts" src="new-warnings.wav"></audio>
+<small>Four replay excerpts joined in order. Terrains 67 says “Stereo test only. One to two meters.” Plant, sofa and table says “Half a meter to one meter.” Mannequin head in motion says “Close.” Desk in fast motion says “Close” twice.</small>
+<div class="controls">
+<label for="group">Show</label>
+<select id="group">
+<option value="recovered">New warnings (4)</option>
+<option value="silent">No warning in v4 (21)</option>
+<option value="remaining">Still no warning (17)</option>
+<option value="dark">Too dark to start (3)</option>
+<option value="other_held">Middle or far only in v4 (15)</option>
+<option value="close_held">Close but deferred in v4 (3)</option>
+<option value="all">All recordings (36)</option>
+</select></div>
+<div class="controls" id="examples" aria-label="Select an example"></div>
+<details><summary>Why are so many dim edges still missed?</summary>
+<p>Of 790 unique dim pairs with a measured close surface on either edge, 290 were nearly black in both cameras. Another 86 were outside usable exposure time. The remaining 414 had the following outcomes.</p>
+<div class="scroller" tabindex="0" role="region" aria-label="Outcomes by dim edge">
+<table><thead><tr><th>Updated detector</th><th>Left</th><th>Right</th><th>Either</th></tr></thead>
+<tbody id="breakdown"></tbody></table></div>
+<p>Both sides were close in 154 pairs, so those pairs appear in both side columns. The “Either” column counts each pair once. Only one patch can win. A local match needs a nearby measured patch and a distance within 10% of that measurement.</p>
+</details>
+</section>
+<script>
+const reasons=__REASONS__;
+let lastExample=null;
+function showExamples(){
+ const list=$('examples');
+ list.replaceChildren();
+ scenes.forEach((s,i)=>{
+  const {v4:a,v5:b}=s.diagnosis, key=$('group').value;
+  const silent=a.outcome!=='warned';
+  if(key!=='all' && key!==a.outcome && !(silent && (key==='silent' ||
+     (key==='recovered' && +b.warnings) || (key==='remaining' && !+b.warnings))))return;
+  const button=element(list,'button',s.title);
+  button.dataset.scene=i;
+  button.setAttribute('aria-pressed',s===scene);
+  button.onclick=()=>{
+   choose(i);
+   const pos=ranges(s.after)[0]?.index??s.track.findIndex(p=>band(p[2])===1);
+   if(pos>=0)inspect(pos);
+   menu.focus({preventScroll:true});$('listen').scrollIntoView();
+  };
+ });
+}
+function diagnosisText(d){
+ const result={
+  dark:'No camera pair qualified for startup.',
+  no_consensus:'No distance reached three consistent readings.',
+  other_held:'Only middle or far distances stabilized.',
+  close_held:'A close estimate stabilized but speech was held.',
+  warned:d.warnings+(+d.warnings===1?' distance warning.':' distance warnings.')
+ }[d.outcome];
+ let text=result+' '+d.stable+' stable pairs, '+d.close+' close.';
+ if(+d.stable)text+=' Longest uninterrupted span '+seconds(+d.longest_s)+'.';
+ if(+d.measured_close)text+=' Of '+d.measured_close+' measured close pairs, '+d.close_inactive+' were outside usable exposure time.';
+ if(d.outcome==='close_held'){
+  text+=' '+d.near_tentative+' tentative, '+d.near_opening+' during startup.';
+ }else if(d.outcome==='other_held'){
+  text+=' The most frequent reason was '+reasons[d.main_hold].toLowerCase()+'.';
+ }
+ return text;
+}
+function explainFrame(i){
+ if(!lastExample){
+  const live=document.createElement('div');
+  live.id='trace';
+  $('edges').after(live);
+  for(const id of ['before','after']){
+   const note=document.createElement('p');
+   note.className='diagnosis';$(id).querySelector('h3').after(note);
+  }
+  $('group').onchange=showExamples;showExamples();
+  const outcomes=groups.all.v5.edge_outcomes;
+  for(const [k,label] of Object.entries({
+    no_match:'No valid stereo match',consensus:'No three consistent distances',
+    farther:'Stable but farther',elsewhere:'Close in another part of the image',
+    located_only:'Same edge without strict local match',supported:'Same edge with local match'
+  }))row('breakdown',label,...['left','right','either'].map(side=>outcomes[side][k]||0));
+ }
+ if(lastExample!==scene){
+  lastExample=scene;
+  $('before').querySelector('.diagnosis').textContent=diagnosisText(scene.diagnosis.v4);
+  $('after').querySelector('.diagnosis').textContent=diagnosisText(scene.diagnosis.v5);
+  for(const btn of $('examples').children)btn.setAttribute('aria-pressed',scenes[btn.dataset.scene]===scene);
+ }
+ const [a,b]=scene.decisions[i];
+ $('trace').textContent='v4 · '+reasons[a]+'  /  v5 · '+reasons[b];
+ seek.setAttribute('aria-valuetext',seek.getAttribute('aria-valuetext')+'. '+$('trace').textContent);
+}
+</script>
+<style>
+#examples button[aria-pressed=true]{background:#5230cf;color:white;border-color:#5230cf}
+#why strong,#trace{color:#3c248a}
+#trace{background:#f1eeff;padding:12px 16px;border-radius:10px;font-weight:600}
+#why details{margin-top:20px}
+.diagnosis{font-size:1rem}
+</style>

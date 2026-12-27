@@ -61,14 +61,14 @@ section:target{scroll-margin-top:20px}
 <p class="warn">Stationary software tests only. No physical comma or wheelchair was tested. Never use these warnings or silence to decide whether to move.</p>
 <div class="metrics" id="numbers"></div>
 <p>Each edge count requires a stable close reading and a selected patch on that side. These are repeated camera pairs. A surface can appear many times.</p>
-<!--PREVIEW-->
+<!--PREVIEW--><!--DIAGNOSIS-->
 <section class="plate" id="listen">
 <div class="row"><h2>Listen before and after</h2><select id="choice" aria-label="Recording"></select></div>
 <p id="source"></p>
 <p>Choose a line to play from its start. Each transcript shows the intended words. A cut can leave only a faint sound.</p>
 <div class="panes">
-<div id="before"><h3>v3 · Original</h3><audio controls preload="metadata" aria-label="Original replay"></audio><small></small><ol></ol></div>
-<div id="after"><h3>v4 · Updated</h3><audio controls preload="metadata" aria-label="Updated replay"></audio><small></small><ol></ol></div>
+<div id="before"><h3>__OLD__ · Original</h3><audio controls preload="metadata" aria-label="Original replay"></audio><small></small><ol></ol></div>
+<div id="after"><h3>__NEW__ · Updated</h3><audio controls preload="metadata" aria-label="Updated replay"></audio><small></small><ol></ol></div>
 </div>
 <div id="scrub"><label for="moment"><b>Inspect distances at the same camera time</b></label>
 <canvas aria-hidden="true" id="plot"></canvas>
@@ -76,20 +76,20 @@ section:target{scroll-margin-top:20px}
 <p id="edges"></p>
 <div class="controls"><button id="goLeft">Next dim left example</button><button id="goRight">Next dim right example</button></div>
 <small>Each button jumps to the next recording with a measured close surface on that edge in dim light. The selected pair may have no warning or estimate.</small>
-<small>Rows show the nearest measured tile, v3 and v4. Purple means 25 to under 50 cm, teal means 50 cm to under 1 m, blue means 1 to 2 m. Blank areas are outside these bands or have no reading. Use the slider for exact values. The footage can outlast a stopped audio session.</small></div>
+<small>Rows show the nearest measured tile, __OLD__ and __NEW__. Purple means 25 to under 50 cm, teal means 50 cm to under 1 m, blue means 1 to 2 m. Blank areas are outside these bands or have no reading. Use the slider for exact values. The footage can outlast a stopped audio session.</small></div>
 <p id="fail" role="alert"></p>
 </section>
 <section id="changes">
 <div class="row"><h2>What changed?</h2><select aria-label="Comparison group" id="subset"><option value="all">All 36 sessions</option><option value="first14">First 14 sessions</option><option value="additional22">Additional 22 sessions</option></select></div>
-<p>Across all 36 recordings, v4 found more close surfaces on both dim edges but still missed most of them. Close readings when the nearest measured tile was at least 50 cm away rose from 69 to 151. Different surfaces can appear in the same view.</p>
-<div class="scroller" tabindex="0" role="region" aria-label="Results by version"><table><thead><tr><th>Measurement</th><th>v3</th><th>v4</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p>Across all 36 recordings, __NEW__ found more close surfaces on both dim edges but still missed most of them. Close readings when the nearest measured tile was at least 50 cm away rose from __OLD_CLOSE__ to __NEW_CLOSE__. Different surfaces can appear in the same view.</p>
+<div class="scroller" tabindex="0" role="region" aria-label="Results by version"><table><thead><tr><th>Measurement</th><th>__OLD__</th><th>__NEW__</th></tr></thead><tbody id="summary"></tbody></table></div>
 <p>“Close” means axial depth of 250–499 mm from the camera. Each comparison uses the same reference tiles, including those seen during warmup or after exposure stopped the test. A wrong band can mean the software selected a different surface.</p>
 <p>Dim means both frames averaged below 38 on a grayscale of 0–255. Left uses the leftmost fifth of camera 1, right the rightmost fifth of camera 2. A local match additionally needs a nearby reference within 10% of the estimate. These two-edge checks use the 32 infrared sessions.</p>
 </section>
 <section id="recordings"><h2>All recordings</h2>
 <p>Choose a recording to compare its two audio tracks. A dash means no distance warning began.</p>
 <div class="scroller" tabindex="0" role="region" aria-label="Recording list"><table>
-<thead><tr><th>Recording</th><th>Pairs</th><th>v3 finished</th><th>v4 finished</th><th>v4 onset matches</th><th>v4 exposure stop</th></tr></thead>
+<thead><tr><th>Recording</th><th>Pairs</th><th>__OLD__ finished</th><th>__NEW__ finished</th><th>__NEW__ onset matches</th><th>__NEW__ exposure stop</th></tr></thead>
 <tbody id="list"></tbody></table></div></section>
 <footer><p>Both sets informed the changes. Each replay uses original images and recorded timing. Infrared depth and laser measurements are independent references with limited coverage. Speech is software output with the original timing and interruptions.</p>
 <p>Source imagery by Thomas Schöps and colleagues at ETH3D. <a href="https://eth3d.ethz.ch/slam_datasets">Indoor stereo data</a> · <a href="https://eth3d.ethz.ch/datasets">Multi-camera data</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></p></footer>
@@ -108,7 +108,7 @@ for(const player of players){
  player.onplay=()=>players.forEach(other=>{if(other!==player)other.pause()});
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')players.forEach(a=>a.pause())});
-const {v3,v4}=groups.all;
+const {__OLD__,__NEW__}=groups.all;
 function element(root,tag,text,cls=''){
  const el=document.createElement(tag);if(text!=null)el.textContent=text;el.className=cls;root.append(el);return el;
 }
@@ -117,14 +117,14 @@ function row(root,label,...cols){
  for(const text of cols)tr.insertCell().textContent=text;
  return th;
 }
-$('lead').textContent='Across '+integer(v4.all.pairs)+' stereo pairs, '+v4.speech.finished+' of '+v4.speech.starts+' distance warnings finished with v4, compared with '+v3.speech.finished+' of '+v3.speech.starts+' with v3. Only '+v4.speech.matched+' agreed with the nearest measured band throughout playback. In '+(v4.recordings-v4.speech.sessions)+' recordings, v4 gave no distance warning.';
+$('lead').textContent='Across '+integer(__NEW__.all.pairs)+' stereo pairs, '+__NEW__.speech.finished+' of '+__NEW__.speech.starts+' distance warnings finished with __NEW__, compared with '+__OLD__.speech.finished+' of '+__OLD__.speech.starts+' with __OLD__. Only '+__NEW__.speech.matched+' agreed with the nearest measured band throughout playback. In '+(__NEW__.recordings-__NEW__.speech.sessions)+' recordings, __NEW__ gave no distance warning.';
 for(const [title,value] of [['Distance warnings completed',v=>ratio(v.speech.finished,v.speech.starts)],['Dim left edge',v=>ratio(v.edges.dim_left.located,v.edges.dim_left.pairs)],['Dim right edge',v=>ratio(v.edges.dim_right.located,v.edges.dim_right.pairs)]]){
- const cell=element($('numbers'),'div',title);element(cell,'strong',value(v4));element(cell,'small','Previously '+value(v3));
+ const cell=element($('numbers'),'div',title);element(cell,'strong',value(__NEW__));element(cell,'small','Previously '+value(__OLD__));
 }
 function summary(){
  $('summary').replaceChildren();
- const {v3,v4}=groups[$('subset').value];
- const add=(text,get)=>row('summary',text,get(v3),get(v4));
+ const {__OLD__,__NEW__}=groups[$('subset').value];
+ const add=(text,get)=>row('summary',text,get(__OLD__),get(__NEW__));
  add('Distance warnings completed',g=>ratio(g.speech.finished,g.speech.starts));
  add('Sessions with distance speech',g=>ratio(g.speech.sessions,g.recordings));
  add('Close warnings completed',g=>ratio(g.speech.close_finished,g.speech.close_starts));
@@ -154,7 +154,7 @@ function draw(){
  plot.height=192;
  const ctx=plot.getContext('2d');
  ctx.font='bold 29px system-ui';
- for(const [i,label] of ['Measured','v3','v4'].entries()){
+ for(const [i,label] of ['Measured','__OLD__','__NEW__'].entries()){
   const y=i*64;
   ctx.fillStyle='#22213c';ctx.fillText(label,0,y+37);
   ctx.fillStyle='#efeff8';ctx.fillRect(166,y,width-166,48);
@@ -171,12 +171,12 @@ function draw(){
 function render(i){
  seek.value=i;
  const [t,z,b,a,state,path,dim,left,right,patch,x,x2]=scene.track[i];
- const label=seconds(t)+' · Pair '+i+' · Measured '+mm(z)+' · v3 '+mm(b)+' · v4 '+mm(a);
+ const label=seconds(t)+' · Pair '+i+' · Measured '+mm(z)+' · __OLD__ '+mm(b)+' · __NEW__ '+mm(a);
  $('values').textContent=label+' · '+({live:'Active',warming:'Warming up',missing:'Poor exposure',stop:'Exposure stop',stopped:'Stopped'})[state]+(a!=null?' · '+path:'');
  const side=x<80?'left':x2>=320?'right':'interior';
  $('edges').textContent=(dim?'Dim light. ':'')+(scene.reference==='laser'?'Edge references unavailable for this rig.':
   'Measured at the left edge '+mm(left)+' · Right edge '+mm(right)+(a==null?'':' · Selected '+side+' patch · Local reference '+mm(patch)));
- seek.setAttribute('aria-valuetext',label+' · '+$('edges').textContent);draw();
+ seek.setAttribute('aria-valuetext',label+' · '+$('edges').textContent);draw();/*INSPECT*/
 }
 function choose(n){
  players.forEach(a=>a.pause());scene=scenes[n];menu.value=n;
@@ -235,5 +235,5 @@ seek.oninput=()=>inspect(+seek.value);
 window.onresize=draw;menu.onchange=()=>choose(+menu.value);$('subset').onchange=summary;
 const requested=new URLSearchParams(location.search).get('scene');
 const initial=scenes.findIndex(s=>s.name===requested);
-summary();choose(initial<0?scenes.findIndex(s=>s.name==='plant_2'):initial);
+summary();choose(initial<0?scenes.findIndex(s=>s.name==='__INITIAL__'):initial);
 </script></body></html>

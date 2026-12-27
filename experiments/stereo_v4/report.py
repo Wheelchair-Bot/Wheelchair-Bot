@@ -62,6 +62,50 @@ def web_report(html, scenes):
             stream.write(f"{digest}  {name}\n")
 
 
+def recording(s, earlier, old, data, baseline="baseline/"):
+    """Join two scored sessions by original camera index for the audio slider."""
+    name = s["name"]
+    return dict(
+        name=name,
+        title=s["title"],
+        group="first14" if name in FIRST else "additional22",
+        baseline=baseline,
+        seconds=s["seconds"],
+        reference=s["reference"],
+        before=earlier,
+        after=s,
+        track=[
+            [
+                round(row["elapsed_ns"] / 1e9, 6),
+                row["nearest_mm"],
+                previous["stable_mm"],
+                row["stable_mm"],
+                row["gate"],
+                row["support"],
+                row["dim"],
+                row["left_mm"],
+                row["right_mm"],
+                row["patch_mm"],
+                row["x"],
+                row["match_x2"],
+            ]
+            for previous, row in zip(old, data, strict=True)
+        ],
+    )
+
+
+def render(summary, prior, current, initial, diagnostics=""):
+    html = (HERE / "template.html").read_text()
+    groups = summary["groups"]["all"]
+    for label, key in (("OLD", prior), ("NEW", current)):
+        html = html.replace(f"__{label}__", key)
+        html = html.replace(f"__{label}_CLOSE__", str(groups[key]["close_errors"]["too_close"]))
+    html = html.replace("__INITIAL__", initial).replace("<!--DIAGNOSIS-->", diagnostics)
+    html = html.replace("/*INSPECT*/", "explainFrame(i);" if diagnostics else "")
+    payload = json.dumps(summary, separators=(",", ":"), allow_nan=False)
+    return html.replace("__DATA__", payload.replace("</", "<\\/"))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pages", action="store_true", help="Stage Pages after building previews")
@@ -86,38 +130,9 @@ def main():
         check_audio(Path("media") / original / filename, earlier[name])
         if not args.pages:
             shutil.copyfile(Path("media") / original / filename, baseline / filename)
-        summary["scenes"].append(
-            dict(
-                name=name,
-                title=s["title"],
-                group="first14" if name in FIRST else "additional22",
-                baseline=f"../{original}/" if args.pages else "baseline/",
-                seconds=s["seconds"],
-                reference=s["reference"],
-                before=earlier[name],
-                after=s,
-                track=[
-                    [
-                        round(row["elapsed_ns"] / 1e9, 6),
-                        row["nearest_mm"],
-                        previous["stable_mm"],
-                        row["stable_mm"],
-                        row["gate"],
-                        row["support"],
-                        row["dim"],
-                        row["left_mm"],
-                        row["right_mm"],
-                        row["patch_mm"],
-                        row["x"],
-                        row["match_x2"],
-                    ]
-                    for previous, row in zip(old[name], data[name])
-                ],
-            )
-        )
-    html = (HERE / "template.html").read_text()
-    payload = json.dumps(summary, separators=(",", ":"), allow_nan=False)
-    html = html.replace("__DATA__", payload.replace("</", "<\\/"))
+        source = f"../{original}/" if args.pages else "baseline/"
+        summary["scenes"].append(recording(s, earlier[name], old[name], data[name], source))
+    html = render(summary, "v3", "v4", "plant_2")
     if args.pages:
         preview = (HERE / "warnings.html").read_text()
         html = html.replace("<!--SITE-->", '<link rel="stylesheet" href="../assets/type.css">')

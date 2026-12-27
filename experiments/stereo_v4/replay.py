@@ -55,9 +55,22 @@ def annotate(result, rows):
     return result
 
 
-def scene(name, rows, folder=AUDIO):
-    """Use production alerts, the original sample clock and one session without restarts."""
-    result = indoor.run(name, rows, folder, alerts_factory=stereo.StereoAlerts)
+class V4Alerts(stereo.StereoAlerts):
+    """Preserve the published v4 schedule when replaying archived observations."""
+
+    def _sustained_far(self, mm, now):
+        return False
+
+    def _steady_approach(self, speaker, mm, now):
+        return False
+
+    def _receding_repeat(self, mm, now):
+        return False
+
+
+def scene(name, rows, folder=AUDIO, *, alerts_factory=V4Alerts):
+    """Use the original sample clock and one session without restarts."""
+    result = indoor.run(name, rows, folder, alerts_factory=alerts_factory)
     for event in result["events"]:
         if "index" in event and not event["complete"]:
             edge.interrupted(event, rows)
@@ -169,9 +182,10 @@ def comparison(current, data):
     return groups
 
 
-def save(scenes, data, folder=RESULTS):
+def save(scenes, data, folder=RESULTS, *, groups=None):
     summary = summarize(scenes, data)
-    groups = comparison(scenes, data)
+    if groups is None:
+        groups = comparison(scenes, data)
     (folder / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     (folder / "comparison.json").write_text(json.dumps(groups, indent=2, allow_nan=False) + "\n")
     with (folder / "session.csv").open("w", newline="") as stream:
