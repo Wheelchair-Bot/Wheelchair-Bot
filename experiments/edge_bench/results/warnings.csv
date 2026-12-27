@@ -1,0 +1,18 @@
+name,cue,index,start,stop,complete,samples,stable_mm,nearest_mm,patch_mm,same_band_throughout,dim,left_mm,right_mm,x,match_x2,reason,cut_index,cut_gate,cut_usable_mm,cut_nearest_mm,omitted_ms
+plant_2,stereoClose,57,2.1012,2.2118,False,5308,411,352,403,True,True,552,355,216,290.244,A new reading crossed into another distance band.,60,live,580,361,346.2
+plant_4,stereoClose,59,2.1749,2.6173,False,21233,472,483,466,False,True,,778,280,345.341,A new reading crossed into another distance band.,71,live,534,525,14.5
+foreground_occlusion,stereoClose,116,4.2761,4.733,True,21927,407,406,408,True,True,1339,409,248,322.356,,,,,,
+foreground_occlusion,stereoClose,405,14.9297,14.9665,False,1769,433,402,429,True,True,2928,,184,254.578,A new reading crossed into another distance band.,406,live,926,414,420.0
+scale_change,stereoFar,69,2.5436,3.0965,False,26542,1166,1148,,True,True,1616,1412,256,281.88,No usable reading during a poor exposure.,84,missing,,1515,954.8
+desk_ir_light,stereoMid,68,2.5067,3.7232,False,58391,650,686,644,True,False,893,696,208,255.056,No valid depth match at the cutoff.,101,live,,505,614.2
+desk_ir_light,stereoClose,178,6.5616,7.0184,True,21927,451,446,450,False,False,643,448,264,331.865,,,,,,
+desk_ir_light,stereoClose,289,10.6534,11.1102,True,21927,435,435,434,True,False,653,436,256,326.857,,,,,,
+mannequin_face_1,stereoClose,57,2.1012,2.558,True,21927,397,385,394,True,False,388,3699,96,172.303,,,,,,
+mannequin_face_1,stereoClose,369,13.9712,14.1555,False,8847,499,482,496,True,False,,483,280,341.165,A new reading crossed into another distance band.,373,live,621,478,272.5
+mannequin_face_1,stereoClose,396,15.0771,15.114,False,1770,494,503,491,False,False,,513,256,317.165,A new reading crossed into another distance band.,397,live,501,499,419.9
+cables_5,stereoClose,57,2.1012,2.558,True,21927,436,386,,True,False,,386,168,236.99,,,,,,
+cables_5,stereoClose,351,12.9759,13.2708,False,14156,425,437,,True,False,466,,128,202.362,No valid depth match at the cutoff.,359,live,,376,161.9
+mannequin_face_2,stereoMid,68,2.5067,4.3374,True,87871,804,798,799,True,False,928,3198,168,206.185,,,,,,
+mannequin_face_2,stereoClose,377,13.8975,14.3543,True,21927,483,467,465,True,False,,2836,168,232.996,,,,,,
+plant_scene_2,stereoFar,306,11.2802,11.6489,False,17695,1678,2013,,False,True,,,56,74.005,No valid depth match at the cutoff.,316,live,,1946,1139.1
+mannequin_face_3,stereoMid,200,7.3727,8.9578,False,76086,666,654,648,True,True,,707,248,294.035,Readings no longer met the agreement rule.,243,live,712,687,245.5
