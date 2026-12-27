@@ -1,6 +1,6 @@
 # Stereo tracking and speech across 36 indoor recordings
 
-[Interactive comparison](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v4/) · [Listen to the warning previews](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v4/#warnings) · [Standalone testing kit v4](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip?v=4)
+[Interactive comparison](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v4/) · [Listen to the warning previews](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v4/#warnings) · [Standalone testing kit v4](https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/download/stereo-bench-v4/Wheelchair-Bot-stereo.zip)
 
 **Stationary, unoccupied bench research only.** The updated software completed all 46 distance warnings it started. It gave no distance warning in 21 recordings and missed most close surfaces at both dim edges. Silence cannot establish clearance. No physical comma, speaker or wheelchair was tested.
 

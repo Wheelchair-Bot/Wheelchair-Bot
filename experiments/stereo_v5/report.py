@@ -1,5 +1,6 @@
 """Build the offline two-version audio player with frame-by-frame decisions."""
 
+import argparse
 import csv
 import json
 import wave
@@ -10,6 +11,7 @@ from experiments.stereo_v4 import replay as v4
 from experiments.stereo_v4.report import check_audio, recording, render
 from wheelchair.live.speech import RATE
 
+from .publish import player, stage
 from .replay import HERE, REASONS, RESULTS, ROOT, SCENES, compare
 
 
@@ -36,6 +38,9 @@ def preview(root):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pages", action="store_true", help="Stage the web report and MP3")
+    args = parser.parse_args()
     current = json.loads((RESULTS / "summary.json").read_text())
     old = json.loads((v4.RESULTS / "summary.json").read_text())
     before = {s["name"]: s for s in old["scenes"]}
@@ -69,7 +74,8 @@ def main():
             path = ROOT / folder / f"{name}.wav"
             check_audio(path, result)
             files.append(path)
-        entry = recording(s, before[name], previous[name], latest[name])
+        baseline = "../stereo-v4/audio/" if args.pages else "baseline/"
+        entry = recording(s, before[name], previous[name], latest[name], baseline)
         if len(decisions[name]) != len(entry["track"]):
             raise ValueError(f"Missing decisions for {name}")
         entry.update(diagnosis=diagnoses[name], decisions=decisions[name])
@@ -77,6 +83,9 @@ def main():
 
     block = (HERE / "diagnosis.html").read_text().replace("__REASONS__", json.dumps(REASONS))
     html = render(summary, "v4", "v5", "mannequin_head", block)
+    html = html.replace("<!--PREVIEW-->", player(args.pages))
+    if args.pages:
+        return stage(ROOT, html, preview(ROOT))
     page = ROOT / "report.html"
     page.write_text(html)
     with ZipFile(ROOT / "indoor-comparison.zip", "w", ZIP_DEFLATED) as bundle:

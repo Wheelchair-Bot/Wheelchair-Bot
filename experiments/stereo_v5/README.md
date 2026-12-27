@@ -1,5 +1,7 @@
 # Why 21 indoor replays had no distance warning
 
+[Interactive comparison](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v5/) · [Listen to the new warnings](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v5/#warnings) · [Download the v5 testing kit](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip?v=5)
+
 **Stationary, unoccupied bench experiment only.** The updated software gave a distance warning in 19 of 36 recordings, up from 15. It missed most close surfaces at both dim edges. Silence cannot establish clearance. These tests used recorded ETH3D images on a host computer. No physical comma 3X, comma four, speaker or wheelchair was tested.
 
 [Recording diagnoses](results/diagnosis.csv) · [Decision for each pair](results/decisions.csv) · [Warning events](results/warnings.csv) · [Comparison](results/comparison.json) · [Session details](results/summary.json)
@@ -104,5 +106,16 @@ python -m experiments.stereo_v4.measure --workers 4 --out experiments/stereo_v5/
 python -m experiments.stereo_v5.replay
 python -m experiments.stereo_v5.report
 ```
+
+## Build the web report
+
+After replay, run the following with FFmpeg and libmp3lame installed. The web version uses the archived v4 audio alongside the v5 tracks, the combined preview, three separate samples and a timed transcript.
+
+```sh
+python -m experiments.stereo_v5.report --pages
+(cd dist/stereo-v5/pages && sha256sum --check --quiet checksums.sha256)
+```
+
+Review the staged files in `dist/stereo-v5/pages` before copying the contents into `media/stereo-v5`. Keep the v4 folder available for baseline playback. Follow the [site build instructions](../../media/README.md#github-pages).
 
 Original imagery and reference measurements by Thomas Schöps and colleagues at ETH3D. [Indoor sequences](https://eth3d.ethz.ch/slam_datasets) · [Multi-camera data](https://eth3d.ethz.ch/datasets) · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The archive contains derived measurements and software speech. It omits the original camera images.
