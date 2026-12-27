@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Close obstacles in dim rooms · Wheelchair-Bot</title>
+<!--FONT-->
+<style>
+:root{--ink:#151731;--sub:#50526a;--line:#d7d9e7;--green:#5033ca;--mint:#f1efff;--rust:#a63618;--accent:#dfdaff}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.5 "DM Sans",system-ui,sans-serif;color:var(--ink);background:#f8f8fe;font-variant-numeric:tabular-nums}
+header{background:var(--ink);color:white}
+header div,main,footer{width:min(1190px,93%);margin:auto}
+header div,header b,.top,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+header div,.top{justify-content:space-between}
+header div{padding:16px 0}
+header svg,header a{color:var(--accent)}
+header small{font-weight:700;letter-spacing:1.4px;text-transform:uppercase}
+header a{font-weight:700}
+header .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-size:1.32rem;color:white}
+header nav{display:flex;flex-wrap:wrap;gap:12px 24px;font-size:1rem}
+header nav a{text-decoration:none;padding-block:6px}
+header a:hover{text-decoration:underline}
+main{padding:clamp(22px,4vw,44px) 0 8px}
+h1,h2,h3,figure,p,dl,dd{margin:0}
+h1,h2,h3{line-height:1.13;letter-spacing:-.014em;text-wrap:balance}
+h1{font-size:clamp(2.35rem,5.4vw,4.4rem);letter-spacing:-.014em}
+h2{font-size:clamp(1.55rem,3vw,2rem)}
+h3{font-size:1.26rem;margin:16px 0 8px}
+p{max-width:84ch;margin:10px 0}
+a{color:var(--green);text-underline-offset:3px}
+.lead{font-size:1.2rem;max-width:80ch}
+.note,figcaption,footer,dt{font-size:1rem;color:var(--sub)}
+.warn{color:var(--rust);font-weight:700}
+section{margin:30px 0;scroll-margin-top:12px}
+.facts,.split,.pair,#values{display:grid;gap:16px}
+.facts{grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);padding:18px 0;margin-top:22px}
+.facts dt{font-weight:650}
+.facts dd{font-size:clamp(1.6rem,3vw,2.5rem);letter-spacing:-.014em;font-weight:770;color:var(--green)}
+.facts small{display:block;font-size:1rem;font-weight:480;color:var(--sub);letter-spacing:normal}
+.card{border-radius:16px;border:1px solid var(--line);background:white;padding:clamp(14px,2.2vw,26px)}
+.split{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(14px,3vw,32px);margin:12px 0}
+button,select{font:inherit;font-weight:650;color:var(--ink);cursor:pointer;min-height:46px;max-width:100%;border-radius:8px;border:1px solid #85849c;padding:8px 12px;background:white}
+button:hover{background:var(--mint)}
+:focus-visible{outline:4px solid #216dc5;outline-offset:3px}
+header a:focus-visible{outline-color:white}
+select{background:var(--ink);color:white}
+label{font-weight:700;display:block;margin-bottom:6px}
+.top label{margin:0 0 0 auto}
+#scene{flex:1;max-width:min(28rem,100%)}
+.actions{gap:8px}
+.actions button{font-size:1rem;text-align:left}
+audio{width:100%;display:block;margin:10px 0}
+#events{display:grid;gap:8px;max-height:350px;overflow:auto;padding:6px;margin:-6px}
+#events button{display:grid;grid-template-columns:5.25rem 1fr;gap:4px 8px;text-align:left;align-items:baseline;border-color:var(--line)}
+#events span{font-size:1rem;color:var(--green)}
+#events small{grid-column:2;font-size:1rem;font-weight:500}
+#events [aria-current=true]{border-color:var(--green);box-shadow:inset 4px 0 var(--green);background:var(--mint)}
+#frames{background:white;color:var(--ink);width:100%;font-size:1rem}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}
+.pair img{display:block;width:100%;aspect-ratio:1.4;object-fit:contain;background:var(--ink);border-radius:6px}
+.pair b{display:block;font-size:1rem;margin-bottom:4px}
+figcaption{margin-top:8px}
+#inspect{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+input{width:100%;accent-color:var(--green);height:28px;cursor:pointer;margin:6px 0}
+#values{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+#values div{padding:9px 12px;background:#f4f3ff;border-radius:6px}
+#values dd{font-weight:700;font-size:1.15rem}
+.table{overflow:auto;padding:4px;margin:8px -4px}
+table{width:100%;text-align:right;border-spacing:0;white-space:nowrap;font-size:1.05rem}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line)}
+th:first-child{text-align:left}
+thead th{font-size:1rem;color:var(--sub)}
+tbody th{font-weight:650}
+#edges td:nth-child(7){font-weight:800;color:var(--green)}
+td button,th button{background:transparent;border:none;text-decoration:underline;text-underline-offset:3px;color:var(--green);text-align:left;padding:4px}
+#recordings th{padding-block:5px}
+.chosen{background:#ebe8ff}
+details,footer{border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700;padding:12px 0}
+footer{padding:12px 0 36px}
+@media(max-width:850px){
+ .split{grid-template-columns:minmax(0,1fr)}
+ #values{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .top{gap:8px}
+ .top label{margin:0}
+ #scene{flex:auto;max-width:100%;width:100%}
+ .facts{gap:10px}
+ header small{display:none}
+}
+@media(max-width:620px){
+ header nav{display:grid;grid-template-columns:repeat(3,auto);gap:4px 18px;font-size:.97rem}
+ .facts,.pair{grid-template-columns:minmax(0,1fr)}
+ .facts div{display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:center}
+ .facts small{grid-column:1/-1}
+ .facts dd{font-size:1.35rem}
+ #events button{display:block}
+ #events span,#events small{display:block}
+ #values div{padding:6px}
+ #values dd{font-size:1rem}
+ th,td{padding-inline:8px}
+}
+@media(max-width:370px){header nav{grid-template-columns:repeat(2,auto)}#values{grid-template-columns:1fr}.facts div{display:block}}
+</style>
+</head>
+<body>
+<header><div>
+<!--NAVIGATION-->
+</div></header>
+<main>
+<h1>Close obstacles in dim rooms</h1>
+<p class="lead" id="lead"></p>
+<p>These offline tests used original ETH3D footage with no added obstacles. No comma device or wheelchair was tested. <strong>Bench research only. Never use a warning or silence to decide whether to move.</strong></p>
+<noscript>Open this file in a browser with JavaScript enabled to explore the recordings.</noscript>
+<dl class="facts" id="facts"></dl>
+<p class="note">The edge counts show how often a stable reading matched both the close range and the side of the image. Each pair is one moment in a recording. The same surface can appear many times.</p>
+
+<section id="listen" class="card" aria-labelledby="listenTitle">
+  <div class="top">
+    <h2 id="listenTitle">Listen to the replay</h2>
+    <label for="scene">Recording</label>
+    <select id="scene"></select>
+  </div>
+  <p id="context" aria-live="polite"></p>
+  <div class="split">
+    <div>
+      <audio controls preload="metadata" id="voice" aria-label="Software warnings for the selected recording"></audio>
+      <p id="error" role="alert" class="warn"></p>
+      <h3>Transcript</h3>
+      <p class="note">Choose a phrase to play from its start. The text gives the intended words, including any phrase that cut off early.</p>
+      <div id="events"></div>
+    </div>
+    <figure>
+      <label for="frames">Original stereo pairs</label>
+      <select id="frames"></select>
+      <div class="pair">
+        <div><b>Camera 1 · left edge</b><img id="first" alt=""></div>
+        <div><b>Camera 2 · right edge</b><img id="second" alt=""></div>
+      </div>
+      <figcaption id="caption"></figcaption>
+      <p class="note">These stills stay fixed while the audio plays. Select another pair to inspect it.</p>
+    </figure>
+  </div>
+  <div id="inspect">
+    <label for="seek">Inspect distances across the full recording</label>
+    <input type="range" id="seek" min="0" value="0">
+    <strong id="readout"></strong>
+    <dl id="values"></dl>
+    <p class="note">The slider follows playback. Move it to pause and inspect a pair. The camera timeline continues after any exposure stop, even when speech has ended.</p>
+  </div>
+  <h3>Examples from the recordings</h3>
+  <p class="note">Open an example, then press Play to hear the output from that point. Short gaps are part of the recording.</p>
+  <div class="actions" id="examples"></div>
+</section>
+
+<section aria-labelledby="sideTitle">
+  <h2 id="sideTitle">Where did the detector find a close surface?</h2>
+  <p>Each row counts pairs where the nearest measured surface at that edge was 25 cm to under 50 cm away. A pair can count on both sides. Dim pairs are included in the totals.</p>
+  <div class="table" role="region" tabindex="0" aria-label="Close surface results by edge and brightness">
+    <table><thead><tr><th>Edge</th><th>Pairs</th><th>After stop</th><th>Active</th><th>Stable</th><th>Close anywhere</th><th>Close at edge</th><th>Local match</th><th>Warnings started</th></tr></thead>
+    <tbody id="edges"></tbody></table>
+  </div>
+  <p><strong>After stop</strong> includes the frame that ended the session. <strong>Active</strong> means the exposure check passed during a running session. Other pairs were warming up or temporarily too dim.</p>
+  <p><strong>Stable</strong> counts all steady estimates, even those too far away. <strong>Close anywhere</strong> counts estimates in the close range. <strong>Close at edge</strong> also requires the detector to select a patch on that side.</p>
+  <p>A <strong>local match</strong> also requires an estimate within 10% of the infrared measurement and a patch within eight pixels of the measured tile’s center on each axis.</p>
+  <p>The last column counts spoken close alerts that began during these pairs. The speaker reports a range without identifying the side. A warning may refer to a different surface.</p>
+  <p id="overlap"></p>
+  <p id="blackouts"></p>
+  <details open><summary>How the two edges were measured</summary>
+    <p>At close range, the second camera cannot see the far right of the first camera’s image. We checked the leftmost fifth of camera 1 and the rightmost fifth of camera 2 on the aligned 400 × 240 grid. The photos above show the original views.</p>
+    <p>ETH3D provides approximate measurements from separate active infrared cameras. We projected those measurements into camera 2 for scoring only. Holes and alignment errors can affect the comparison. Both images had to average below 38 on a grayscale of 0 to 255 to count as dim, including blackouts.</p>
+  </details>
+</section>
+<section aria-labelledby="recordingsTitle">
+  <h2 id="recordingsTitle">Results by recording</h2>
+  <p id="coverage"></p>
+  <p>Select a recording to hear it. The two edge columns show close readings on that side out of all dim pairs with a close surface there. A dash means there were no qualifying pairs.</p>
+  <div class="table" role="region" tabindex="0" aria-label="Open a recording or compare results">
+    <table><thead><tr><th>Recording</th><th>Pairs</th><th>Dim left</th><th>Dim right</th><th>Too far</th><th>Warnings finished / started</th></tr></thead>
+    <tbody id="recordings"></tbody></table>
+  </div>
+  <p class="note">“Too far” counts stable readings in a farther band than the nearest measured surface from 25 cm to 2 m. A band match cannot establish which object the detector found or whether the path is clear.</p>
+  <p><a href="https://github.com/Wheelchair-Bot/Wheelchair-Bot/tree/main/experiments/edge_bench">Read the method and download the measurements</a> · <a href="#listen">Back to audio</a></p>
+</section>
+</main>
+<footer>
+  <p>Original stereo footage by Thomas Schöps and colleagues, ETH3D. See the <a href="https://eth3d.ethz.ch/slam_datasets">source recordings</a> and <a href="https://eth3d.ethz.ch/slam_documentation">camera and depth documentation</a>.</p>
+  <p>ETH3D data and this compilation are shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. The original image pairs are unchanged. The measurements, comparisons and software audio were compiled for this replay.</p>
+</footer>
+<script id="data" type="application/json">__REPORT__</script>
+<script>
+'use strict';
+const id = key => document.getElementById(key);
+const data = JSON.parse(id('data').textContent);
+const {scenes, all, speech, edges} = data;
+const menu = id('scene'), player = id('voice'), pairMenu = id('frames'), seek = id('seek');
+const number = x => x.toLocaleString('en-US');
+const seconds = t => t.toFixed(2) + ' s';
+const distance = mm => mm == null ? 'Unavailable' : number(mm) + ' mm';
+const ratio = (n, d) => d ? number(n) + ' / ' + number(d) : '—';
+const isRange = e => e.index != null;
+const stages = {warming:'Warming up', live:'Active', missing:'Poor exposure', stop:'Exposure stop', stopped:'Session stopped'};
+let scene;
+function add(parent, tag, text, className) {
+  const el = document.createElement(tag);
+  if (text != null) el.textContent = text;
+  if (className) el.className = className;
+  parent.append(el);
+  return el;
+}
+function button(parent, label, action) {
+  const el = add(parent, 'button', label);
+  el.onclick = action;
+  return el;
+}
+function fact(title, value, note) {
+  const item = add(id('facts'), 'div');
+  add(item, 'dt', title);
+  const detail = add(item, 'dd', value);
+  add(detail, 'small', note);
+}
+function addRow(body, title, values) {
+  const row = id(body).insertRow();
+  const heading = add(row, 'th', title);
+  heading.scope = 'row';
+  for (const value of values) row.insertCell().textContent = typeof value === 'number' ? number(value) : value;
+  return heading;
+}
+id('lead').textContent = 'Wheelchair Bot processed ' + number(all.pairs) + ' stereo pairs from ' +
+  scenes.length + ' new indoor recordings. Distance warnings began in ' + speech.sessions + ' of those recordings.';
+for (const [key, label] of [['dim_left','Dim left edge'], ['dim_right','Dim right edge']]) {
+  const group = edges[key];
+  fact(label, ratio(group.located, group.pairs), group.pairs ? 'Matched at that edge' : 'No qualifying pairs');
+}
+fact('Distance warnings', ratio(speech.finished, speech.starts), 'Finished / started');
+if (speech.starts > speech.finished) {
+  const n = speech.starts - speech.finished;
+  add(id('lead'), 'strong', ' ' + n + (n === 1 ? ' warning was' : ' warnings were') + ' cut short.', 'warn');
+  add(id('lead'), 'span', ' Only ' + speech.dim_finished + ' of ' + speech.dim_starts + ' that began in dim light finished.');
+}
+const both = data.dim_both, either = data.dim_either;
+id('overlap').textContent = 'Across ' + either.recordings + ' recordings, ' + either.pairs +
+  ' distinct dim pairs had a close surface on at least one edge. Both edges were close in ' +
+  both.pairs + ' pairs. Of those, ' + both.active + ' passed exposure during an active session and ' +
+  both.near + ' had a stable close reading anywhere in the view. No distance warning started during those pairs. One was already playing and cut off early.';
+const lit = data.edges_excluding_blackouts;
+id('blackouts').textContent='Two recordings in darkness never passed the exposure check. Excluding those recordings, the software still selected a close patch at the measured edge in only '+lit.dim_left.located+' of '+lit.dim_left.pairs+' dim left pairs and '+lit.dim_right.located+' of '+lit.dim_right.pairs+' dim right pairs.';
+id('coverage').textContent = 'Of ' + number(all.measured) + ' pairs with a nearest measured surface from 25 cm to 2 m, ' +
+  number(all.compared) + ' had a stable estimate and ' + number(all.same) + ' matched the distance band. ' +
+  speech.matched + ' completed warnings stayed in the measured band throughout playback.';
+for (const [key, label] of [['left','Left · all lighting'], ['right','Right · all lighting'],
+                            ['dim_left','Left · dim'], ['dim_right','Right · dim']]) {
+  const e = edges[key];
+  addRow('edges', label, [e.pairs, e.stopped, e.active, e.stable, e.near, e.located, e.supported, e.warning_starts]);
+}
+
+function inspect(i) {
+  const [time, nearest, stable, gate, left, right, dim, raw] = scene.track[i];
+  seek.value = i;
+  id('readout').textContent = 'Pair ' + i + ' · ' + seconds(time) + ' · ' + stages[gate] + ' · ' + (dim ? 'Dim' : 'Brighter') + ' · Raw estimate ' + distance(raw);
+  const values = id('values');
+  values.replaceChildren();
+  const readings = [['Nearest measured',nearest], ['Stable estimate',stable], ['Left measured',left], ['Right measured',right]];
+  for (const [title, value] of readings) {
+    const item = add(values, 'div');
+    add(item, 'dt', title);
+    add(item, 'dd', distance(value));
+  }
+  seek.setAttribute('aria-valuetext', id('readout').textContent + '. ' +
+    readings.map(([title, value]) => title + ' ' + distance(value)).join('. '));
+}
+function showPair(i) {
+  const pair = scene.photos[i];
+  if (!pair) return;
+  pairMenu.value = i;
+  for (const [camera, key] of ['first', 'second'].entries()) {
+    id(key).src = pair[camera];
+    id(key).alt = scene.title + ', camera ' + (camera + 1) + ', pair ' + i;
+  }
+  const [time, nearest, stable, gate, left, right, dim, raw] = scene.track[i];
+  id('caption').textContent = 'Pair ' + i + ' at ' + seconds(time) + ' · ' + (dim ? 'Dim' : 'Brighter') +
+    ' · ' + stages[gate] + '. Left ' + distance(left) + ' · Right ' + distance(right) +
+    ' · Nearest ' + distance(nearest) + ' · Raw ' + distance(raw) + ' · Stable ' + distance(stable) + '.';
+}
+function follow() {
+  const t = player.currentTime;
+  const next = scene.track.findIndex(pair => pair[0] > t);
+  inspect(next < 0 ? scene.track.length - 1 : Math.max(0, next - 1));
+  scene.events.forEach((e, i) => {
+    id('events').children[i].setAttribute('aria-current', t >= e.start && t < e.stop);
+  });
+}
+function pauseAt(i) {
+  player.pause();
+  inspect(i);
+  if (scene.photos[i]) showPair(i);
+  player.currentTime = Math.min(scene.track[i][0], scene.events.at(-1)?.stop ?? 0);
+  for (const el of id('events').children) el.removeAttribute('aria-current');
+}
+function transcript(e) {
+  const el = button(id('events'), null, async () => {
+    if (isRange(e)) showPair(e.index);
+    player.currentTime = e.start;
+    try {
+      await player.play();
+      follow();
+    } catch (error) {
+      if (error.name !== 'AbortError') id('error').textContent = 'Playback failed. Try the audio controls above.';
+    }
+  });
+  add(el, 'span', '▶ ' + seconds(e.start));
+  add(el, 'b', data.words[e.cue]);
+  add(el, 'small', (e.complete ? 'Complete' : 'Cut short') + ' · ' + seconds(e.stop - e.start), e.complete ? 'note' : 'warn');
+  if (!e.complete && e.reason) {
+    add(el, 'small', e.reason, 'warn');
+    add(el, 'small', 'At cutoff · Nearest ' + distance(e.cut_nearest_mm) + ' · Raw ' + distance(e.cut_usable_mm));
+  }
+  if (isRange(e)) {
+    add(el, 'small', 'At start · Nearest ' + distance(e.nearest_mm) + ' · Estimate ' + distance(e.stable_mm));
+    if (e.same_band_throughout === false) add(el, 'small', 'Band agreement unconfirmed during part of this phrase.', 'warn');
+  }
+}
+function choose(name, index) {
+  player.pause();
+  scene = scenes.find(s => s.name === name);
+  menu.value = scene.name;
+  id('error').textContent = '';
+  player.src = scene.audio;
+  player.setAttribute('aria-label', scene.title + ' · recorded software output');
+  const ranges = scene.events.filter(isRange);
+  id('context').textContent = number(scene.pairs) + ' pairs · ' + seconds(scene.seconds) + ' of footage · ' +
+    (scene.stop_s != null ? 'Session stopped at ' + seconds(scene.stop_s) : 'Recording ended') + ' · ' +
+    (ranges.length ? ranges.filter(e => e.complete).length + ' of ' + ranges.length + ' distance warnings finished' : 'No distance warning started');
+  id('events').replaceChildren();
+  scene.events.forEach(transcript);
+  id('events').scrollTop = 0;
+  pairMenu.replaceChildren();
+  for (const key of Object.keys(scene.photos)) {
+    const [time, , , , , , dim] = scene.track[key];
+    const spoken = ranges.some(e => e.index === Number(key));
+    pairMenu.add(new Option('Pair ' + key + ' · ' + seconds(time) + (dim ? ' · Dim' : '') + (spoken ? ' · Warning' : ''), key));
+  }
+  seek.max = scene.track.length - 1;
+  showPair(index ?? ranges[0]?.index ?? Number(pairMenu.value));
+  inspect(0);
+  if (index != null) pauseAt(index);
+  for (const row of id('recordings').rows) row.classList.toggle('chosen', row.dataset.name === name);
+}
+function openScene(name, index) {
+  choose(name, index);
+  menu.focus({preventScroll:true});
+  id('listen').scrollIntoView();
+}
+for (const item of scenes) {
+  menu.add(new Option(item.title, item.name));
+  const e = item.events.filter(isRange), left = item.edges.dim_left, right = item.edges.dim_right;
+  const heading = addRow('recordings', null, [item.pairs, ratio(left.located, left.pairs),
+    ratio(right.located, right.pairs), item.farther, ratio(e.filter(v => v.complete).length, e.length)]);
+  heading.parentNode.dataset.name = item.name;
+  button(heading, item.title, () => openScene(item.name));
+}
+for (const example of data.examples) {
+  button(id('examples'), example.label, () => openScene(example.name, example.index));
+}
+menu.onchange = () => choose(menu.value);
+pairMenu.onchange = () => pauseAt(Number(pairMenu.value));
+seek.oninput = () => pauseAt(Number(seek.value));
+player.ontimeupdate = () => { if (!player.paused) follow(); };
+player.onended = () => {
+  for (const el of id('events').children) el.removeAttribute('aria-current');
+};
+const first = scenes.find(s => s.name===data.examples[0]?.name) ||
+              scenes.find(s => s.events.some(isRange)) || scenes[0];
+choose(first.name);
+</script>
+</body>
+</html>

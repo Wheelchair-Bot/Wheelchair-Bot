@@ -1,0 +1,21 @@
+Wheelchair Bot · Indoor stereo warning previews
+Offline software replay for stationary tests only. Never rely on these sounds or
+silence for travel. Times below refer to the combined preview. The three
+excerpts keep the original pauses and interruptions within each recording.
+
+00:00.000   Foreground occlusion, from 0.00 to 5.20 seconds
+00:00.000   Stereo test only.
+00:02.101   Distance unavailable.
+00:04.276   Close.
+
+00:05.200   Mannequin face 2, from 2.10 to 4.70 seconds
+00:05.607   Half a meter to one meter.
+
+00:07.800   Foreground occlusion, from 14.50 seconds to the end
+00:08.230   [Faint fragment. The second “Close” cuts off after 37 milliseconds.]
+00:08.267   [Silence]
+00:09.925   Stereo test finished.
+
+The final fragment may be hard to hear. Only 7 of 17 distance warnings played
+to completion across the 22 recordings. These examples include two complete
+warnings and one interruption.

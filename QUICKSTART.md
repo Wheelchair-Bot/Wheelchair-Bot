@@ -4,7 +4,7 @@ Use a computer or phone away from wheelchair controls. The simulator works offli
 
 For the separate laptop and OAK-D Lite bench prototype, follow [Live depth and spoken warnings](docs/live-depth.md). It has its own listening demo for both chairs.
 
-1. Open [Wheelchair Bot](https://wheelchair-bot.github.io/Wheelchair-Bot/) in a browser. Choose **Watch video** or press **P** for a 38-second introduction. For offline use, download the raw [HTML file](media/Wheelchair-Bot.html) and open it locally. The offline copy contains the simulator only.
+1. Open [Wheelchair Bot](https://wheelchair-bot.github.io/Wheelchair-Bot/simulator.html) in a browser. Choose **Watch video** or press **P** for a 38-second introduction. For offline use, download the raw [HTML file](media/Wheelchair-Bot.html) and open it locally. The offline copy contains the simulator only.
 2. Set a comfortable speaker volume. Press **Enter** on the newly opened page or select **Play demo**. The first cue is “Doorway ahead. Go straight.” The default chair is the Forcemech Navigator PRO.
 3. Listen for “Left turn coming up” and then “Turn left.” Let the demo reach the green destination. Press **R** to hear the current cue again.
 4. Press **2** then **Enter** to try **Delivery box**. Listen for “Box ahead” and “Stop. Path blocked.” The virtual chair stops. Press **Home** to reset.

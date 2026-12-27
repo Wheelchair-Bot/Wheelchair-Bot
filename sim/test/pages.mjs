@@ -13,6 +13,105 @@ try {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (e) => { if (e.type() === "error") console.log(e.text().slice(0, 200)); });
+  const shot = name => page.screenshot({ path: "../dist/pages-" + name + ".png" });
+  async function checkLayout(name) {
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => Promise.all([...document.images].map(image => image.decode())));
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await shot(name);
+    for (const width of [320, 390, 768, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), name + " width " + width);
+      if (width === 390) await shot(name + "-mobile");
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
+  async function openFromHome(path) {
+    await page.locator(`a[href="${path}"]:visible`).first().click();
+    await page.waitForURL(new URL(path, url).href);
+  }
+  assert.ok((await page.goto(url)).ok());
+  await checkLayout("home");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator("#menu").click();
+  await page.locator("#navigation a[href='#warnings']").click();
+  assert.equal(await page.locator("#menu").getAttribute("aria-expanded"), "false");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.locator(".bubble").click();
+  await page.waitForFunction(() => document.querySelector("#word").currentTime > 0);
+  const video = page.locator("#replay-video");
+  await page.locator("#watch").click();
+  await page.waitForFunction(() => document.querySelector("#replay-video").currentTime > 0);
+  assert.equal(await video.evaluate(v => v.videoWidth), 1536);
+  assert.ok(Math.abs(await video.evaluate(v => v.duration) - 18.725) < 0.05);
+  assert.ok((await video.evaluate(v => v.currentSrc)).endsWith("/edge-bench/foreground-occlusion.mp4"));
+  // Chromium restricts loading a VTT sidecar from file URLs.
+  if (new URL(url).protocol !== "file:") {
+    await video.evaluate(v => { v.textTracks[0].mode = "hidden"; });
+    await page.waitForFunction(() => document.querySelector("#replay-video").textTracks[0].cues?.length === 6);
+  }
+  const clips = new Set();
+  for (const button of await page.locator("[data-preview]").all()) {
+    await button.click();
+    await page.waitForFunction(() => {
+      const audio = document.querySelector("#sample-audio");
+      return !audio.paused && audio.currentTime > 0 && document.querySelector("#replay-video").paused;
+    });
+    clips.add(await page.locator("#sample-audio").evaluate(a => new URL(a.currentSrc).pathname.split("/").pop()));
+  }
+  assert.deepEqual([...clips].sort(), ["preview-close.wav", "preview-cutoff.wav", "preview-range.wav"]);
+  await video.evaluate(v => v.play());
+  await page.waitForFunction(() => document.querySelector("#sample-audio").paused);
+  await video.evaluate(v => v.pause());
+
+  await openFromHome("edge-bench/index.html");
+  await checkLayout("edge-bench");
+  const edge = JSON.parse(await page.textContent("#data"));
+  assert.equal(await page.locator("#recordings tr").count(), 22);
+  assert.equal(await page.locator("#scene option").count(), 22);
+  assert.equal(await page.locator("#edges tr").count(), 4);
+  assert.equal(edge.all.pairs, 15136);
+  assert.equal(edge.speech.starts, 17);
+  assert.equal(edge.speech.finished, 7);
+  assert.equal(new Set(edge.scenes.map(s => s.audio)).size, 22);
+  assert.equal(edge.scenes.flatMap(s => Object.keys(s.photos)).length, 30);
+  assert.match(await page.innerText("#events"), /Cut short/);
+  await page.locator("#events button").filter({ hasText: "Close." }).first().click();
+  await page.waitForFunction(() => {
+    const audio = document.querySelector("#voice");
+    return !audio.paused && audio.currentTime > 4.28;
+  });
+  assert.equal(edge.examples.length, 6);
+  for (const { name, index, label } of edge.examples) {
+    await page.getByRole("button", { name: label, exact: true }).click();
+    assert.equal(await page.inputValue("#scene"), name);
+    assert.equal(await page.inputValue("#seek"), String(index));
+    assert.ok(await page.locator("#voice").evaluate(a => a.paused));
+    await page.locator(".pair img").evaluateAll(images => Promise.all(images.map(img => img.decode())));
+    if (index === 406) assert.match(await page.innerText("#caption"), /Nearest 414 mm.*Raw 926 mm/);
+  }
+  // Check every source in CI without making the live smoke test fetch the full archive.
+  if (new URL(url).protocol === "file:") {
+    for (const scene of edge.scenes) {
+      await page.selectOption("#scene", scene.name);
+      assert.equal(await page.locator("#events button").count(), scene.events.length);
+      const duration = await page.locator("#voice").evaluate(async a => {
+        await a.play();
+        a.pause();
+        return a.duration;
+      });
+      assert.ok(duration >= scene.events.at(-1).stop - 0.001, scene.name);
+      await page.evaluate(files => Promise.all(files.map(src => {
+        const image = new Image();
+        image.src = src;
+        return image.decode();
+      })), Object.values(scene.photos).flat());
+    }
+  }
+  await page.locator("#seek").press("End");
+  assert.ok(await page.locator("#seek").evaluate(s => s.value === s.max));
+  console.log("Verified homepage, replay, spoken samples and the 22-recording indoor report.");
+  await page.goto(url);
   await page.addInitScript(() => {
     const AudioElement = window.Audio;
     window.Audio = class extends AudioElement {
@@ -22,8 +121,7 @@ try {
       }
     };
   });
-  const response = await page.goto(url);
-  assert.ok(response.ok());
+  await openFromHome("simulator.html");
   console.log("Browser loaded", page.url());
   await page.waitForFunction(() => {
     const canvas = document.querySelector("canvas");
@@ -33,7 +131,6 @@ try {
     gl.readPixels(gl.drawingBufferWidth / 2, gl.drawingBufferHeight / 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
     return rgba[3] > 0;
   });
-  const shot = name => page.screenshot({ path: "../dist/pages-" + name + ".png" });
   await shot("desktop");
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => window.cueAudio?.currentTime > 0 && !window.cueAudio.paused);

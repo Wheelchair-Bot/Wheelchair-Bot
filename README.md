@@ -1,14 +1,25 @@
 # Wheelchair Bot
 
-**[Download the standalone stereo testing kit v3 (ZIP, 67 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip?v=3)** · **[Explore the interactive indoor stereo results](https://wheelchair-bot.github.io/Wheelchair-Bot/indoor-stereo/?v=3)** · **[Hear the warnings and read the transcript](https://wheelchair-bot.github.io/Wheelchair-Bot/indoor-stereo/?v=3#warnings)**
+**[Open Wheelchair Bot](https://wheelchair-bot.github.io/Wheelchair-Bot/)** · **[Explore all 22 indoor stereo recordings](https://wheelchair-bot.github.io/Wheelchair-Bot/edge-bench/)** · **[Watch the 19-second replay](https://wheelchair-bot.github.io/Wheelchair-Bot/#replay)** · **[Hear the spoken warnings](https://wheelchair-bot.github.io/Wheelchair-Bot/#warnings)**
+
+[Replay video (MP4)](https://wheelchair-bot.github.io/Wheelchair-Bot/edge-bench/foreground-occlusion.mp4) · [12-second preview (MP3)](https://wheelchair-bot.github.io/Wheelchair-Bot/edge-bench/warnings-preview.mp3) · [WAV](https://wheelchair-bot.github.io/Wheelchair-Bot/edge-bench/warnings-preview.wav) · [Timed transcript](https://wheelchair-bot.github.io/Wheelchair-Bot/edge-bench/warnings-preview.txt) · [Methods and measurements](experiments/edge_bench/README.md) · [Warning log](experiments/edge_bench/results/warnings.csv)
+
+**Only 7 of 17 distance warnings finished**, including 1 of 7 that began in dim light. The unchanged v3 software processed 15,136 stereo pairs from 22 additional ETH3D recordings. In 132 dim pairs with close surfaces on both edges, no new distance warning began. One was already playing and ended early. The replay preserves the interruptions.
+
+**Stationary research only.** No physical comma 3X, comma four or wheelchair was tested. Keep the chair powered off, unoccupied and disconnected. Never rely on a warning or silence to decide whether to move.
+
+[Open the simulator](https://wheelchair-bot.github.io/Wheelchair-Bot/simulator.html) · [Watch the 38-second overview](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot.mp4) · [Download the standalone stereo testing kit v3 (ZIP, 67 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip?v=3) · [Setup guide](docs/stereo.md) · [Calibration checkerboard](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-checkerboard.svg)
+
+<details>
+<summary>Earlier studies, voice samples and testing kits</summary>
+
+**[Earlier 14 indoor stereo replays](https://wheelchair-bot.github.io/Wheelchair-Bot/indoor-stereo/?v=3)** · [Warnings and transcript](https://wheelchair-bot.github.io/Wheelchair-Bot/indoor-stereo/?v=3#warnings)
+
+These recordings informed the v3 changes. Six of 14 sessions produced warnings and all 26 distance warnings finished on this development set.
 
 [Play the 12-second preview (MP3)](https://wheelchair-bot.github.io/Wheelchair-Bot/indoor-stereo/Indoor-stereo-preview.mp3?v=3) · [Download WAV](https://wheelchair-bot.github.io/Wheelchair-Bot/indoor-stereo/Indoor-stereo-preview.wav?v=3) · [Hear the dim plant recording](https://wheelchair-bot.github.io/Wheelchair-Bot/indoor-stereo/plant_5.wav?v=3) · [Inspect all 14 replays](https://wheelchair-bot.github.io/Wheelchair-Bot/indoor-stereo/?v=3#listen) · [Test method and measurements](experiments/indoor_stereo/README.md)
 
-**All 26 distance warnings finished in the offline replay.** Only 6 of 14 sessions produced a distance warning. Of 22 dim image pairs with a surface under 50 cm at the edge, only 3 produced a stable reading in the correct range. The tests used 7,552 real ETH3D stereo pairs with independent infrared or laser measurements and no added obstacles.
-
-**Comma 3X and 4 · Stationary, unoccupied bench tests only.** Keep the chair powered off and disconnected. Calibrate each device. Neither physical device nor wheelchair operation has been verified. Never use these cues or silence to decide whether to move.
-
-[Setup guide](docs/stereo.md) · [Print the calibration checkerboard (SVG)](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-checkerboard.svg) · [Hear all seven kit prompts (MP3, 13 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-voice.mp3?v=3) · [Kit prompts (WAV)](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-voice.wav?v=3) · [Release notes](https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/tag/stereo-bench-v3) · [Kit checksums](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.sha256?v=3)
+[Hear all seven kit prompts (MP3, 13 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-voice.mp3?v=3) · [Kit prompts (WAV)](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-voice.wav?v=3) · [Release notes](https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/tag/stereo-bench-v3) · [Kit checksums](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.sha256?v=3)
 
 **[Explore the earlier comma 3X and 4 road replay with simulated targets (v2)](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-replay.html)** · [Hear seven examples](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-replay.html#warnings) · [Play MP3](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-replay.mp3) · [Download WAV](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-replay.wav) · [Compare the interrupted and corrected warnings](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-replay.html#comparison) · [Test method](experiments/stereo/README.md)
 
@@ -16,13 +27,13 @@
 
 **Recorded examples only.** The [replay guide](experiments/indoor/README.md) covers the comma 3X and four. ViNT missed turns and Depth Anything V2 gave conflicting ranges. Never follow these cues for travel. [WAV preview](https://wheelchair-bot.github.io/Wheelchair-Bot/Recorded-cues.wav) · [Test details](experiments/indoor/FINDINGS.md)
 
-**[Launch the live simulator](https://wheelchair-bot.github.io/Wheelchair-Bot/)** · **[Watch the promo video (38 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot.mp4)**
-
 **[Download the standalone comma 3X and 4 testing kit (ZIP, 36 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-comma.zip)** · **[Hear the six camera prompts (WAV, 14 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/Comma-camera-prompts.wav)** · [Setup guide](docs/standalone.md)
 
 **[Download the laptop and OAK-D Lite testing kit (ZIP, 1.3 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-bench.zip)** · **[Listen to five spoken warnings (WAV, 12 seconds)](https://wheelchair-bot.github.io/Wheelchair-Bot/bench-warnings.wav)**
 
-**All kits are for stationary, unoccupied tests only.** Keep the chair off and disconnected. None has been validated for mobility.
+</details>
+
+## Practice in the simulator
 
 Practice listening for turns and obstacle warnings in a virtual apartment. Pick a power chair, set a doorway width and hear the same short cues in a guided demo or while steering with the keyboard.
 
@@ -30,7 +41,7 @@ Practice listening for turns and obstacle warnings in a virtual apartment. Pick 
 
 **[Live depth and spoken warnings](docs/live-depth.md)** is a separate Python prototype for stationary, unoccupied bench tests. A Linux laptop hosts an OAK-D Lite. The laptop or an experimental comma 3X or four receiver processes depth and plays voice cues. Both chair setups require measurements. Physical operation remains unverified. Do not rely on it for mobility or connect it to chair controls.
 
-**[Standalone stereo depth bench](docs/stereo.md)** pairs the two built-in forward cameras on a comma 3X or four and speaks estimated distance bands through its speaker. Use the [printable checkerboard](examples/stereo/board.svg) to calibrate each device. The [indoor replay](experiments/indoor_stereo/README.md) uses real stereo pairs with separate depth measurements. Physical testing is pending. The kit cannot determine wheelchair clearance.
+**[Standalone stereo depth bench](docs/stereo.md)** pairs the two built-in forward cameras on a comma 3X or four and speaks estimated distance bands through its speaker. Use the [printable checkerboard](examples/stereo/board.svg) to calibrate each device. The [latest indoor replay](experiments/edge_bench/README.md) uses real stereo pairs with separate infrared depth measurements. Physical testing is pending. The kit cannot determine wheelchair clearance.
 
 **[Standalone comma camera test](docs/standalone.md)** is designed to run locally on a 3X or four using its built-in forward camera and speaker. It reports where an object appears in the image. It cannot measure distance or tell you when a path is clear. The [model review and test findings](docs/navigation-models.md) cover missed obstacles and hardware limitations. Physical device testing is still pending.
 
