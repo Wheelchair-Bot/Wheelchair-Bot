@@ -16,8 +16,9 @@ from .depth import SensorError
 from .native import FRAME_LIMIT_NS, boot_ns, camera_session, offroad
 from .speech import RATE, Speaker
 from .stereo_cal import MIN_VIEWS, Calibration, Calibrator
-from .stereo_depth import StereoDepth, Surface
+from .stereo_depth import TILE, StereoDepth, Surface
 from .stereo_input import pairs, unit_id
+from .stereo_track import StereoTracker
 
 NS = 1_000_000_000
 WORDS = {
@@ -45,9 +46,13 @@ def _worker(pipe, setup, unit, service="camerad"):
                     return
                 time.sleep(2)  # Give the tester time to move and hold the next pose.
         else:
-            matcher = StereoDepth(setup)
+            matcher = StereoTracker(StereoDepth(setup))
             for sequence, stamp, narrow, wide in pairs(service, monitor=True):
-                surface = matcher.observe(narrow, wide) if narrow is not None else None
+                if narrow is None:
+                    matcher.reset()
+                    surface = None
+                else:
+                    surface = matcher.observe(narrow, wide, stamp=stamp)
                 pipe.send((sequence, stamp, surface))
     except Exception as error:
         pipe.send(str(error) or type(error).__name__)
@@ -134,7 +139,9 @@ class StereoAlerts:
     REARM_NS = NS // 2
     SETTLE_NS = NS
     REPEAT_NS = 5 * NS
-    INTRO_SECONDS = 2.1
+    PAUSE_SECONDS = 0.1
+    BOUNDARY_MM = 15  # 3% either side of 500 mm, for the word "Close" only.
+    PATCH_RADIUS = 2 * TILE
 
     def __init__(self):
         self.sequence = -1
@@ -160,7 +167,7 @@ class StereoAlerts:
     def _check_playback(self, speaker, surface, now):
         if self.spoken is None:
             return
-        stamp, mm = self.spoken
+        stamp, mm, previous = self.spoken
         # Hold only the audio, never the measurement. Allow a short gap and
         # two more 20 Hz samples to confirm an already matching return.
         age = now - stamp
@@ -175,10 +182,19 @@ class StereoAlerts:
             # A closer patch can change the distance sharply without contradicting
             # the categorical warning. Only new consensus renews the time limit.
             return
+        elif speaker.last == "stereoClose" and age < self.MISSING_NS:
+            # An isolated jump to another patch or jitter at the boundary
+            # does not establish that the close surface disappeared.
+            jitter = mm >= 500 - self.BOUNDARY_MM and surface.depth_mm <= 500 + self.BOUNDARY_MM
+            if jitter or self._spread((previous, surface)) > self.PATCH_RADIUS:
+                return
         elif age < self.MISSING_NS + self.RECHECK_NS and None in self.recent:
             depths = [mm] + [s.depth_mm for s in self.recent if s is not None]
             if surface.cue == self._band(speaker) and max(depths) <= 1.1 * min(depths):
                 return
+        self._cancel(speaker, now)
+
+    def _cancel(self, speaker, now):
         # ALSA retains the original PCM in current even after playback.
         duration = len(speaker.clips[speaker.last]) / (2 * RATE)
         self.interrupted = bool(speaker.current) and now / NS - speaker.last_at < duration
@@ -190,6 +206,22 @@ class StereoAlerts:
         return "stereoNear" if speaker.last == "stereoClose" else speaker.last
 
     @staticmethod
+    def _spread(patches):
+        xs = [p.x for p in patches]
+        ys = [p.y for p in patches]
+        return max(max(xs) - min(xs), max(ys) - min(ys))
+
+    @classmethod
+    def _finished(cls, speaker, now, *, immediate=False):
+        # Never replace the tail of a startup or loss notice on a slow output.
+        if speaker.stream is not None and speaker.current:
+            return False
+        if speaker.alsa and speaker.alsa.process and speaker.alsa.process.poll() is None:
+            return False
+        duration = len(speaker.clips[speaker.last]) / (2 * RATE)
+        return now / NS - speaker.last_at >= duration + (0 if immediate else cls.PAUSE_SECONDS)
+
+    @staticmethod
     def _fits(speaker, cue, now, end):
         # Leave headroom for callback scheduling before the end announcement.
         return not end or end - now >= len(speaker.clips[cue]) * NS // (2 * RATE) + NS // 10
@@ -199,20 +231,38 @@ class StereoAlerts:
 
         This guard only inhibits speech. Never publish a projected measurement.
         """
+        if speaker.last == "stereoTest" and now - self.stable_since < self.SETTLE_NS:
+            return True
         if len(self.history) < 3:
             return False
-        first, previous = self.history[0]
+        first, previous, _ = self.history[0]
         elapsed = self.stamp - first
         if elapsed < NS // 2:
             return False
         lo, hi = (500, 1000) if cue == "stereoMid" else (1000, 2000)
         duration = len(speaker.clips[cue]) * NS // (2 * RATE)
+        # After a gap, use two seconds of evidence for distant readings
+        # or jumps between widely separated patches, even in the same band.
+        shifted = self._spread([p for _, _, p in self.history]) >= 2 * self.PATCH_RADIUS
+        if self.last_uncertain is not None and now - self.stable_since < 2 * self.SETTLE_NS:
+            if cue == "stereoFar" or shifted:
+                return True
+        # Changes of patch within one consensus tolerance of a band edge
+        # can flip the phrase even when the median looks stationary.
+        if shifted and min(mm - lo, hi - mm) < 0.10 * mm:
+            return True
+        # Repeating a distant number is low priority. Wait out swings
+        # larger than the trend deadband even if their net change is zero.
+        if cue == speaker.last == "stereoFar":
+            recent = [d for t, d, _ in self.history if self.stamp - t <= self.REARM_NS]
+            if max(recent) > 1.03 * min(recent):
+                return True
         change = mm - previous
         # At a threshold, require a second interval of uninterrupted support
         # before speaking. A recent swing larger than the consensus tolerance
         # also needs to settle, even when the endpoint happens to return.
         margin = 0.06 * mm
-        depths = [d for _, d in self.history]
+        depths = [d for _, d, _ in self.history]
         if max(depths) > 1.1 * min(depths):
             return True
         if mm - lo < margin or hi - mm < margin:
@@ -222,31 +272,50 @@ class StereoAlerts:
             return False
         return not lo + margin <= mm + duration * change / elapsed < hi - margin
 
+    def _tentative_close(self, previous, mm, escalation):
+        # Near the cutoff, avoid starting a word on a boundary flicker
+        # or a receding patch. Strong escalations bypass repeat/spatial checks.
+        depths = [s.depth_mm for s in self.recent]
+        if min(depths) >= 500 - self.BOUNDARY_MM or (mm >= 450 and depths[-1] > 1.02 * depths[0]):
+            return True
+        # After a loss notice, a coherent return well inside the close
+        # band (under 400 mm) gets the first available playback slot.
+        return not escalation and (
+            self._spread(self.recent) >= self.PATCH_RADIUS
+            or (previous == "noDepth" and self.last_close is not None and mm >= 400)
+        )
+
     def _announce(self, speaker, cue, mm, now, end):
         """Schedule only from current consensus. Do not queue deferred speech."""
         stamp = self.stamp
-        self.history.append((stamp, mm))
+        self.history.append((stamp, mm, self.recent[-1]))
         while self.history and stamp - self.history[0][0] > NS:
             self.history.popleft()
         previous = self._band(speaker)
         same = previous == cue
         # A transient patch may disappear before a full range phrase.
         # Allow new mid/far evidence to settle after a loss or disagreement.
-        # A close match gets a complete short word immediately instead.
+        # Strong close matches qualify immediately for a short word.
         recovering = self.last_uncertain is not None and now - self.last_uncertain < self.SETTLE_NS
         close = cue == "stereoNear"
         escalation = close and previous in ("stereoMid", "stereoFar")
         # A short loss can cause repeated fragments of the same warning.
-        # Apply the existing rearm rule to recent close repeats even when
-        # an unavailable notice was played in between. Escalations bypass it.
+        # Recent repeats keep their rearm time. After a loss notice only
+        # a brief confirmation is needed. No range is held in either case.
         repeat_close = (
             close and self.last_close is not None and now - self.last_close < 2 * self.REPEAT_NS
         )
+        if (
+            close
+            and now - self.stable_since < self.MISSING_NS
+            and self._tentative_close(previous, mm, escalation)
+        ):
+            return
         if not close and self._moving_through_band(speaker, cue, now, mm):
             self.uncertain_since = None
             return
         if (recovering and not close) or (
-            (self.interrupted or repeat_close)
+            (self.interrupted or (repeat_close and same))
             and not escalation
             and now - self.stable_since < self.REARM_NS
         ):
@@ -257,12 +326,9 @@ class StereoAlerts:
         retry = self.interrupted and same and now >= self.retry_after
         elapsed = now / NS - speaker.last_at
         ready = elapsed >= (self.REPEAT_NS / NS if same else 2.5)
-        if close and previous in ("stereoTest", "noDepth"):
-            # Respond to a confirmed close reading as soon as the notice has ended.
-            pause = len(speaker.clips[previous]) / (2 * RATE) + 0.1
-            ready = elapsed >= (
-                max(pause, self.INTRO_SECONDS) if previous == "stereoTest" else pause
-            )
+        if previous in ("stereoTest", "noDepth"):
+            early = close or (previous == "stereoTest" and cue == "stereoMid")
+            ready = (early or ready) and self._finished(speaker, now, immediate=close)
         brief = (
             recovering
             or previous == "stereoTest"
@@ -283,7 +349,7 @@ class StereoAlerts:
                 self.last_close = now
             speaker.say(key, now / NS)
             self.interrupted = False
-            self.spoken = stamp, mm
+            self.spoken = stamp, mm, self.recent[-1]
 
     def update(self, speaker, sequence: int, stamp: int, surface: Surface | None, *, end=0):
         now = boot_ns()
@@ -308,8 +374,10 @@ class StereoAlerts:
         if mm is not None:
             if self.stable_since is None:
                 self.stable_since = now
+            if self.spoken is not None and cue != self._band(speaker):
+                self._cancel(speaker, now)
             if self.spoken is not None:
-                self.spoken = stamp, mm
+                self.spoken = stamp, mm, surface
                 # Reacquiring the spoken band clears the loss timer even
                 # while we defer starting another phrase.
                 self.uncertain_since = None
@@ -325,7 +393,7 @@ class StereoAlerts:
         if (
             now - self.uncertain_since >= NS
             and speaker.last != "noDepth"
-            and (speaker.last != "stereoTest" or now / NS - speaker.last_at >= self.INTRO_SECONDS)
+            and (speaker.last != "stereoTest" or self._finished(speaker, now))
             and self._fits(speaker, "noDepth", now, end)
         ):
             speaker.say("noDepth", now / NS)

@@ -1,6 +1,6 @@
 # Close surfaces and speech in 22 additional indoor recordings
 
-[Explore all 22 recordings](https://wheelchair-bot.github.io/Wheelchair-Bot/edge-bench/) · [Watch the captioned replay](https://wheelchair-bot.github.io/Wheelchair-Bot/#replay) · [Listen to the warning samples](https://wheelchair-bot.github.io/Wheelchair-Bot/#warnings)
+[Explore all 22 recordings](https://wheelchair-bot.github.io/Wheelchair-Bot/edge-bench/) · [Watch the captioned replay](https://wheelchair-bot.github.io/Wheelchair-Bot/#replay) · [Listen to the warning samples](https://wheelchair-bot.github.io/Wheelchair-Bot/edge-bench/warnings-preview.mp3)
 
 **Stationary research only.** Just 7 of 17 distance warnings finished. Only 1 of 7 that began in dim light finished. The software often missed close surfaces, especially at the edges. Silence gives no assurance of clearance. No physical comma 3X, comma four, wheelchair or speaker was tested.
 
@@ -44,6 +44,8 @@ Ten recordings produced distance speech. The initial band matched the nearest re
 5. [The v3 replay](../indoor_stereo/replay.py) uses original times, up to eight seconds for startup and no restart after a stop. A rejected pair at least 600 ms after the last good exposure ends an active session. The saved raw observations include diagnostics after a stop. Only active observations feed the distance logic. We verified each 48 kHz warning against its full waveform or exact prefix. The MP4 uses the software output with original gaps, encoded to AAC, with pictures and captions rounded to 30 Hz. Use the WAV files for exact timing. Device throughput, audio buffering and audibility remain untested.
 
 ## Reproduce
+
+For v3 image processing, use a separate checkout of `d20ab02`. The saved observations below still replay with the archived v3 speech rules. See the [36-session comparison](../stereo_v4/README.md) to test the updated matcher and speech together.
 
 From the repository root, use Python 3.11. The run used NumPy 2.4.6 and OpenCV 4.13.0.92. To reconstruct all speaker WAV files and the tables from the saved observations without downloading footage, run
 

@@ -17,6 +17,7 @@ from wheelchair.live.stereo_depth import MAX_MM, MIN_MM, Surface
 from wheelchair.live.stereo_input import ExposureWindow
 from wheelchair.live.vision import ExposureError
 
+from .alerts_v3 import StereoAlerts as V3Alerts
 from .measure import OUT, SCENES
 from .videos import VIDEOS
 
@@ -119,10 +120,10 @@ class Recorder(Speaker):
         return events
 
 
-def run(name, rows, folder=AUDIO):
+def run(name, rows, folder=AUDIO, *, alerts_factory=V3Alerts):
     """One uninterrupted attempt per recording, with no restart after exposure failure."""
     speaker = Recorder()
-    alerts = stereo.StereoAlerts()
+    alerts = alerts_factory()
     exposure = ExposureWindow(monitor=True)
     start = rows[0]["stamp_ns"]
     span = rows[-1]["elapsed_ns"] + int(np.median(np.diff([r["elapsed_ns"] for r in rows])))

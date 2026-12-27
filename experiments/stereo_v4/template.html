@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wheelchair Bot · Compare spoken warnings in 36 indoor replays</title>
+<meta name="description" content="Listen to the original and updated warnings, check measured distances and explore low-light misses in 36 indoor stereo recordings. Stationary tests only.">
+<!--SITE-->
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1c1a34;--sub:#545471;--line:#dfdeed;--violet:#5230cf;--warn:#9e3517}
+body{font:18px/1.48 "DM Sans",system-ui,sans-serif;background:#f7f7ff;color:var(--ink);margin:0;font-variant-numeric:tabular-nums}
+header{background:#211b40;color:white}
+header div,main{width:min(1150px,92%);margin:auto}
+header div,.row,.links{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+header div{padding:18px 0}header a{color:#efeaff}
+a{color:var(--violet);text-underline-offset:4px;font-weight:650}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.14;letter-spacing:-.03em}
+h1{font-size:clamp(2rem,5.5vw,3.6rem);margin:38px 0 14px}
+h2{font-size:1.55rem}h3{font-size:1.15rem}
+p{max-width:88ch;margin:10px 0;color:var(--sub)}
+.intro{font-size:1.18rem}
+.warn{color:var(--warn);font-weight:700}
+section{margin:34px 0;scroll-margin-top:12px}
+.plate{border:1px solid var(--line);background:white;border-radius:20px;padding:clamp(14px,3vw,32px)}
+select,button{font:inherit;font-weight:660;color:var(--ink);background:white;border:1px solid #8d87ad;border-radius:10px;padding:10px 14px;max-width:100%;cursor:pointer;min-height:46px}
+select{background:var(--ink);color:white}
+:focus-visible{outline:4px solid #2167bf;outline-offset:3px}
+button:hover,button[aria-current=true],.selected{background:#f1edff}
+.panes,.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.metrics{grid-template-columns:repeat(3,minmax(0,1fr));margin:24px 0}
+.metrics strong{display:block;font-size:clamp(1.7rem,3vw,2.3rem);letter-spacing:-.04em}
+.metrics div{padding:16px 20px;border-left:4px solid var(--violet);background:#efecff}
+small{display:block;font-size:.91rem;font-weight:490;color:var(--sub)}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:15px 0 4px}
+audio,input{width:100%;margin-block:8px}
+audio{height:48px}input{accent-color:var(--violet);cursor:pointer}
+ol{padding:5px;margin:0 -5px;list-style:none;display:grid;gap:7px;max-height:285px;overflow:auto}
+ol button{width:100%;text-align:left;font-size:.94rem;border-color:var(--line);padding:10px}
+ol span{color:var(--violet);display:inline-block;min-width:5.4em}
+#scrub{margin-top:24px;border-top:1px solid var(--line);padding-top:18px}
+canvas{display:block;width:100%;height:96px;margin-top:14px}
+output{display:block;font-weight:630;margin-block:8px}
+.scroller{overflow:auto;margin:12px -4px;padding:4px}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}
+th,td{font-size:.97rem;border-bottom:1px solid var(--line);padding:10px 12px}
+th:first-child{text-align:left}
+tbody th{font-weight:580}
+td:last-child{font-weight:720}
+th button{font-size:1rem;color:var(--violet);border:0;padding:4px;text-decoration:underline;text-underline-offset:3px;text-align:left;background:transparent}
+footer{padding:24px 0 44px;border-top:1px solid var(--line)}
+.links{justify-content:flex-start}
+.links a,summary{padding-block:10px}
+summary{cursor:pointer;font-weight:650}
+section:target{scroll-margin-top:20px}
+@media(max-width:730px){.panes,.metrics{grid-template-columns:minmax(0,1fr)}.metrics{gap:8px}.metrics div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 12px}.metrics small{width:100%}.metrics strong{font-size:1.5rem}select{width:100%}.panes>div+div{margin-top:16px}h2{font-size:1.4rem}}
+</style></head>
+<body>
+<header><div><b>Wheelchair Bot &nbsp; / &nbsp; Stereo bench</b><!--HOME--><a href="#listen">Listen to a comparison ↓</a></div></header>
+<main>
+<h1>Spoken warnings in 36 indoor replays</h1>
+<p class="intro" id="lead"></p>
+<p class="warn">Stationary software tests only. No physical comma or wheelchair was tested. Never use these warnings or silence to decide whether to move.</p>
+<div class="metrics" id="numbers"></div>
+<p>Each edge count requires a stable close reading and a selected patch on that side. These are repeated camera pairs. A surface can appear many times.</p>
+<!--PREVIEW-->
+<section class="plate" id="listen">
+<div class="row"><h2>Listen before and after</h2><select id="choice" aria-label="Recording"></select></div>
+<p id="source"></p>
+<p>Choose a line to play from its start. Each transcript shows the intended words. A cut can leave only a faint sound.</p>
+<div class="panes">
+<div id="before"><h3>v3 · Original</h3><audio controls preload="metadata" aria-label="Original replay"></audio><small></small><ol></ol></div>
+<div id="after"><h3>v4 · Updated</h3><audio controls preload="metadata" aria-label="Updated replay"></audio><small></small><ol></ol></div>
+</div>
+<div id="scrub"><label for="moment"><b>Inspect distances at the same camera time</b></label>
+<canvas aria-hidden="true" id="plot"></canvas>
+<input id="moment" type="range" min="0" value="0"><output id="values" for="moment"></output>
+<p id="edges"></p>
+<div class="controls"><button id="goLeft">Next dim left example</button><button id="goRight">Next dim right example</button></div>
+<small>Each button jumps to the next recording with a measured close surface on that edge in dim light. The selected pair may have no warning or estimate.</small>
+<small>Rows show the nearest measured tile, v3 and v4. Purple means 25 to under 50 cm, teal means 50 cm to under 1 m, blue means 1 to 2 m. Blank areas are outside these bands or have no reading. Use the slider for exact values. The footage can outlast a stopped audio session.</small></div>
+<p id="fail" role="alert"></p>
+</section>
+<section id="changes">
+<div class="row"><h2>What changed?</h2><select aria-label="Comparison group" id="subset"><option value="all">All 36 sessions</option><option value="first14">First 14 sessions</option><option value="additional22">Additional 22 sessions</option></select></div>
+<p>Across all 36 recordings, v4 found more close surfaces on both dim edges but still missed most of them. Close readings when the nearest measured tile was at least 50 cm away rose from 69 to 151. Different surfaces can appear in the same view.</p>
+<div class="scroller" tabindex="0" role="region" aria-label="Results by version"><table><thead><tr><th>Measurement</th><th>v3</th><th>v4</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p>“Close” means axial depth of 250–499 mm from the camera. Each comparison uses the same reference tiles, including those seen during warmup or after exposure stopped the test. A wrong band can mean the software selected a different surface.</p>
+<p>Dim means both frames averaged below 38 on a grayscale of 0–255. Left uses the leftmost fifth of camera 1, right the rightmost fifth of camera 2. A local match additionally needs a nearby reference within 10% of the estimate. These two-edge checks use the 32 infrared sessions.</p>
+</section>
+<section id="recordings"><h2>All recordings</h2>
+<p>Choose a recording to compare its two audio tracks. A dash means no distance warning began.</p>
+<div class="scroller" tabindex="0" role="region" aria-label="Recording list"><table>
+<thead><tr><th>Recording</th><th>Pairs</th><th>v3 finished</th><th>v4 finished</th><th>v4 onset matches</th><th>v4 exposure stop</th></tr></thead>
+<tbody id="list"></tbody></table></div></section>
+<footer><p>Both sets informed the changes. Each replay uses original images and recorded timing. Infrared depth and laser measurements are independent references with limited coverage. Speech is software output with the original timing and interruptions.</p>
+<p>Source imagery by Thomas Schöps and colleagues at ETH3D. <a href="https://eth3d.ethz.ch/slam_datasets">Indoor stereo data</a> · <a href="https://eth3d.ethz.ch/datasets">Multi-camera data</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></p></footer>
+</main>
+<script id="data" type="application/json">__DATA__</script><script>
+'use strict';
+const $=id=>document.getElementById(id), {groups,words,scenes}=JSON.parse($('data').textContent);
+const integer=n=>n.toLocaleString('en-US'), ratio=(n,d)=>d?integer(n)+' / '+integer(d):'—';
+const seconds=t=>t.toFixed(2)+' s', mm=x=>x==null?'unavailable':integer(x)+' mm';
+const distance=e=>e.index!=null, ranges=s=>s.events.filter(distance);
+const count=s=>ratio(ranges(s).filter(e=>e.complete).length,ranges(s).length);
+const band=x=>x<250||x>2000?0:x<500?1:x<1000?2:3;
+const audio=[...document.querySelectorAll('#listen audio')], seek=$('moment'), menu=$('choice');
+const players=[...document.querySelectorAll('audio')];
+for(const player of players){
+ player.onplay=()=>players.forEach(other=>{if(other!==player)other.pause()});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')players.forEach(a=>a.pause())});
+const {v3,v4}=groups.all;
+function element(root,tag,text,cls=''){
+ const el=document.createElement(tag);if(text!=null)el.textContent=text;el.className=cls;root.append(el);return el;
+}
+function row(root,label,...cols){
+ const tr=$(root).insertRow();const th=element(tr,'th',label);th.scope='row';
+ for(const text of cols)tr.insertCell().textContent=text;
+ return th;
+}
+$('lead').textContent='Across '+integer(v4.all.pairs)+' stereo pairs, '+v4.speech.finished+' of '+v4.speech.starts+' distance warnings finished with v4, compared with '+v3.speech.finished+' of '+v3.speech.starts+' with v3. Only '+v4.speech.matched+' agreed with the nearest measured band throughout playback. In '+(v4.recordings-v4.speech.sessions)+' recordings, v4 gave no distance warning.';
+for(const [title,value] of [['Distance warnings completed',v=>ratio(v.speech.finished,v.speech.starts)],['Dim left edge',v=>ratio(v.edges.dim_left.located,v.edges.dim_left.pairs)],['Dim right edge',v=>ratio(v.edges.dim_right.located,v.edges.dim_right.pairs)]]){
+ const cell=element($('numbers'),'div',title);element(cell,'strong',value(v4));element(cell,'small','Previously '+value(v3));
+}
+function summary(){
+ $('summary').replaceChildren();
+ const {v3,v4}=groups[$('subset').value];
+ const add=(text,get)=>row('summary',text,get(v3),get(v4));
+ add('Distance warnings completed',g=>ratio(g.speech.finished,g.speech.starts));
+ add('Sessions with distance speech',g=>ratio(g.speech.sessions,g.recordings));
+ add('Close warnings completed',g=>ratio(g.speech.close_finished,g.speech.close_starts));
+ add('Began in the measured band',g=>ratio(g.speech.matching_onset,g.speech.starts));
+ add('Agreed for the whole completed phrase',g=>ratio(g.speech.matched,g.speech.finished));
+ add('Interrupted distance warnings',g=>g.speech.starts-g.speech.finished);
+ add('Completed in dim light',g=>ratio(g.speech.dim_finished,g.speech.dim_starts));
+ add('Sessions with exposure stops',g=>ratio(g.stopped,g.recordings));
+ add('Stable estimates in range',g=>ratio(g.all.compared,g.all.measured));
+ add('Same band as the nearest surface',g=>ratio(g.all.same,g.all.measured));
+ add('Farther band than measured',g=>integer(g.all.farther));
+ add('Closer band than measured',g=>integer(g.all.closer));
+ add('Measured close and estimated close',g=>ratio(g.all.by_band.stereoNear.same,g.all.by_band.stereoNear.measured));
+ add('Measured close but estimated farther',g=>g.close_errors.too_far);
+ add('Measured at least 50 cm but estimated close',g=>g.close_errors.too_close);
+ add('Both consecutive close pairs matched',g=>ratio(g.continuity.close_both,g.continuity.adjacent_close));
+ for(const side of ['left','right']){
+   const k='dim_'+side;
+   add('Close at the dim '+side+' edge',g=>ratio(g.edges[k].located,g.edges[k].pairs));
+   add('Local match at the dim '+side+' edge',g=>ratio(g.edges[k].supported,g.edges[k].pairs));
+ }
+}
+let scene;
+const plot=$('plot');
+function draw(){
+ const width=plot.width=Math.max(240,Math.floor(plot.clientWidth))*2;
+ plot.height=192;
+ const ctx=plot.getContext('2d');
+ ctx.font='bold 29px system-ui';
+ for(const [i,label] of ['Measured','v3','v4'].entries()){
+  const y=i*64;
+  ctx.fillStyle='#22213c';ctx.fillText(label,0,y+37);
+  ctx.fillStyle='#efeff8';ctx.fillRect(166,y,width-166,48);
+  scene.track.forEach((pair,j)=>{
+   const group=band(pair[i+1]); if(!group)return;
+   ctx.fillStyle=['','#6139d1','#007f77','#2862b3'][group];
+   const x=t=>166+(width-166)*t/scene.seconds;
+   const end=scene.track[j+1]?.[0]??scene.seconds;
+   ctx.fillRect(x(pair[0]),y,Math.max(1,x(end)-x(pair[0])),48);
+  });
+ }
+ ctx.fillStyle='#181323';ctx.fillRect(166+(width-166)*scene.track[+seek.value][0]/scene.seconds-2,0,4,180);
+}
+function render(i){
+ seek.value=i;
+ const [t,z,b,a,state,path,dim,left,right,patch,x,x2]=scene.track[i];
+ const label=seconds(t)+' · Pair '+i+' · Measured '+mm(z)+' · v3 '+mm(b)+' · v4 '+mm(a);
+ $('values').textContent=label+' · '+({live:'Active',warming:'Warming up',missing:'Poor exposure',stop:'Exposure stop',stopped:'Stopped'})[state]+(a!=null?' · '+path:'');
+ const side=x<80?'left':x2>=320?'right':'interior';
+ $('edges').textContent=(dim?'Dim light. ':'')+(scene.reference==='laser'?'Edge references unavailable for this rig.':
+  'Measured at the left edge '+mm(left)+' · Right edge '+mm(right)+(a==null?'':' · Selected '+side+' patch · Local reference '+mm(patch)));
+ seek.setAttribute('aria-valuetext',label+' · '+$('edges').textContent);draw();
+}
+function choose(n){
+ players.forEach(a=>a.pause());scene=scenes[n];menu.value=n;
+ $('fail').textContent='';
+ $('source').textContent=scene.title+' · '+integer(scene.track.length)+' pairs · '+seconds(scene.seconds)+' · '+(scene.reference==='laser'?'Laser reference':'Infrared reference');
+ for(const [i,key] of ['before','after'].entries()){
+  const panel=$(key), player=audio[i], list=panel.querySelector('ol'), s=scene[key];
+  list.replaceChildren();player.src=(i?'audio/':scene.baseline)+scene.name+'.wav';
+  const completed=count(s);
+  panel.querySelector('small').textContent=(completed==='—'?'No distance warnings':completed+' distance warnings finished')+(s.stop_s!=null?' · Stopped at '+seconds(s.stop_s):'');
+  for(const e of s.events){
+   const btn=element(element(list,'li'),'button');
+   element(btn,'span','▶ '+seconds(e.start));element(btn,'b',words[e.cue]);
+   if(distance(e))element(btn,'small','Estimate '+mm(e.stable_mm)+' · Measured '+mm(e.nearest_mm));
+   if(!e.complete)element(btn,'small','Cut after '+Math.round(e.samples/48)+' ms. '+(e.reason||''),'warn');
+   if(e.complete && e.same_band_throughout===false)element(btn,'small','Band did not agree throughout.','warn');
+   btn.onclick=()=>{player.currentTime=e.start;player.play().catch(err=>{if(err.name!=='AbortError')$('fail').textContent='Audio unavailable. Try again or read the transcript.';});};
+  }
+  list.scrollTop=0;
+  player.ontimeupdate=()=>{
+   if(player.paused)return;
+   let j=scene.track.findIndex(p=>p[0]>player.currentTime);
+   render(j===-1?scene.track.length-1:Math.max(0,j-1));
+   s.events.forEach((e,k)=>list.children[k].firstChild.setAttribute('aria-current',player.currentTime>=e.start&&player.currentTime<e.stop));
+  };
+  player.onpause=()=>list.querySelectorAll('[aria-current]').forEach(b=>b.removeAttribute('aria-current'));
+ }
+ seek.max=scene.track.length-1;render(0);
+ [...$('list').rows].forEach((tr,j)=>tr.classList.toggle('selected',j===n));
+}
+scenes.forEach((s,i)=>{
+ menu.add(new Option(s.title,i));
+ const warnings=ranges(s.after);
+ const title=row('list',null,integer(s.track.length),count(s.before),count(s.after),
+   ratio(warnings.filter(e=>band(e.nearest_mm)===band(e.stable_mm)).length,warnings.length),s.after.stop_s==null?'—':seconds(s.after.stop_s));
+ element(title,'button',s.title).onclick=()=>{choose(i);menu.focus({preventScroll:true});$('listen').scrollIntoView();};
+});
+function inspect(i){
+ const t=scene.track[i][0];
+ for(const a of audio){
+  a.pause();
+  a.currentTime=Number.isFinite(a.duration)?Math.min(t,a.duration):t;
+ }
+ render(i);
+}
+function nextEdge(column){
+ const start=+menu.value;
+ for(let step=1;step<=scenes.length;step++){
+  const n=(start+step)%scenes.length;
+  const i=scenes[n].track.findIndex(row=>row[6]&&band(row[column])===1);
+  if(i>=0){choose(n);inspect(i);return;}
+ }
+}
+$('goLeft').onclick=()=>nextEdge(7);$('goRight').onclick=()=>nextEdge(8);
+seek.oninput=()=>inspect(+seek.value);
+window.onresize=draw;menu.onchange=()=>choose(+menu.value);$('subset').onchange=summary;
+const requested=new URLSearchParams(location.search).get('scene');
+const initial=scenes.findIndex(s=>s.name===requested);
+summary();choose(initial<0?scenes.findIndex(s=>s.name==='plant_2'):initial);
+</script></body></html>

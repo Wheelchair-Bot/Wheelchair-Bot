@@ -55,6 +55,8 @@ The detector received the original camera images after grayscale conversion and 
 
 ## Reproduce
 
+For v3 image processing, use a separate checkout of `d20ab02`. The saved observations below still replay with the archived v3 speech rules. See the [36-session comparison](../stereo_v4/README.md) to test the updated matcher and speech together.
+
 Start at the repository root with Python 3.11, the stereo extra and the project installed. The runs used OpenCV 4.13.0.92 and NumPy 2.4.6. Recheck the speech results from the saved CSVs without downloading ETH3D data.
 
 ```sh

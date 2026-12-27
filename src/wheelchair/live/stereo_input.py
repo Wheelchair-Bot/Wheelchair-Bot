@@ -93,7 +93,7 @@ class _Stream:
         raise SensorError("Timed out waiting for synchronized forward frames")
 
 
-def _exposed(image: np.ndarray, margin: int) -> bool:
+def _central_exposure(image: np.ndarray, margin: int) -> bool:
     h, w = image.shape
     dx, dy = w // margin, h // margin
     crop = image[dy:-dy, dx:-dx]
@@ -150,6 +150,49 @@ def _exposed(image: np.ndarray, margin: int) -> bool:
     return bool(np.count_nonzero(detailed) >= 8)
 
 
+def _side_detail(image: np.ndarray) -> bool:
+    """Look for distributed shadow texture missed by the central exposure crop.
+
+    A narrow pool of light can contain useful detail on either side. Check the
+    native samples before averaging so a black/white boundary cannot manufacture
+    midtones. This gate permits matching, never a depth reading on its own.
+    """
+    h, w = image.shape
+    crop = image[h // 10 : h - h // 10, w // 20 : w - w // 20]
+    sample = crop[::4, ::4]
+    if not 8 <= sample.mean() < 70:
+        return False
+    mids = sample[(sample > 16) & (sample < 160)]
+    if mids.size < 0.08 * sample.size or mids.std() < 6:
+        return False
+    if np.convolve(np.bincount(mids, minlength=256), np.ones(5), "valid").max() > 0.75 * mids.size:
+        return False
+    import cv2
+
+    grid = cv2.resize(crop, (96, 64), interpolation=cv2.INTER_AREA)
+    # Require scene structure that survives averaging, unlike sensor noise.
+    if grid.std() < 0.5 * sample.std():
+        return False
+    blocks = grid.astype(np.int16).reshape(8, 8, 12, 8).transpose(0, 2, 1, 3)
+    lit = (blocks > 16) & (blocks < 160)
+    dx = (np.abs(np.diff(blocks, axis=3)) >= 5) & lit[..., 1:] & lit[..., :-1]
+    dy = (np.abs(np.diff(blocks, axis=2)) >= 5) & lit[:, :, 1:] & lit[:, :, :-1]
+    detail = (
+        (dx.any(axis=3).sum(axis=2) >= 3)
+        & (dy.any(axis=2).sum(axis=2) >= 3)
+        & (lit.sum(axis=(2, 3)) >= 24)
+        & (blocks.clip(16, 160).std(axis=(2, 3)) >= 6)
+    )
+    # Scattered bright pixels or one small reflection are insufficient.
+    return bool(
+        detail.sum() >= 6 and detail.any(axis=1).sum() >= 3 and detail.any(axis=0).sum() >= 2
+    )
+
+
+def _exposed(image: np.ndarray, margin: int) -> bool:
+    return _central_exposure(image, margin) or _side_detail(image)
+
+
 class ExposureWindow:
     """Bound recovery from bad lighting separately from sensor and timing faults."""
 
@@ -186,6 +229,7 @@ def pairs(
         streams.append(_Stream(client))
     narrow, wide = streams
     exposure = ExposureWindow(monitor)
+    check = _exposed if monitor else _central_exposure
     while True:
         narrow_y = narrow.advance(deadline)
         wide_y = wide.advance(deadline)
@@ -205,7 +249,7 @@ def pairs(
         if boot_ns() - stamp > FRAME_LIMIT_NS:
             raise SensorError("Expired stereo pair")
         # Never relax synchronization or freeze checks while a camera adjusts.
-        exposed = _exposed(narrow_y, 10) and _exposed(wide_y, 4)
+        exposed = check(narrow_y, 10) and check(wide_y, 4)
         good = exposure.accept(exposed, stamp)
         if exposure.last_good is None:
             if boot_ns() >= deadline:
