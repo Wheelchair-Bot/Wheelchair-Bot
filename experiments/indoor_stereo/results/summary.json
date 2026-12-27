@@ -2,60 +2,62 @@
   "words": {
     "stereoTest": "Stereo test only.",
     "stereoNear": "Under half a meter.",
+    "stereoClose": "Close.",
     "stereoMid": "Half a meter to one meter.",
     "stereoFar": "One to two meters.",
     "noDepth": "Distance unavailable.",
     "stereoEnd": "Stereo test finished."
   },
   "speech": {
-    "starts": 14,
-    "finished": 4,
-    "finished_matching_throughout": 4,
-    "finished_matching_onset": 4,
-    "finished_matching_end": 4
+    "starts": 26,
+    "finished": 26,
+    "finished_matching_throughout": 25,
+    "finished_matching_onset": 25,
+    "finished_matching_end": 26
   },
   "ir": {
     "by_band": {
       "stereoNear": {
         "measured": 1956,
-        "active": 294,
-        "stable": 42,
-        "same": 41
+        "active": 1647,
+        "stable": 961,
+        "same": 943
       },
       "stereoMid": {
         "measured": 2636,
-        "active": 1224,
-        "stable": 600,
-        "same": 598
+        "active": 2300,
+        "stable": 1556,
+        "same": 1515
       },
       "stereoFar": {
         "measured": 1791,
-        "active": 890,
-        "stable": 210,
-        "same": 210
+        "active": 1365,
+        "stable": 682,
+        "same": 682
       }
     },
     "pairs": 6748,
-    "exposed": 5069,
-    "live": 2408,
-    "matches": 1233,
-    "stable": 852,
-    "strips": 26,
+    "exposed": 6141,
+    "live": 5512,
+    "exposure_gaps": 184,
+    "matches": 3829,
+    "stable": 3200,
+    "strips": 8,
     "measured": 6383,
-    "active": 2408,
-    "compared": 852,
-    "farther": 2,
-    "closer": 1,
-    "same": 849,
+    "active": 5312,
+    "compared": 3199,
+    "farther": 35,
+    "closer": 24,
+    "same": 3140,
     "missing_ref": 0,
     "below": 7,
     "above": 358,
-    "scored": 795,
+    "scored": 2615,
     "abs_mm": [
-      6.0,
-      22.0
+      5.0,
+      25.3
     ],
-    "patch_agree": 795
+    "patch_agree": 2612
   },
   "laser": {
     "by_band": {
@@ -68,144 +70,187 @@
       "stereoMid": {
         "measured": 201,
         "active": 201,
-        "stable": 65,
-        "same": 18
+        "stable": 124,
+        "same": 108
       },
       "stereoFar": {
         "measured": 198,
         "active": 198,
-        "stable": 71,
-        "same": 71
+        "stable": 129,
+        "same": 129
       }
     },
     "pairs": 804,
     "exposed": 804,
     "live": 804,
-    "matches": 233,
-    "stable": 136,
-    "strips": 56,
+    "exposure_gaps": 0,
+    "matches": 343,
+    "stable": 253,
+    "strips": 9,
     "measured": 399,
     "active": 399,
-    "compared": 136,
-    "farther": 47,
+    "compared": 253,
+    "farther": 16,
     "closer": 0,
-    "same": 89,
+    "same": 237,
     "missing_ref": 0,
     "below": 0,
     "above": 405,
-    "scored": 94,
+    "scored": 138,
     "abs_mm": [
-      10.0,
-      42.0
+      15.0,
+      34.2
     ],
-    "patch_agree": 93
+    "patch_agree": 136
   },
   "all": {
     "by_band": {
       "stereoNear": {
         "measured": 1956,
-        "active": 294,
-        "stable": 42,
-        "same": 41
+        "active": 1647,
+        "stable": 961,
+        "same": 943
       },
       "stereoMid": {
         "measured": 2837,
-        "active": 1425,
-        "stable": 665,
-        "same": 616
+        "active": 2501,
+        "stable": 1680,
+        "same": 1623
       },
       "stereoFar": {
         "measured": 1989,
-        "active": 1088,
-        "stable": 281,
-        "same": 281
+        "active": 1563,
+        "stable": 811,
+        "same": 811
       }
     },
     "pairs": 7552,
-    "exposed": 5873,
-    "live": 3212,
-    "matches": 1466,
-    "stable": 988,
-    "strips": 82,
+    "exposed": 6945,
+    "live": 6316,
+    "exposure_gaps": 184,
+    "matches": 4172,
+    "stable": 3453,
+    "strips": 17,
     "measured": 6782,
-    "active": 2807,
-    "compared": 988,
-    "farther": 49,
-    "closer": 1,
-    "same": 938,
+    "active": 5711,
+    "compared": 3452,
+    "farther": 51,
+    "closer": 24,
+    "same": 3377,
     "missing_ref": 0,
     "below": 7,
     "above": 763,
-    "scored": 889,
+    "scored": 2753,
     "abs_mm": [
-      6.0,
-      23.0
+      5.0,
+      26.0
     ],
-    "patch_agree": 888
+    "patch_agree": 2748
   },
   "scenes": [
     {
       "name": "trashbin",
       "seconds": 21.1227,
-      "status": "stopped",
-      "stop_s": 10.9853,
+      "status": "live",
+      "stop_s": null,
       "events": [
         {
           "cue": "stereoTest",
           "start": 0.0,
-          "stop": 2.01,
+          "stop": 1.6818,
           "complete": true,
-          "samples": 96480
+          "samples": 80725
         },
         {
-          "cue": "noDepth",
-          "start": 2.1012,
-          "stop": 3.9812,
+          "cue": "stereoClose",
+          "start": 2.1749,
+          "stop": 2.6317,
           "complete": true,
-          "samples": 90240
+          "samples": 21927,
+          "index": 59,
+          "band": "stereoNear",
+          "stable_mm": 429,
+          "patch_mm": 434,
+          "nearest_mm": 426,
+          "final_nearest_mm": 494,
+          "same_band_throughout": true
         },
         {
           "cue": "stereoMid",
-          "start": 4.7923,
-          "stop": 5.0134,
-          "complete": false,
-          "samples": 10616,
-          "index": 130,
-          "stable_mm": 612,
-          "patch_mm": 581,
-          "nearest_mm": 571,
-          "final_nearest_mm": 590,
-          "same_band_throughout": true,
-          "cut_index": 136,
-          "cut_raw_mm": null
+          "start": 5.1609,
+          "stop": 6.9915,
+          "complete": true,
+          "samples": 87871,
+          "index": 140,
+          "band": "stereoMid",
+          "stable_mm": 587,
+          "patch_mm": 586,
+          "nearest_mm": 589,
+          "final_nearest_mm": 535,
+          "same_band_throughout": true
         },
         {
-          "cue": "noDepth",
-          "start": 5.8613,
-          "stop": 7.7413,
+          "cue": "stereoMid",
+          "start": 10.3586,
+          "stop": 12.1893,
           "complete": true,
-          "samples": 90240
+          "samples": 87871,
+          "index": 281,
+          "band": "stereoMid",
+          "stable_mm": 574,
+          "patch_mm": null,
+          "nearest_mm": 578,
+          "final_nearest_mm": 598,
+          "same_band_throughout": true
         },
         {
-          "cue": "noDepth",
-          "start": 10.9853,
-          "stop": 12.8653,
+          "cue": "stereoMid",
+          "start": 15.372,
+          "stop": 17.2027,
           "complete": true,
-          "samples": 90240
+          "samples": 87871,
+          "index": 417,
+          "band": "stereoMid",
+          "stable_mm": 555,
+          "patch_mm": 549,
+          "nearest_mm": 561,
+          "final_nearest_mm": 558,
+          "same_band_throughout": true
+        },
+        {
+          "cue": "stereoClose",
+          "start": 19.3533,
+          "stop": 19.8101,
+          "complete": true,
+          "samples": 21927,
+          "index": 525,
+          "band": "stereoNear",
+          "stable_mm": 485,
+          "patch_mm": 482,
+          "nearest_mm": 485,
+          "final_nearest_mm": 458,
+          "same_band_throughout": true
+        },
+        {
+          "cue": "stereoEnd",
+          "start": 21.1227,
+          "stop": 23.2228,
+          "complete": true,
+          "samples": 100800
         }
       ],
       "by_band": {
         "stereoNear": {
           "measured": 124,
-          "active": 72,
-          "stable": 11,
-          "same": 11
+          "active": 124,
+          "stable": 111,
+          "same": 109
         },
         "stereoMid": {
           "measured": 449,
-          "active": 226,
-          "stable": 54,
-          "same": 54
+          "active": 449,
+          "stable": 438,
+          "same": 438
         },
         "stereoFar": {
           "measured": 0,
@@ -215,278 +260,417 @@
         }
       },
       "pairs": 573,
-      "exposed": 552,
-      "live": 298,
-      "matches": 135,
-      "stable": 65,
+      "exposed": 573,
+      "live": 573,
+      "exposure_gaps": 0,
+      "matches": 567,
+      "stable": 549,
       "strips": 0,
       "measured": 573,
-      "active": 298,
-      "compared": 65,
-      "farther": 0,
+      "active": 573,
+      "compared": 549,
+      "farther": 2,
       "closer": 0,
-      "same": 65,
+      "same": 547,
       "missing_ref": 0,
       "below": 0,
       "above": 0,
-      "scored": 48,
+      "scored": 463,
       "abs_mm": [
-        3.5,
-        22.5
+        3.0,
+        16.0
       ],
-      "patch_agree": 48
+      "patch_agree": 462
     },
     {
       "name": "boxes",
       "seconds": 57.4699,
-      "status": "stopped",
-      "stop_s": 48.5489,
+      "status": "live",
+      "stop_s": null,
       "events": [
         {
           "cue": "stereoTest",
           "start": 0.0,
-          "stop": 2.01,
+          "stop": 1.6818,
           "complete": true,
-          "samples": 96480
+          "samples": 80725
         },
         {
           "cue": "stereoMid",
-          "start": 2.6542,
-          "stop": 3.3914,
-          "complete": false,
-          "samples": 35388,
-          "index": 72,
-          "stable_mm": 637,
-          "patch_mm": 643,
-          "nearest_mm": 643,
-          "final_nearest_mm": 599,
-          "same_band_throughout": true,
-          "cut_index": 92,
-          "cut_raw_mm": null
-        },
-        {
-          "cue": "noDepth",
-          "start": 4.2393,
-          "stop": 6.1193,
+          "start": 3.1702,
+          "stop": 5.0009,
           "complete": true,
-          "samples": 90240
-        },
-        {
-          "cue": "stereoMid",
-          "start": 6.746,
-          "stop": 9.076,
-          "complete": true,
-          "samples": 111840,
-          "index": 183,
-          "stable_mm": 635,
-          "patch_mm": 627,
-          "nearest_mm": 634,
-          "final_nearest_mm": 692,
-          "same_band_throughout": true
-        },
-        {
-          "cue": "noDepth",
-          "start": 10.6535,
-          "stop": 12.5335,
-          "complete": true,
-          "samples": 90240
-        },
-        {
-          "cue": "stereoMid",
-          "start": 13.1602,
-          "stop": 15.4902,
-          "complete": true,
-          "samples": 111840,
-          "index": 357,
-          "stable_mm": 728,
-          "patch_mm": 725,
-          "nearest_mm": 727,
-          "final_nearest_mm": 769,
+          "samples": 87871,
+          "index": 86,
+          "band": "stereoMid",
+          "stable_mm": 613,
+          "patch_mm": 611,
+          "nearest_mm": 614,
+          "final_nearest_mm": 668,
           "same_band_throughout": true
         },
         {
           "cue": "stereoMid",
-          "start": 18.1736,
-          "stop": 19.6113,
-          "complete": false,
-          "samples": 69008,
-          "index": 493,
-          "stable_mm": 764,
-          "patch_mm": 762,
-          "nearest_mm": 763,
-          "final_nearest_mm": 528,
-          "same_band_throughout": true,
-          "cut_index": 532,
-          "cut_raw_mm": 493
+          "start": 8.1836,
+          "stop": 10.0143,
+          "complete": true,
+          "samples": 87871,
+          "index": 222,
+          "band": "stereoMid",
+          "stable_mm": 711,
+          "patch_mm": 709,
+          "nearest_mm": 719,
+          "final_nearest_mm": 794,
+          "same_band_throughout": true
         },
         {
           "cue": "stereoMid",
-          "start": 21.1227,
-          "stop": 22.5603,
-          "complete": false,
-          "samples": 69008,
-          "index": 573,
-          "stable_mm": 614,
-          "patch_mm": 621,
-          "nearest_mm": 622,
-          "final_nearest_mm": 711,
-          "same_band_throughout": true,
-          "cut_index": 612,
-          "cut_raw_mm": null
+          "start": 13.492,
+          "stop": 15.3226,
+          "complete": true,
+          "samples": 87871,
+          "index": 366,
+          "band": "stereoMid",
+          "stable_mm": 715,
+          "patch_mm": 714,
+          "nearest_mm": 725,
+          "final_nearest_mm": 755,
+          "same_band_throughout": true
         },
         {
-          "cue": "noDepth",
-          "start": 23.4819,
-          "stop": 25.3619,
+          "cue": "stereoClose",
+          "start": 19.685,
+          "stop": 20.1418,
           "complete": true,
-          "samples": 90240
+          "samples": 21927,
+          "index": 534,
+          "band": "stereoNear",
+          "stable_mm": 486,
+          "patch_mm": null,
+          "nearest_mm": 504,
+          "final_nearest_mm": 459,
+          "same_band_throughout": false
+        },
+        {
+          "cue": "stereoMid",
+          "start": 22.3023,
+          "stop": 24.1329,
+          "complete": true,
+          "samples": 87871,
+          "index": 605,
+          "band": "stereoMid",
+          "stable_mm": 700,
+          "patch_mm": 698,
+          "nearest_mm": 701,
+          "final_nearest_mm": 788,
+          "same_band_throughout": true
+        },
+        {
+          "cue": "stereoMid",
+          "start": 27.3894,
+          "stop": 29.2201,
+          "complete": true,
+          "samples": 87871,
+          "index": 743,
+          "band": "stereoMid",
+          "stable_mm": 679,
+          "patch_mm": 673,
+          "nearest_mm": 684,
+          "final_nearest_mm": 559,
+          "same_band_throughout": true
         },
         {
           "cue": "stereoFar",
-          "start": 37.5268,
-          "stop": 37.6005,
-          "complete": false,
-          "samples": 3538,
-          "index": 1018,
-          "stable_mm": 1306,
-          "patch_mm": 1283,
-          "nearest_mm": 1247,
-          "final_nearest_mm": 1247,
-          "same_band_throughout": true,
-          "cut_index": 1020,
-          "cut_raw_mm": 1473
-        },
-        {
-          "cue": "noDepth",
-          "start": 38.6327,
-          "stop": 40.5127,
+          "start": 32.7715,
+          "stop": 34.2792,
           "complete": true,
-          "samples": 90240
+          "samples": 72370,
+          "index": 889,
+          "band": "stereoFar",
+          "stable_mm": 1379,
+          "patch_mm": 1347,
+          "nearest_mm": 1357,
+          "final_nearest_mm": 1335,
+          "same_band_throughout": true
         },
         {
           "cue": "stereoFar",
-          "start": 42.2822,
-          "stop": 44.2122,
+          "start": 37.7849,
+          "stop": 39.2926,
           "complete": true,
-          "samples": 92640,
-          "index": 1147,
-          "stable_mm": 1219,
+          "samples": 72370,
+          "index": 1025,
+          "band": "stereoFar",
+          "stable_mm": 1225,
           "patch_mm": 1218,
-          "nearest_mm": 1199,
-          "final_nearest_mm": 1283,
+          "nearest_mm": 1227,
+          "final_nearest_mm": 1175,
           "same_band_throughout": true
         },
         {
-          "cue": "stereoFar",
-          "start": 47.3325,
-          "stop": 47.8485,
-          "complete": false,
-          "samples": 24772,
-          "index": 1284,
-          "stable_mm": 1603,
-          "patch_mm": 1610,
-          "nearest_mm": 1438,
-          "final_nearest_mm": 1435,
-          "same_band_throughout": true,
-          "cut_index": 1298,
-          "cut_raw_mm": null
-        },
-        {
           "cue": "noDepth",
-          "start": 48.5489,
-          "stop": 50.4289,
+          "start": 40.7339,
+          "stop": 42.6139,
           "complete": true,
           "samples": 90240
+        },
+        {
+          "cue": "stereoFar",
+          "start": 43.2406,
+          "stop": 44.7483,
+          "complete": true,
+          "samples": 72370,
+          "index": 1173,
+          "band": "stereoFar",
+          "stable_mm": 1213,
+          "patch_mm": 1181,
+          "nearest_mm": 1208,
+          "final_nearest_mm": 1314,
+          "same_band_throughout": true
+        },
+        {
+          "cue": "stereoClose",
+          "start": 51.3506,
+          "stop": 51.8074,
+          "complete": true,
+          "samples": 21927,
+          "index": 1392,
+          "band": "stereoNear",
+          "stable_mm": 487,
+          "patch_mm": 475,
+          "nearest_mm": 483,
+          "final_nearest_mm": 453,
+          "same_band_throughout": true
+        },
+        {
+          "cue": "stereoClose",
+          "start": 56.364,
+          "stop": 56.8208,
+          "complete": true,
+          "samples": 21927,
+          "index": 1524,
+          "band": "stereoNear",
+          "stable_mm": 355,
+          "patch_mm": null,
+          "nearest_mm": 413,
+          "final_nearest_mm": 374,
+          "same_band_throughout": true
+        },
+        {
+          "cue": "stereoEnd",
+          "start": 57.4699,
+          "stop": 59.5699,
+          "complete": true,
+          "samples": 100800
         }
       ],
       "by_band": {
         "stereoNear": {
           "measured": 186,
-          "active": 23,
-          "stable": 16,
-          "same": 16
+          "active": 186,
+          "stable": 179,
+          "same": 179
         },
         "stereoMid": {
           "measured": 860,
-          "active": 820,
-          "stable": 512,
-          "same": 510
+          "active": 860,
+          "stable": 826,
+          "same": 825
         },
         "stereoFar": {
           "measured": 508,
-          "active": 474,
-          "stable": 210,
-          "same": 210
+          "active": 508,
+          "stable": 465,
+          "same": 465
         }
       },
       "pairs": 1554,
-      "exposed": 1542,
-      "live": 1317,
-      "matches": 986,
-      "stable": 738,
-      "strips": 25,
+      "exposed": 1554,
+      "live": 1554,
+      "exposure_gaps": 0,
+      "matches": 1512,
+      "stable": 1470,
+      "strips": 4,
       "measured": 1554,
-      "active": 1317,
-      "compared": 738,
-      "farther": 1,
+      "active": 1554,
+      "compared": 1470,
+      "farther": 0,
       "closer": 1,
-      "same": 736,
+      "same": 1469,
       "missing_ref": 0,
       "below": 0,
       "above": 0,
-      "scored": 708,
+      "scored": 1302,
       "abs_mm": [
         6.0,
-        22.0
+        23.0
       ],
-      "patch_agree": 708
+      "patch_agree": 1302
     },
     {
       "name": "desk_3",
       "seconds": 76.1222,
       "status": "stopped",
-      "stop_s": 8.073,
+      "stop_s": 58.7228,
       "events": [
         {
           "cue": "stereoTest",
           "start": 0.0,
-          "stop": 2.01,
+          "stop": 1.6818,
           "complete": true,
-          "samples": 96480
+          "samples": 80725
+        },
+        {
+          "cue": "stereoClose",
+          "start": 2.1012,
+          "stop": 2.558,
+          "complete": true,
+          "samples": 21927,
+          "index": 57,
+          "band": "stereoNear",
+          "stable_mm": 356,
+          "patch_mm": 352,
+          "nearest_mm": 382,
+          "final_nearest_mm": 388,
+          "same_band_throughout": true
         },
         {
           "cue": "noDepth",
-          "start": 2.2486,
-          "stop": 4.1286,
+          "start": 4.0549,
+          "stop": 5.9349,
           "complete": true,
           "samples": 90240
         },
         {
-          "cue": "stereoNear",
-          "start": 5.0502,
-          "stop": 5.64,
-          "complete": false,
-          "samples": 28311,
-          "index": 137,
+          "cue": "stereoClose",
+          "start": 12.2017,
+          "stop": 12.6585,
+          "complete": true,
+          "samples": 21927,
+          "index": 331,
+          "band": "stereoNear",
+          "stable_mm": 392,
+          "patch_mm": 389,
+          "nearest_mm": 400,
+          "final_nearest_mm": 431,
+          "same_band_throughout": true
+        },
+        {
+          "cue": "noDepth",
+          "start": 14.8558,
+          "stop": 16.7358,
+          "complete": true,
+          "samples": 90240
+        },
+        {
+          "cue": "stereoClose",
+          "start": 27.979,
+          "stop": 28.4359,
+          "complete": true,
+          "samples": 21927,
+          "index": 759,
+          "band": "stereoNear",
+          "stable_mm": 376,
+          "patch_mm": null,
+          "nearest_mm": 426,
+          "final_nearest_mm": 402,
+          "same_band_throughout": true
+        },
+        {
+          "cue": "noDepth",
+          "start": 33.9509,
+          "stop": 35.8309,
+          "complete": true,
+          "samples": 90240
+        },
+        {
+          "cue": "stereoClose",
+          "start": 37.6003,
+          "stop": 38.0571,
+          "complete": true,
+          "samples": 21927,
+          "index": 1020,
+          "band": "stereoNear",
           "stable_mm": 397,
           "patch_mm": null,
-          "nearest_mm": 415,
-          "final_nearest_mm": 418,
-          "same_band_throughout": true,
-          "cut_index": 153,
-          "cut_raw_mm": null
+          "nearest_mm": 417,
+          "final_nearest_mm": 469,
+          "same_band_throughout": true
         },
         {
           "cue": "noDepth",
-          "start": 6.4879,
-          "stop": 8.073,
-          "complete": false,
-          "samples": 76085
+          "start": 39.2223,
+          "stop": 41.1023,
+          "complete": true,
+          "samples": 90240
+        },
+        {
+          "cue": "stereoClose",
+          "start": 41.2129,
+          "stop": 41.6697,
+          "complete": true,
+          "samples": 21927,
+          "index": 1118,
+          "band": "stereoNear",
+          "stable_mm": 321,
+          "patch_mm": 323,
+          "nearest_mm": 363,
+          "final_nearest_mm": 401,
+          "same_band_throughout": true
         },
         {
           "cue": "noDepth",
-          "start": 8.073,
-          "stop": 9.953,
+          "start": 43.3509,
+          "stop": 45.2309,
+          "complete": true,
+          "samples": 90240
+        },
+        {
+          "cue": "stereoClose",
+          "start": 48.1063,
+          "stop": 48.5631,
+          "complete": true,
+          "samples": 21927,
+          "index": 1302,
+          "band": "stereoNear",
+          "stable_mm": 387,
+          "patch_mm": 386,
+          "nearest_mm": 369,
+          "final_nearest_mm": 272,
+          "same_band_throughout": true
+        },
+        {
+          "cue": "noDepth",
+          "start": 50.3549,
+          "stop": 52.2349,
+          "complete": true,
+          "samples": 90240
+        },
+        {
+          "cue": "stereoClose",
+          "start": 52.493,
+          "stop": 52.9498,
+          "complete": true,
+          "samples": 21927,
+          "index": 1420,
+          "band": "stereoNear",
+          "stable_mm": 290,
+          "patch_mm": 286,
+          "nearest_mm": 289,
+          "final_nearest_mm": 361,
+          "same_band_throughout": true
+        },
+        {
+          "cue": "noDepth",
+          "start": 55.6263,
+          "stop": 57.5063,
+          "complete": true,
+          "samples": 90240
+        },
+        {
+          "cue": "noDepth",
+          "start": 58.7228,
+          "stop": 60.6028,
           "complete": true,
           "samples": 90240
         }
@@ -494,64 +678,72 @@
       "by_band": {
         "stereoNear": {
           "measured": 1486,
-          "active": 188,
-          "stable": 15,
-          "same": 14
+          "active": 1225,
+          "stable": 620,
+          "same": 605
         },
         "stereoMid": {
           "measured": 452,
-          "active": 31,
-          "stable": 21,
-          "same": 21
+          "active": 276,
+          "stable": 120,
+          "same": 100
         },
         "stereoFar": {
           "measured": 66,
-          "active": 0,
+          "active": 3,
           "stable": 0,
           "same": 0
         }
       },
       "pairs": 2061,
-      "exposed": 1699,
-      "live": 219,
-      "matches": 80,
-      "stable": 36,
-      "strips": 0,
+      "exposed": 1913,
+      "live": 1511,
+      "exposure_gaps": 78,
+      "matches": 1033,
+      "stable": 740,
+      "strips": 4,
       "measured": 2004,
-      "active": 219,
-      "compared": 36,
-      "farther": 1,
-      "closer": 0,
-      "same": 35,
+      "active": 1504,
+      "compared": 740,
+      "farther": 15,
+      "closer": 20,
+      "same": 705,
       "missing_ref": 0,
       "below": 7,
       "above": 50,
-      "scored": 26,
+      "scored": 461,
       "abs_mm": [
-        6.0,
-        19.0
+        4.0,
+        16.0
       ],
-      "patch_agree": 26
+      "patch_agree": 461
     },
     {
       "name": "mannequin_1",
       "seconds": 23.7031,
-      "status": "stopped",
-      "stop_s": 1.9906,
+      "status": "live",
+      "stop_s": null,
       "events": [
         {
           "cue": "stereoTest",
           "start": 0.0,
-          "stop": 1.9906,
-          "complete": false,
-          "samples": 95550
+          "stop": 1.6818,
+          "complete": true,
+          "samples": 80725
         },
         {
           "cue": "noDepth",
-          "start": 1.9906,
-          "stop": 3.8706,
+          "start": 2.1749,
+          "stop": 4.0549,
           "complete": true,
           "samples": 90240
+        },
+        {
+          "cue": "stereoEnd",
+          "start": 23.7031,
+          "stop": 25.8031,
+          "complete": true,
+          "samples": 100800
         }
       ],
       "by_band": {
@@ -563,56 +755,64 @@
         },
         "stereoMid": {
           "measured": 456,
-          "active": 53,
-          "stable": 13,
-          "same": 13
+          "active": 455,
+          "stable": 111,
+          "same": 98
         },
         "stereoFar": {
           "measured": 187,
-          "active": 1,
-          "stable": 0,
-          "same": 0
+          "active": 184,
+          "stable": 76,
+          "same": 76
         }
       },
       "pairs": 643,
-      "exposed": 545,
-      "live": 54,
-      "matches": 26,
-      "stable": 13,
-      "strips": 1,
+      "exposed": 639,
+      "live": 639,
+      "exposure_gaps": 4,
+      "matches": 348,
+      "stable": 187,
+      "strips": 0,
       "measured": 643,
-      "active": 54,
-      "compared": 13,
-      "farther": 0,
+      "active": 639,
+      "compared": 187,
+      "farther": 13,
       "closer": 0,
-      "same": 13,
+      "same": 174,
       "missing_ref": 0,
       "below": 0,
       "above": 0,
-      "scored": 13,
+      "scored": 183,
       "abs_mm": [
-        2.0,
-        9.8
+        8.0,
+        27.0
       ],
-      "patch_agree": 13
+      "patch_agree": 182
     },
     {
       "name": "mannequin_4",
       "seconds": 20.3117,
       "status": "stopped",
-      "stop_s": 0.4055,
+      "stop_s": 15.2983,
       "events": [
         {
           "cue": "stereoTest",
           "start": 0.0,
-          "stop": 0.4055,
-          "complete": false,
-          "samples": 19464
+          "stop": 1.6818,
+          "complete": true,
+          "samples": 80725
         },
         {
           "cue": "noDepth",
-          "start": 0.4055,
-          "stop": 2.2855,
+          "start": 2.1012,
+          "stop": 3.9812,
+          "complete": true,
+          "samples": 90240
+        },
+        {
+          "cue": "noDepth",
+          "start": 15.2983,
+          "stop": 17.1783,
           "complete": true,
           "samples": 90240
         }
@@ -626,48 +826,52 @@
         },
         "stereoMid": {
           "measured": 72,
-          "active": 11,
-          "stable": 0,
-          "same": 0
+          "active": 52,
+          "stable": 33,
+          "same": 33
         },
         "stereoFar": {
           "measured": 251,
-          "active": 0,
-          "stable": 0,
-          "same": 0
+          "active": 154,
+          "stable": 106,
+          "same": 106
         }
       },
       "pairs": 551,
-      "exposed": 133,
-      "live": 11,
-      "matches": 2,
-      "stable": 0,
+      "exposed": 514,
+      "live": 399,
+      "exposure_gaps": 16,
+      "matches": 159,
+      "stable": 140,
       "strips": 0,
       "measured": 323,
-      "active": 11,
-      "compared": 0,
+      "active": 206,
+      "compared": 139,
       "farther": 0,
       "closer": 0,
-      "same": 0,
+      "same": 139,
       "missing_ref": 0,
       "below": 0,
       "above": 228,
-      "scored": 0,
-      "abs_mm": [],
-      "patch_agree": 0
+      "scored": 104,
+      "abs_mm": [
+        15.0,
+        49.8
+      ],
+      "patch_agree": 103
     },
     {
       "name": "sofa_3",
       "seconds": 19.6482,
-      "status": "stopped",
-      "stop_s": 18.358,
+      "status": "live",
+      "stop_s": null,
       "events": [
         {
           "cue": "stereoTest",
           "start": 0.0,
-          "stop": 2.01,
+          "stop": 1.6818,
           "complete": true,
-          "samples": 96480
+          "samples": 80725
         },
         {
           "cue": "noDepth",
@@ -677,11 +881,11 @@
           "samples": 90240
         },
         {
-          "cue": "noDepth",
-          "start": 18.358,
-          "stop": 20.238,
+          "cue": "stereoEnd",
+          "start": 19.6482,
+          "stop": 21.7482,
           "complete": true,
-          "samples": 90240
+          "samples": 100800
         }
       ],
       "by_band": {
@@ -694,52 +898,63 @@
         "stereoMid": {
           "measured": 83,
           "active": 83,
-          "stable": 0,
+          "stable": 3,
           "same": 0
         },
         "stereoFar": {
           "measured": 450,
-          "active": 415,
-          "stable": 0,
-          "same": 0
+          "active": 450,
+          "stable": 31,
+          "same": 31
         }
       },
       "pairs": 533,
-      "exposed": 525,
-      "live": 498,
-      "matches": 1,
-      "stable": 0,
+      "exposed": 533,
+      "live": 533,
+      "exposure_gaps": 0,
+      "matches": 59,
+      "stable": 34,
       "strips": 0,
       "measured": 533,
-      "active": 498,
-      "compared": 0,
-      "farther": 0,
+      "active": 533,
+      "compared": 34,
+      "farther": 3,
       "closer": 0,
-      "same": 0,
+      "same": 31,
       "missing_ref": 0,
       "below": 0,
       "above": 0,
-      "scored": 0,
-      "abs_mm": [],
-      "patch_agree": 0
+      "scored": 34,
+      "abs_mm": [
+        16.5,
+        43.3
+      ],
+      "patch_agree": 34
     },
     {
       "name": "cables_3",
       "seconds": 11.5383,
       "status": "stopped",
-      "stop_s": 1.4377,
+      "stop_s": 6.3405,
       "events": [
         {
           "cue": "stereoTest",
           "start": 0.0,
-          "stop": 1.4377,
-          "complete": false,
-          "samples": 69008
+          "stop": 1.6818,
+          "complete": true,
+          "samples": 80725
         },
         {
           "cue": "noDepth",
-          "start": 1.4377,
-          "stop": 3.3177,
+          "start": 2.3961,
+          "stop": 4.2761,
+          "complete": true,
+          "samples": 90240
+        },
+        {
+          "cue": "noDepth",
+          "start": 6.3405,
+          "stop": 8.2205,
           "complete": true,
           "samples": 90240
         }
@@ -748,53 +963,64 @@
         "stereoNear": {
           "measured": 40,
           "active": 11,
-          "stable": 0,
-          "same": 0
+          "stable": 7,
+          "same": 7
         },
         "stereoMid": {
           "measured": 116,
-          "active": 0,
-          "stable": 0,
-          "same": 0
+          "active": 34,
+          "stable": 2,
+          "same": 1
         },
         "stereoFar": {
           "measured": 157,
-          "active": 0,
-          "stable": 0,
-          "same": 0
+          "active": 66,
+          "stable": 4,
+          "same": 4
         }
       },
       "pairs": 313,
-      "exposed": 73,
-      "live": 11,
-      "matches": 3,
-      "stable": 0,
+      "exposed": 223,
+      "live": 111,
+      "exposure_gaps": 61,
+      "matches": 34,
+      "stable": 13,
       "strips": 0,
       "measured": 313,
-      "active": 11,
-      "compared": 0,
-      "farther": 0,
+      "active": 111,
+      "compared": 13,
+      "farther": 1,
       "closer": 0,
-      "same": 0,
+      "same": 12,
       "missing_ref": 0,
       "below": 0,
       "above": 0,
-      "scored": 0,
-      "abs_mm": [],
-      "patch_agree": 0
+      "scored": 12,
+      "abs_mm": [
+        8.0,
+        20.4
+      ],
+      "patch_agree": 12
     },
     {
       "name": "plant_1",
       "seconds": 2.5804,
-      "status": "warming",
-      "stop_s": null,
+      "status": "stopped",
+      "stop_s": 1.7694,
       "events": [
         {
           "cue": "stereoTest",
           "start": 0.0,
-          "stop": 2.01,
+          "stop": 1.6818,
           "complete": true,
-          "samples": 96480
+          "samples": 80725
+        },
+        {
+          "cue": "noDepth",
+          "start": 1.7694,
+          "stop": 3.6494,
+          "complete": true,
+          "samples": 90240
         }
       ],
       "by_band": {
@@ -806,7 +1032,7 @@
         },
         "stereoMid": {
           "measured": 57,
-          "active": 0,
+          "active": 32,
           "stable": 0,
           "same": 0
         },
@@ -818,13 +1044,14 @@
         }
       },
       "pairs": 70,
-      "exposed": 0,
-      "live": 0,
-      "matches": 0,
+      "exposed": 32,
+      "live": 32,
+      "exposure_gaps": 16,
+      "matches": 9,
       "stable": 0,
       "strips": 0,
       "measured": 67,
-      "active": 0,
+      "active": 32,
       "compared": 0,
       "farther": 0,
       "closer": 0,
@@ -839,29 +1066,57 @@
     {
       "name": "plant_5",
       "seconds": 6.2668,
-      "status": "warming",
+      "status": "live",
       "stop_s": null,
       "events": [
         {
           "cue": "stereoTest",
           "start": 0.0,
-          "stop": 2.01,
+          "stop": 1.6818,
           "complete": true,
-          "samples": 96480
+          "samples": 80725
+        },
+        {
+          "cue": "noDepth",
+          "start": 2.1749,
+          "stop": 4.0549,
+          "complete": true,
+          "samples": 90240
+        },
+        {
+          "cue": "stereoClose",
+          "start": 4.2024,
+          "stop": 4.6592,
+          "complete": true,
+          "samples": 21927,
+          "index": 113,
+          "band": "stereoNear",
+          "stable_mm": 457,
+          "patch_mm": 452,
+          "nearest_mm": 442,
+          "final_nearest_mm": 340,
+          "same_band_throughout": true
+        },
+        {
+          "cue": "stereoEnd",
+          "start": 6.2668,
+          "stop": 8.3668,
+          "complete": true,
+          "samples": 100800
         }
       ],
       "by_band": {
         "stereoNear": {
           "measured": 110,
-          "active": 0,
-          "stable": 0,
-          "same": 0
+          "active": 101,
+          "stable": 44,
+          "same": 43
         },
         "stereoMid": {
           "measured": 59,
-          "active": 0,
-          "stable": 0,
-          "same": 0
+          "active": 59,
+          "stable": 23,
+          "same": 20
         },
         "stereoFar": {
           "measured": 0,
@@ -871,23 +1126,27 @@
         }
       },
       "pairs": 169,
-      "exposed": 0,
-      "live": 0,
-      "matches": 0,
-      "stable": 0,
+      "exposed": 160,
+      "live": 160,
+      "exposure_gaps": 9,
+      "matches": 108,
+      "stable": 67,
       "strips": 0,
       "measured": 169,
-      "active": 0,
-      "compared": 0,
-      "farther": 0,
-      "closer": 0,
-      "same": 0,
+      "active": 160,
+      "compared": 67,
+      "farther": 1,
+      "closer": 3,
+      "same": 63,
       "missing_ref": 0,
       "below": 0,
       "above": 0,
-      "scored": 0,
-      "abs_mm": [],
-      "patch_agree": 0
+      "scored": 56,
+      "abs_mm": [
+        4.0,
+        20.2
+      ],
+      "patch_agree": 56
     },
     {
       "name": "sofa_dark_2",
@@ -898,9 +1157,9 @@
         {
           "cue": "stereoTest",
           "start": 0.0,
-          "stop": 2.01,
+          "stop": 1.6818,
           "complete": true,
-          "samples": 96480
+          "samples": 80725
         },
         {
           "cue": "noDepth",
@@ -933,6 +1192,7 @@
       "pairs": 281,
       "exposed": 0,
       "live": 0,
+      "exposure_gaps": 0,
       "matches": 0,
       "stable": 0,
       "strips": 0,
@@ -958,36 +1218,28 @@
         {
           "cue": "stereoTest",
           "start": 0.0,
-          "stop": 2.01,
+          "stop": 1.6818,
           "complete": true,
-          "samples": 96480
-        },
-        {
-          "cue": "noDepth",
-          "start": 3.4652,
-          "stop": 5.3452,
-          "complete": true,
-          "samples": 90240
+          "samples": 80725
         },
         {
           "cue": "stereoMid",
-          "start": 6.1194,
-          "stop": 6.2669,
-          "complete": false,
-          "samples": 7078,
-          "index": 83,
-          "stable_mm": 972,
+          "start": 5.3084,
+          "stop": 7.1391,
+          "complete": true,
+          "samples": 87871,
+          "index": 72,
+          "band": "stereoMid",
+          "stable_mm": 927,
           "patch_mm": null,
-          "nearest_mm": 908,
-          "final_nearest_mm": 896,
-          "same_band_throughout": true,
-          "cut_index": 85,
-          "cut_raw_mm": 1134
+          "nearest_mm": 881,
+          "final_nearest_mm": 864,
+          "same_band_throughout": true
         },
         {
           "cue": "noDepth",
-          "start": 7.2991,
-          "stop": 9.1791,
+          "start": 8.405,
+          "stop": 10.285,
           "complete": true,
           "samples": 90240
         },
@@ -1009,37 +1261,38 @@
         "stereoMid": {
           "measured": 119,
           "active": 119,
-          "stable": 40,
-          "same": 16
+          "stable": 84,
+          "same": 74
         },
         "stereoFar": {
           "measured": 46,
           "active": 46,
-          "stable": 9,
-          "same": 9
+          "stable": 43,
+          "same": 43
         }
       },
       "pairs": 165,
       "exposed": 165,
       "live": 165,
-      "matches": 111,
-      "stable": 49,
-      "strips": 23,
+      "exposure_gaps": 0,
+      "matches": 158,
+      "stable": 127,
+      "strips": 4,
       "measured": 165,
       "active": 165,
-      "compared": 49,
-      "farther": 24,
+      "compared": 127,
+      "farther": 10,
       "closer": 0,
-      "same": 25,
+      "same": 117,
       "missing_ref": 0,
       "below": 0,
       "above": 0,
-      "scored": 27,
+      "scored": 50,
       "abs_mm": [
-        8.0,
-        51.7
+        20.0,
+        32.0
       ],
-      "patch_agree": 27
+      "patch_agree": 49
     },
     {
       "name": "terrains_67",
@@ -1050,57 +1303,28 @@
         {
           "cue": "stereoTest",
           "start": 0.0,
-          "stop": 2.01,
+          "stop": 1.6818,
           "complete": true,
-          "samples": 96480
+          "samples": 80725
         },
         {
           "cue": "stereoFar",
-          "start": 2.5067,
-          "stop": 2.8017,
-          "complete": false,
-          "samples": 14156,
-          "index": 34,
-          "stable_mm": 1264,
-          "patch_mm": 1254,
-          "nearest_mm": 1092,
-          "final_nearest_mm": 1067,
-          "same_band_throughout": true,
-          "cut_index": 38,
-          "cut_raw_mm": null
-        },
-        {
-          "cue": "stereoFar",
-          "start": 3.6127,
-          "stop": 5.5427,
+          "start": 3.3915,
+          "stop": 4.8992,
           "complete": true,
-          "samples": 92640,
-          "index": 49,
-          "stable_mm": 1091,
-          "patch_mm": 1106,
-          "nearest_mm": 1080,
-          "final_nearest_mm": 1030,
+          "samples": 72370,
+          "index": 46,
+          "band": "stereoFar",
+          "stable_mm": 1075,
+          "patch_mm": 1099,
+          "nearest_mm": 1075,
+          "final_nearest_mm": 1043,
           "same_band_throughout": true
         },
         {
-          "cue": "stereoFar",
-          "start": 8.6999,
-          "stop": 8.7736,
-          "complete": false,
-          "samples": 3539,
-          "index": 118,
-          "stable_mm": 1047,
-          "patch_mm": 1006,
-          "nearest_mm": 969,
-          "final_nearest_mm": 969,
-          "same_band_throughout": false,
-          "cut_index": 119,
-          "cut_raw_mm": 1138
-        },
-        {
           "cue": "noDepth",
-          "start": 9.8058,
-          "stop": 11.6858,
+          "start": 8.2575,
+          "stop": 10.1375,
           "complete": true,
           "samples": 90240
         },
@@ -1122,37 +1346,38 @@
         "stereoMid": {
           "measured": 82,
           "active": 82,
-          "stable": 25,
-          "same": 2
+          "stable": 40,
+          "same": 34
         },
         "stereoFar": {
           "measured": 83,
           "active": 83,
-          "stable": 62,
-          "same": 62
+          "stable": 79,
+          "same": 79
         }
       },
       "pairs": 165,
       "exposed": 165,
       "live": 165,
-      "matches": 114,
-      "stable": 87,
-      "strips": 33,
+      "exposure_gaps": 0,
+      "matches": 153,
+      "stable": 119,
+      "strips": 5,
       "measured": 165,
       "active": 165,
-      "compared": 87,
-      "farther": 23,
+      "compared": 119,
+      "farther": 6,
       "closer": 0,
-      "same": 64,
+      "same": 113,
       "missing_ref": 0,
       "below": 0,
       "above": 0,
-      "scored": 67,
+      "scored": 82,
       "abs_mm": [
-        10.0,
-        35.7
+        13.0,
+        26.0
       ],
-      "patch_agree": 66
+      "patch_agree": 82
     },
     {
       "name": "delivery_area_45",
@@ -1163,9 +1388,9 @@
         {
           "cue": "stereoTest",
           "start": 0.0,
-          "stop": 2.01,
+          "stop": 1.6818,
           "complete": true,
-          "samples": 96480
+          "samples": 80725
         },
         {
           "cue": "noDepth",
@@ -1198,27 +1423,31 @@
         "stereoFar": {
           "measured": 49,
           "active": 49,
-          "stable": 0,
-          "same": 0
+          "stable": 1,
+          "same": 1
         }
       },
       "pairs": 237,
       "exposed": 237,
       "live": 237,
-      "matches": 4,
-      "stable": 0,
+      "exposure_gaps": 0,
+      "matches": 16,
+      "stable": 1,
       "strips": 0,
       "measured": 49,
       "active": 49,
-      "compared": 0,
+      "compared": 1,
       "farther": 0,
       "closer": 0,
-      "same": 0,
+      "same": 1,
       "missing_ref": 0,
       "below": 0,
       "above": 188,
-      "scored": 0,
-      "abs_mm": [],
+      "scored": 1,
+      "abs_mm": [
+        35.0,
+        35.0
+      ],
       "patch_agree": 0
     },
     {
@@ -1230,9 +1459,9 @@
         {
           "cue": "stereoTest",
           "start": 0.0,
-          "stop": 2.01,
+          "stop": 1.6818,
           "complete": true,
-          "samples": 96480
+          "samples": 80725
         },
         {
           "cue": "noDepth",
@@ -1265,28 +1494,32 @@
         "stereoFar": {
           "measured": 20,
           "active": 20,
-          "stable": 0,
-          "same": 0
+          "stable": 6,
+          "same": 6
         }
       },
       "pairs": 237,
       "exposed": 237,
       "live": 237,
-      "matches": 4,
-      "stable": 0,
+      "exposure_gaps": 0,
+      "matches": 16,
+      "stable": 6,
       "strips": 0,
       "measured": 20,
       "active": 20,
-      "compared": 0,
+      "compared": 6,
       "farther": 0,
       "closer": 0,
-      "same": 0,
+      "same": 6,
       "missing_ref": 0,
       "below": 0,
       "above": 217,
-      "scored": 0,
-      "abs_mm": [],
-      "patch_agree": 0
+      "scored": 5,
+      "abs_mm": [
+        37.0,
+        54.2
+      ],
+      "patch_agree": 5
     }
   ]
 }

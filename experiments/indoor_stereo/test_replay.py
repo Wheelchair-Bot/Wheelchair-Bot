@@ -6,8 +6,9 @@ import wave
 import numpy as np
 import pytest
 
+from experiments.indoor_stereo.compare import count, frames, group
 from experiments.indoor_stereo.eth3d import nearest, patch
-from experiments.indoor_stereo.replay import OUT, RANGES, band, load, run
+from experiments.indoor_stereo.replay import OUT, RANGE_CUES, band, load, run
 from wheelchair.live.speech import RATE, load_clip
 from wheelchair.live.stereo_depth import Surface
 
@@ -27,16 +28,16 @@ def test_recording(scene, tmp_path):
     with wave.open(str(tmp_path / (scene["name"] + ".wav")), "rb") as wav:
         assert wav.getframerate() == RATE
         for event in actual["events"]:
-            if event["cue"] not in RANGES:
+            original = load_clip(event["cue"])
+            assert event["complete"] and 2 * event["samples"] == len(original)
+            if event["cue"] not in RANGE_CUES:
                 continue
             row = rows[event["index"]]
             assert row["gate"] == "live"
-            assert band(row["stable_mm"]) == event["cue"]
+            assert band(row["stable_mm"]) == event["band"] == RANGE_CUES[event["cue"]]
             wav.setpos(round(row["elapsed_ns"] * RATE / 1e9))
             sample = wav.readframes(event["samples"])
-            original = load_clip(event["cue"])
-            assert sample == original[: len(sample)]
-            assert (sample == original) == event["complete"]
+            assert sample == original
 
 
 def test_reference_cannot_change_warning_timing(tmp_path):
@@ -63,3 +64,23 @@ def test_dropouts_and_missing_references():
     assert nearest(z, shared) == (600, 8, 8)
     z[7, 7:10] = 0
     assert patch(z, Surface(600, 8, 8)) is None
+
+
+def test_coverage_uses_all_measured_pairs_and_counts_speech_separately():
+    report = json.loads((OUT / "comparison.json").read_text())
+    observations = frames(OUT)
+    assert len(observations) == report["pairs"] == BASELINE["all"]["pairs"]
+    starts = {
+        (s["name"], e["index"]) for s in BASELINE["scenes"] for e in s["events"] if "index" in e
+    }
+    for key, result in report["groups"].items():
+        subset = {i: r for i, r in observations.items() if key in group(r)}
+        assert count(list(subset.values())) == result["after"]
+        assert result["before"]["measured"] == len(subset)
+        assert report["after"]["starts_by_group"][key] == len(starts.intersection(subset))
+    for threshold in ("1m", "50cm"):
+        groups = report["groups"]
+        left, right, total = (
+            groups[f"{side}_under_{threshold}"]["after"] for side in ("left", "right", "edge")
+        )
+        assert all(left[key] + right[key] == total[key] for key in total)

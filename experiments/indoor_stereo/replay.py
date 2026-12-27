@@ -14,12 +14,15 @@ from wheelchair.live import stereo
 from wheelchair.live.speech import RATE, Speaker
 from wheelchair.live.stereo import NS, WORDS
 from wheelchair.live.stereo_depth import MAX_MM, MIN_MM, Surface
+from wheelchair.live.stereo_input import ExposureWindow
+from wheelchair.live.vision import ExposureError
 
 from .measure import OUT, SCENES
 from .videos import VIDEOS
 
 AUDIO = Path("dist/indoor-stereo/audio")
 RANGES = ("stereoNear", "stereoMid", "stereoFar")
+RANGE_CUES = {**{key: key for key in RANGES}, "stereoClose": "stereoNear"}
 
 
 def band(mm):
@@ -94,17 +97,18 @@ class Recorder(Speaker):
                 complete=length * 2 == len(data),
                 samples=length,
             )
-            if key in RANGES:
+            if key in RANGE_CUES:
                 index = samples.index(start)
                 last = int(np.searchsorted(samples, end, side="left")) - 1
                 item.update(
                     index=index,
+                    band=RANGE_CUES[key],
                     stable_mm=rows[index]["stable_mm"],
                     patch_mm=rows[index]["patch_mm"],
                     nearest_mm=rows[index]["nearest_mm"],
                     final_nearest_mm=rows[last]["nearest_mm"],
                     same_band_throughout=all(
-                        band(r["nearest_mm"]) == key for r in rows[index : last + 1]
+                        band(r["nearest_mm"]) == RANGE_CUES[key] for r in rows[index : last + 1]
                     ),
                 )
                 if not item["complete"]:
@@ -119,6 +123,7 @@ def run(name, rows, folder=AUDIO):
     """One uninterrupted attempt per recording, with no restart after exposure failure."""
     speaker = Recorder()
     alerts = stereo.StereoAlerts()
+    exposure = ExposureWindow(monitor=True)
     start = rows[0]["stamp_ns"]
     span = rows[-1]["elapsed_ns"] + int(np.median(np.diff([r["elapsed_ns"] for r in rows])))
     speaker.say("stereoTest", start / NS)
@@ -135,21 +140,24 @@ def run(name, rows, folder=AUDIO):
                 continue
             if state == "warming" and t >= 8 * NS:
                 failure = 8 * NS
-            elif not r["exposed"]:
-                if state == "warming":
-                    r["gate"] = "warming"
-                    continue
-                failure = t
+            else:
+                try:
+                    usable = exposure.accept(bool(r["exposed"]), now)
+                except ExposureError:
+                    failure = t
             if failure is not None:
                 state = "stopped"
                 r["gate"] = "stop"
                 speaker.advance(failure)
-                speaker.cancel()
-                speaker.say("noDepth", (start + failure) / NS)
+                stereo.announce_failure(speaker, start + failure)
                 continue
-            r["gate"] = state = "live"
+            if not usable and state == "warming":
+                r["gate"] = "warming"
+                continue
+            state = "live"
+            r["gate"] = "live" if usable else "missing"
             speaker.advance(t)
-            s = Surface(r["raw_mm"], r["x"], r["y"]) if r["raw_mm"] else None
+            s = Surface(r["raw_mm"], r["x"], r["y"]) if usable and r["raw_mm"] else None
             r["stable_mm"] = alerts.update(speaker, r["index"], now, s, end=start + span)
     if state == "live":
         speaker.advance(span)
@@ -198,6 +206,7 @@ def metrics(rows):
         pairs=len(rows),
         exposed=sum(r["exposed"] for r in rows),
         live=len(live),
+        exposure_gaps=sum(r["gate"] == "missing" for r in rows),
         matches=sum(bool(r["raw_mm"]) for r in live),
         stable=len(stable),
         strips=sum(r["support"] == "strip" for r in stable),
@@ -229,20 +238,20 @@ def main():
             result["live"],
             result["stable"],
             result["abs_mm"],
-            [(e["cue"], e["complete"]) for e in result["events"] if e["cue"] in RANGES],
+            [(e["cue"], e["complete"]) for e in result["events"] if e["cue"] in RANGE_CUES],
         )
 
     def totals(names):
         return metrics([r for n in names for r in data[n]])
 
-    warnings = [e for s in scenes for e in s["events"] if e["cue"] in RANGES]
+    warnings = [e for s in scenes for e in s["events"] if e["cue"] in RANGE_CUES]
     complete = [e for e in warnings if e["complete"]]
     speech = dict(
         starts=len(warnings),
         finished=len(complete),
         finished_matching_throughout=sum(e["same_band_throughout"] for e in complete),
-        finished_matching_onset=sum(band(e["nearest_mm"]) == e["cue"] for e in complete),
-        finished_matching_end=sum(band(e["final_nearest_mm"]) == e["cue"] for e in complete),
+        finished_matching_onset=sum(band(e["nearest_mm"]) == e["band"] for e in complete),
+        finished_matching_end=sum(band(e["final_nearest_mm"]) == e["band"] for e in complete),
     )
     result = dict(
         words=WORDS,

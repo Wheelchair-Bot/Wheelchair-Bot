@@ -1,0 +1,352 @@
+{
+  "baseline_commit": "7f9fa317b43b20356053fdb64e4c7e5805ced4a6",
+  "pairs": 7552,
+  "groups": {
+    "all": {
+      "before": {
+        "measured": 6782,
+        "exposure_pass": 5417,
+        "active": 2807,
+        "stable": 988,
+        "same": 938,
+        "same_band_and_edge": 4,
+        "farther": 49,
+        "closer": 1
+      },
+      "after": {
+        "measured": 6782,
+        "exposure_pass": 6262,
+        "active": 5711,
+        "stable": 3452,
+        "same": 3377,
+        "same_band_and_edge": 191,
+        "farther": 51,
+        "closer": 24
+      }
+    },
+    "edge": {
+      "before": {
+        "measured": 1297,
+        "exposure_pass": 1026,
+        "active": 497,
+        "stable": 142,
+        "same": 100,
+        "same_band_and_edge": 4,
+        "farther": 42,
+        "closer": 0
+      },
+      "after": {
+        "measured": 1297,
+        "exposure_pass": 1203,
+        "active": 1016,
+        "stable": 508,
+        "same": 485,
+        "same_band_and_edge": 191,
+        "farther": 22,
+        "closer": 1
+      }
+    },
+    "edge_under_1m": {
+      "before": {
+        "measured": 787,
+        "exposure_pass": 669,
+        "active": 186,
+        "stable": 63,
+        "same": 21,
+        "same_band_and_edge": 0,
+        "farther": 42,
+        "closer": 0
+      },
+      "after": {
+        "measured": 787,
+        "exposure_pass": 770,
+        "active": 600,
+        "stable": 305,
+        "same": 282,
+        "same_band_and_edge": 120,
+        "farther": 22,
+        "closer": 1
+      }
+    },
+    "left_under_1m": {
+      "before": {
+        "measured": 786,
+        "exposure_pass": 668,
+        "active": 185,
+        "stable": 63,
+        "same": 21,
+        "same_band_and_edge": 0,
+        "farther": 42,
+        "closer": 0
+      },
+      "after": {
+        "measured": 786,
+        "exposure_pass": 769,
+        "active": 599,
+        "stable": 304,
+        "same": 281,
+        "same_band_and_edge": 120,
+        "farther": 22,
+        "closer": 1
+      }
+    },
+    "near": {
+      "before": {
+        "measured": 1956,
+        "exposure_pass": 1746,
+        "active": 294,
+        "stable": 42,
+        "same": 41,
+        "same_band_and_edge": 0,
+        "farther": 1,
+        "closer": 0
+      },
+      "after": {
+        "measured": 1956,
+        "exposure_pass": 1915,
+        "active": 1647,
+        "stable": 961,
+        "same": 943,
+        "same_band_and_edge": 79,
+        "farther": 18,
+        "closer": 0
+      }
+    },
+    "dim": {
+      "before": {
+        "measured": 1302,
+        "exposure_pass": 479,
+        "active": 84,
+        "stable": 24,
+        "same": 24,
+        "same_band_and_edge": 0,
+        "farther": 0,
+        "closer": 0
+      },
+      "after": {
+        "measured": 1302,
+        "exposure_pass": 978,
+        "active": 891,
+        "stable": 372,
+        "same": 356,
+        "same_band_and_edge": 14,
+        "farther": 13,
+        "closer": 3
+      }
+    },
+    "edge_under_50cm": {
+      "before": {
+        "measured": 436,
+        "exposure_pass": 384,
+        "active": 34,
+        "stable": 1,
+        "same": 0,
+        "same_band_and_edge": 0,
+        "farther": 1,
+        "closer": 0
+      },
+      "after": {
+        "measured": 436,
+        "exposure_pass": 427,
+        "active": 307,
+        "stable": 175,
+        "same": 168,
+        "same_band_and_edge": 79,
+        "farther": 7,
+        "closer": 0
+      }
+    },
+    "left_under_50cm": {
+      "before": {
+        "measured": 436,
+        "exposure_pass": 384,
+        "active": 34,
+        "stable": 1,
+        "same": 0,
+        "same_band_and_edge": 0,
+        "farther": 1,
+        "closer": 0
+      },
+      "after": {
+        "measured": 436,
+        "exposure_pass": 427,
+        "active": 307,
+        "stable": 175,
+        "same": 168,
+        "same_band_and_edge": 79,
+        "farther": 7,
+        "closer": 0
+      }
+    },
+    "dim_edge": {
+      "before": {
+        "measured": 208,
+        "exposure_pass": 37,
+        "active": 3,
+        "stable": 0,
+        "same": 0,
+        "same_band_and_edge": 0,
+        "farther": 0,
+        "closer": 0
+      },
+      "after": {
+        "measured": 208,
+        "exposure_pass": 139,
+        "active": 122,
+        "stable": 53,
+        "same": 53,
+        "same_band_and_edge": 14,
+        "farther": 0,
+        "closer": 0
+      }
+    },
+    "dim_edge_under_50cm": {
+      "before": {
+        "measured": 22,
+        "exposure_pass": 0,
+        "active": 0,
+        "stable": 0,
+        "same": 0,
+        "same_band_and_edge": 0,
+        "farther": 0,
+        "closer": 0
+      },
+      "after": {
+        "measured": 22,
+        "exposure_pass": 13,
+        "active": 13,
+        "stable": 3,
+        "same": 3,
+        "same_band_and_edge": 3,
+        "farther": 0,
+        "closer": 0
+      }
+    },
+    "right_under_1m": {
+      "before": {
+        "measured": 1,
+        "exposure_pass": 1,
+        "active": 1,
+        "stable": 0,
+        "same": 0,
+        "same_band_and_edge": 0,
+        "farther": 0,
+        "closer": 0
+      },
+      "after": {
+        "measured": 1,
+        "exposure_pass": 1,
+        "active": 1,
+        "stable": 1,
+        "same": 1,
+        "same_band_and_edge": 0,
+        "farther": 0,
+        "closer": 0
+      }
+    },
+    "right_under_50cm": {
+      "before": {
+        "measured": 0,
+        "exposure_pass": 0,
+        "active": 0,
+        "stable": 0,
+        "same": 0,
+        "same_band_and_edge": 0,
+        "farther": 0,
+        "closer": 0
+      },
+      "after": {
+        "measured": 0,
+        "exposure_pass": 0,
+        "active": 0,
+        "stable": 0,
+        "same": 0,
+        "same_band_and_edge": 0,
+        "farther": 0,
+        "closer": 0
+      }
+    }
+  },
+  "before": {
+    "starts_by_group": {
+      "all": 14,
+      "edge": 3,
+      "edge_under_1m": 1,
+      "left_under_1m": 1,
+      "near": 1,
+      "dim": 0,
+      "edge_under_50cm": 0,
+      "left_under_50cm": 0,
+      "dim_edge": 0,
+      "dim_edge_under_50cm": 0,
+      "right_under_1m": 0,
+      "right_under_50cm": 0
+    },
+    "speech": {
+      "starts": 14,
+      "finished": 4,
+      "finished_matching_throughout": 4,
+      "finished_matching_onset": 4,
+      "finished_matching_end": 4
+    },
+    "numerical_finished": 4,
+    "compact_finished": 0,
+    "local": {
+      "ir": {
+        "scored": 795,
+        "abs_mm": [
+          6.0,
+          22.0
+        ]
+      },
+      "laser": {
+        "scored": 94,
+        "abs_mm": [
+          10.0,
+          42.0
+        ]
+      }
+    }
+  },
+  "after": {
+    "starts_by_group": {
+      "all": 26,
+      "edge": 4,
+      "edge_under_1m": 3,
+      "left_under_1m": 3,
+      "near": 12,
+      "dim": 1,
+      "edge_under_50cm": 2,
+      "left_under_50cm": 2,
+      "dim_edge": 0,
+      "dim_edge_under_50cm": 0,
+      "right_under_1m": 0,
+      "right_under_50cm": 0
+    },
+    "speech": {
+      "starts": 26,
+      "finished": 26,
+      "finished_matching_throughout": 25,
+      "finished_matching_onset": 25,
+      "finished_matching_end": 26
+    },
+    "numerical_finished": 13,
+    "compact_finished": 13,
+    "local": {
+      "ir": {
+        "scored": 2615,
+        "abs_mm": [
+          5.0,
+          25.3
+        ]
+      },
+      "laser": {
+        "scored": 138,
+        "abs_mm": [
+          15.0,
+          34.2
+        ]
+      }
+    }
+  }
+}

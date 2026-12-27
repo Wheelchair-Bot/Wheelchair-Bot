@@ -79,7 +79,7 @@ class RectifiedPair:
 
 
 def interior(z, matcher):
-    """Diagnostic mask excluding SGBM search borders in both views, ignoring texture."""
+    """Diagnostic mask excluding legacy v2 SGBM search borders in both views, ignoring texture."""
     # For minDisparity 0, SGBM loses count columns on the left. For the
     # reverse pass, minDisparity 1-count moves most of this border to the right.
     other = matcher.x - matcher.scale / np.maximum(z, 1)
@@ -116,7 +116,7 @@ def evaluate(folder):
         "in_range_pixels": int(np.count_nonzero((z >= MIN_MM) & (z <= MAX_MM))),
         "nearest_mm": closest,
         "nearest_xy": [x, y] if closest else None,
-        "sgbm_left_margin_px": matcher.count,
+        "v2_left_margin_px": matcher.count,
         "nearest_interior_mm": inside,
         "estimate_mm": estimate,
         "xy": [surface.x, surface.y] if surface else None,
@@ -150,7 +150,7 @@ def run(folder):
         "metric": "Laser axial mm, non-occluded samples only. Error = estimate minus patch.",
         "patch": "3x3 centered on estimate. At least 7 samples within 6% of the median.",
         "nearest": "Closest 16x16 median with at least 75% of pixels within 6% of it.",
-        "interior": "Secondary nearest measure excluding SGBM borders and masked pixels.",
+        "interior": "Secondary nearest measure excluding legacy v2 SGBM borders and masked pixels.",
         "summary": {
             "pairs": len(pairs),
             "estimates": sum(p["estimate_mm"] is not None for p in pairs),

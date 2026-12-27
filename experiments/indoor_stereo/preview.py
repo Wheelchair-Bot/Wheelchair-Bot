@@ -1,4 +1,4 @@
-"""Build a 15.703 s listening preview from the WAVs produced by the indoor replay."""
+"""Build a 11.75 s listening preview from the WAVs produced by the indoor replay."""
 
 import hashlib
 import subprocess
@@ -7,14 +7,13 @@ from pathlib import Path
 
 ROOT = Path("dist/indoor-stereo")
 RATE = 48000
-# Milliseconds in each original recording. Keep the entire desk run, including
-# the interrupted near cue and the immediate restart of "Distance unavailable".
+# Milliseconds of the recording, including the original gaps between words.
 EXCERPTS = (
-    ("desk_3", 0, 9953),
-    ("boxes", 6250, 9500),
-    ("terrains_67", 3250, 5750),
+    ("desk_3", 0, 7200),
+    ("boxes", 2900, 5350),
+    ("terrains_67", 3100, 5200),
 )
-PCM_SHA256 = "f59744442702cfb434c121e6a950d165371f973049afa5c18fe5121825da52ea"
+PCM_SHA256 = "c0910214c0b2e05c76644114dbd6eef54060eaff8db1c20fe6ed6c7c3c5ecd5d"
 
 
 def build(root=ROOT):

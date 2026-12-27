@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 
 from .depth import SensorError
-from .stereo_luma import matching_pair
+from .stereo_luma import lift_shadows
 
 MIN_MM = 250
 MAX_MM = 2000
@@ -61,39 +61,127 @@ def _similar(first, second):
     return (va >= 64) & (vb >= 64) & (covariance > 0.8 * np.sqrt(np.maximum(0, va * vb)))
 
 
-def _surface(disparity, valid, scale) -> Surface | None:
-    """Select a supported range plateau. Do not report a single extreme pixel."""
-    h, w = disparity.shape
-    rows, cols = h // TILE, w // TILE
-    tiles = np.where(valid, disparity, 0)[: rows * TILE, : cols * TILE]
-    tiles = tiles.reshape(rows, TILE, cols, TILE).transpose(0, 2, 1, 3).reshape(rows, cols, -1)
-    # A strict majority must agree in a 16x16 window. Ignore isolated matches.
-    good = np.count_nonzero(tiles, axis=2) >= 0.65 * TILE**2
-    if not good.any():
+def _textured(image, mask, x, y):
+    """Require real detail across multiple rows and columns in each view."""
+    if not mask[y : y + TILE, x : x + TILE].all():
+        return False
+    tile = image[y : y + TILE, x : x + TILE]
+    # A thin bar with a single horizontal break can pass patch correlation
+    # even though its apparent support is mostly the surrounding flat field.
+    for direction in (tile, tile.T):
+        changes = cv2.absdiff(direction[1:], direction[:-1]) >= 6
+        if np.count_nonzero(changes.sum(axis=1) >= 2) < 3:
+            return False
+    return True
+
+
+def _surface(a, b, disparity, valid, masks, scale, radius, *, dim=False) -> Surface | None:
+    """Find a coherent, uniquely matched 16x16 plateau within the common view."""
+    # An edge crossing the fixed grid can otherwise split its valid support
+    # across two tiles. Sample at half-tile intervals without wrapping borders.
+    step = TILE // 2
+    support = cv2.boxFilter(
+        valid.astype(np.uint8),
+        cv2.CV_16S,
+        (TILE, TILE),
+        normalize=False,
+        anchor=(0, 0),
+        borderType=cv2.BORDER_CONSTANT,
+    )
+    rows, cols = np.subtract(valid.shape, TILE - 1)
+    y, x = np.nonzero(support[:rows:step, :cols:step] >= 0.65 * TILE**2)
+    if not len(x):
         return None
-    y, x = np.nonzero(good)
-    values = tiles[y, x]
+    x, y = x * step, y * step
+    values = np.lib.stride_tricks.sliding_window_view(np.where(valid, disparity, 0), (TILE, TILE))[
+        y, x
+    ].reshape(len(x), -1)
     medians = np.median(values, axis=1)
     close = np.abs(values - medians[:, None]) <= np.maximum(1, 0.06 * medians[:, None])
-    supported = close.sum(axis=1) >= 0.60 * TILE**2
+    # Maintain valid support at the location we report, away from discontinuities.
+    middle = slice(TILE // 2 - 2, TILE // 2 + 2)
+    center = close.reshape(-1, TILE, TILE)[:, middle, middle]
+    supported = (close.sum(axis=1) >= 0.60 * TILE**2) & (center.sum(axis=(1, 2)) >= 12)
     if not supported.any():
         return None
-    # Prefer central tiles for ties on a flat board.
+    # Check multiple candidates within the closest supported layer only.
     nearest = medians[supported].max()
-    candidates = supported & (medians >= nearest - 0.25)
-    indices = np.flatnonzero(candidates)
-    i = indices[np.argmin((x[indices] - cols // 2) ** 2 + (y[indices] - rows // 2) ** 2)]
-    mm = round(scale / float(np.median(values[i, close[i]])))
-    return Surface(mm, int(x[i] * TILE + TILE // 2), int(y[i] * TILE + TILE // 2))
+    indices = np.flatnonzero(supported & (medians >= nearest - max(0.5, nearest * 0.06)))
+    distance = (x[indices] + TILE // 2 - a.shape[1] // 2) ** 2 + (
+        y[indices] + TILE // 2 - a.shape[0] // 2
+    ) ** 2
+    # Break quarter-pixel disparity ties by stronger support, then center proximity.
+    order = np.lexsort((distance, -close[indices].sum(axis=1), -np.rint(4 * medians[indices])))
+    candidates = []
+    for i in indices[order[:8]]:
+        u, v = int(x[i]), int(y[i])
+        if _textured(a, masks[0], u, v):
+            candidates.append((u, v, float(np.median(values[i, close[i]]))))
+    result = _verify_tiles(a, b, candidates, masks[1], scale, radius)
+    if result is not None:
+        return result
+
+    # A dim close surface with little vertical detail can have almost equal
+    # scores a few rows apart at the same horizontal displacement. Require a
+    # strong, reciprocal match on the exact rectified row in this case.
+    if dim:
+        near = [(u, v, d) for u, v, d in candidates if round(scale / d) < 500]
+        result = _verify_tiles(a, b, near, masks[1], scale, radius, same_row=True)
+        if result is not None:
+            return result
+
+    # A half-pixel shift can decorrelate fine detail at both adjacent integer
+    # positions. Resample the narrow view at pixel midpoints only for such
+    # disparities. Require the extra source column and the same reciprocal test.
+    fractional = [
+        (u, v, d)
+        for u, v, d in candidates
+        if 0.25 <= d % 1 <= 0.75
+        and u + TILE < a.shape[1]
+        and masks[0][v : v + TILE, u + TILE].all()
+    ]
+    if not fractional:
+        return None
+    halfway = cv2.addWeighted(a[:, :-1], 0.5, a[:, 1:], 0.5, 0)
+    return _verify_tiles(halfway, b, fractional, masks[1], scale, radius, offset=0.5)
 
 
-def _match(a, b, x0, y0, width, radius, minimum, margin):
+def _verify_tiles(a, b, candidates, mask, scale, radius, offset=0.0, *, same_row=False):
+    minimum = 0.85 if same_row else 0.75
+    for u, v, d in candidates:
+        match = _match(a, b, u, v, TILE, radius, minimum, 0.08, same_row=same_row)
+        if match is None or abs(match[1] - v) > 1 or abs(u + offset - match[0] - d) > 1.5:
+            continue
+        other, row = match
+        if not _textured(b, mask, other, row):
+            continue
+        reverse = _match(b, a, other, row, TILE, radius, minimum, 0.08, same_row=same_row)
+        if reverse is None or abs(reverse[0] - u) > 1 or abs(reverse[1] - v) > 1:
+            continue
+        if same_row and abs(reverse[0] - other - d) > 1.5:
+            continue
+        return Surface(round(scale / d), u + TILE // 2, v + TILE // 2)
+    return None
+
+
+def _match(a, b, x0, y0, width, radius, minimum, margin, *, same_row=False):
     """Find an unambiguous match in either direction, including adjacent rows."""
     patch = a[y0 : y0 + TILE, x0 : x0 + width]
     left, top = max(0, x0 - radius), max(0, y0 - 3)
     window = b[top : y0 + TILE + 3, left : x0 + width + radius]
     scores = cv2.matchTemplate(window, patch, cv2.TM_CCOEFF_NORMED)
-    _, best, _, (u, v) = cv2.minMaxLoc(scores)
+    if same_row:
+        # Compare distinct disparities across every allowed epipolar row (±1).
+        # A distinctly better off-row match suggests bad vertical alignment.
+        center = y0 - top
+        _, best, _, (u, _) = cv2.minMaxLoc(scores[center : center + 1])
+        if scores.max() > best + 0.025:
+            return None
+        scores = scores[max(0, center - 1) : center + 2]
+        v = min(center, 1)
+        top = y0 - v
+    else:
+        _, best, _, (u, v) = cv2.minMaxLoc(scores)
     if best < minimum:
         return None
     scores[max(0, v - 1) : v + 2, max(0, u - 2) : u + 3] = -1
@@ -220,11 +308,17 @@ class StereoDepth:
         # A Gaussian kernel spans most of a narrow pole and mixes its texture
         # with the background. Denoise for SGBM and broad tiles, but verify
         # upright strips on the rectified samples before that blur.
-        rectified = matching_pair(*images, self.masks)
+        lifted = lift_shadows(*images, self.masks)
+        rectified = lifted or images
         a, b = (cv2.GaussianBlur(im, (3, 3), 0.8) for im in rectified)
+        # SGBM leaves a full search-width margin even when a smaller disparity
+        # has valid coverage. Shift that margin outside the grid. Padding is
+        # discarded before verification, which only samples the original pair.
+        left = [cv2.copyMakeBorder(im, 0, 0, self.count, 0, cv2.BORDER_CONSTANT) for im in (a, b)]
+        right = [cv2.copyMakeBorder(im, 0, 0, 0, self.count, cv2.BORDER_CONSTANT) for im in (b, a)]
         # SGBM's signed disparity values have four fractional bits.
-        disparity = self.forward.compute(a, b).astype(np.float32) / 16
-        reverse = self.reverse.compute(b, a).astype(np.float32) / 16
+        disparity = self.forward.compute(*left)[:, self.count :].astype(np.float32) / 16
+        reverse = self.reverse.compute(*right)[:, : -self.count].astype(np.float32) / 16
         target = self.x - disparity
         back = cv2.remap(reverse, target, self.y, cv2.INTER_NEAREST)
         mask = cv2.remap(self.masks[1], target, self.y, cv2.INTER_NEAREST)
@@ -238,20 +332,19 @@ class StereoDepth:
         if not valid.any():
             return None
         aligned = cv2.remap(b, target, self.y, cv2.INTER_LINEAR)
-        broad = valid & _similar(a, aligned)
-        if self.flip:
-            result = _surface(disparity[:, ::-1], broad[:, ::-1], self.scale)
-        else:
-            result = _surface(disparity, broad, self.scale)
-        if result is not None:
-            x = a.shape[1] - result.x if self.flip else result.x
-            if not _unique(a, b, x, result.y, self.scale / result.depth_mm, self.count):
-                result = None
+        # Fine texture can disappear in the blur. Require the same contrast
+        # and correlation thresholds, and verify on the unblurred pair.
+        raw = cv2.remap(rectified[1], target, self.y, cv2.INTER_LINEAR)
+        broad = valid & (_similar(a, aligned) | _similar(rectified[0], raw))
+        result = _surface(
+            *rectified, disparity, broad, self.masks, self.scale, self.count, dim=lifted is not None
+        )
         # Preserve a supported broad result unless a distinctly closer strip wins.
         limit = self.scale / result.depth_mm + 1 if result else 0
         strip = _vertical_surface(
             *rectified, disparity, valid, self.masks, self.scale, self.count, limit
         )
-        if strip is not None and self.flip:
-            strip = Surface(strip.depth_mm, a.shape[1] - strip.x, strip.y)
-        return strip or result
+        result = strip or result
+        if result is not None and self.flip:
+            result = Surface(result.depth_mm, a.shape[1] - result.x, result.y)
+        return result

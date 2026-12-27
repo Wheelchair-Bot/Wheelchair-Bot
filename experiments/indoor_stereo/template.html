@@ -50,11 +50,11 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px}
 @media(max-width:850px){.split{grid-template-columns:1fr}header div{gap:7px}main{padding:25px 0}.facts{gap:10px}.facts span{font-size:.92rem}.card{padding:14px}select{width:100%}.facts b{font-size:1.65rem}}
 @media(max-width:490px){.facts{grid-template-columns:1fr}.facts div{display:flex;align-items:center;gap:14px}.facts b{min-width:6.2rem}.pair{grid-template-columns:1fr}.key{gap:5px 10px}#events button{grid-template-columns:3.7rem 1fr}header small{font-size:.75rem}}
 </style>
-<header><div><b><svg viewBox="0 0 52 30" width="50" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="48" height="26" rx="8"/><circle cx="15" cy="15" r="6"/><circle cx="37" cy="15" r="6"/></svg> Wheelchair-Bot</b><small>Research log &nbsp; / &nbsp; Stereo v2</small></div></header>
+<header><div><b><svg viewBox="0 0 52 30" width="50" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="48" height="26" rx="8"/><circle cx="15" cy="15" r="6"/><circle cx="37" cy="15" r="6"/></svg> Wheelchair-Bot</b><small>Research log &nbsp; / &nbsp; Stereo v3</small></div></header>
 <main>
 <h1>Indoor stereo replay</h1>
 <p class="lead" id="lead"></p>
-<p>Real rooms, original images and independent depth measurements. The software ran offline on ETH3D recordings. The test used no comma hardware or wheelchair. <strong>Bench research only. Silence gives no assurance of clearance.</strong></p>
+<p>Real rooms, original images and independent depth measurements. The software ran offline on the original ETH3D recordings, with no added obstacles. The test used no comma hardware or wheelchair. <strong>Bench research only. Silence gives no assurance of clearance.</strong></p>
 <div class="facts" id="facts"></div>
 <!--PREVIEW-->
 <section id="listen" class="card">
@@ -74,12 +74,24 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px}
 <div>
 <strong id="score"></strong>
 <audio controls preload="metadata" id="voice" aria-label="Recorded software output"></audio>
-<p class="muted">Select a phrase to play from its start. The list includes the intended words of interrupted phrases. Audio ends when the session ends.</p>
+<p class="muted">Select a phrase to play from its start. Audio ends when the session ends.</p>
 <div id="events"></div>
 </div></div>
 </section>
 <section>
-<h2>Where the detector lost coverage</h2>
+<h2>Which distances matched the measurements?</h2>
+<p>Each match is a stable estimate in the same distance band as the nearest measured surface. The totals include pairs with no usable estimate. Both versions used the same frames and timestamps.</p>
+<div class="table" role="region" tabindex="0" aria-label="Before and after results">
+<table><thead><tr><th>Nearest surface</th><th>Pairs</th><th>Matches v2</th><th>Matches v3</th><th>Too far v2</th><th>Too far v3</th></tr></thead><tbody id="comparison"></tbody></table>
+</div>
+<p id="comparison-note"></p>
+<p id="limits"></p>
+<h3>Inspect the original pairs</h3>
+<div id="examples" class="nav"></div>
+<p class="muted">The groups overlap. Each edge covers the outer fifth of the shared view on that side. Both camera images had to average below 38 out of 255 to count as dim. Only infrared measurements were available below 50 cm. These same recordings informed the changes, so results on new scenes may differ.</p>
+</section>
+<section>
+<h2>Coverage by distance</h2>
 <p id="coverage"></p>
 <div class="table"><table><thead><tr><th>Nearest measurement</th><th>All pairs</th><th>Active pairs</th><th>Stable</th><th>Correct band</th></tr></thead><tbody id="bands"></tbody></table></div>
 <p class="muted">Each row counts camera pairs, so a surface can appear many times. Active pairs passed the exposure check during an open session. Correct band means the stable estimate and nearest measured tile fell within the same spoken range.</p>
@@ -93,7 +105,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 40px}
 <details open><summary>How to read these measurements</summary>
 <p id="accuracy"></p>
 <p>The nearest comparison uses the closest coherent 16 × 16 tile in the shared view. It may include the floor, furniture or a surface near the edge. It can miss thin objects. A distance match alone cannot identify an object or establish a clear path.</p>
-<p>Each recording starts a new session. A poor exposure after startup ends it. The two plant clips end before the eight-second startup timeout. The replay uses original timestamps, no artificial targets and no simulated camera delays. Audio comes from the software callback. Physical speaker output and on-device timing remain untested.</p>
+<p>Each recording starts a new session. Startup allows eight seconds to find a usable pair. After startup, a poor exposure removes the estimate. Continued poor exposure ends the session once 600 ms have passed since the last usable pair. The replay uses original timestamps, no artificial targets and no simulated camera delays. Audio comes from the software callback. Physical speaker output and on-device timing remain untested.</p>
 </details>
 <details><summary>Measured points in the original images</summary>
 <p>Manually chosen locations in the first RGB view. The active infrared reference can contain gaps or pick up the tabletop behind a cable. A stable estimate may describe a different patch. Choose a label to view that exact pair.</p>
@@ -111,10 +123,19 @@ const num=n=>n.toLocaleString('en-US'), sec=t=>t.toFixed(2)+' s', mm=x=>x==null?
 const names={boxes:'Gift boxes',trashbin:'Lined bin',desk_3:'Desk and model ship',mannequin_1:'Mannequin 1',mannequin_4:'Mannequin 4',plant_1:'Plant 1',plant_5:'Plant 5',sofa_3:'Sofa',sofa_dark_2:'Sofa in darkness',cables_3:'Cables on table',terrains_45:'Terrains · 4/5',terrains_67:'Terrains · 6/7',delivery_area_45:'Delivery area · 4/5',delivery_area_67:'Delivery area · 6/7'};
 const range=e=>e.index!=null;
 const A=D.all,L=D.laser,S=D.speech;
-const near=D.scenes.flatMap(s=>s.events).filter(e=>e.cue==='stereoNear');
-id('lead').innerHTML='<strong class="warn">'+S.finished+' of '+S.starts+' distance warnings finished.</strong> '+(near.length===1&&!near[0].complete?'The only warning under half a meter cut off after '+sec(near[0].stop-near[0].start)+'.':'');
+const C=D.comparison, groups=C.groups, edge=groups.edge_under_50cm.after;
+const sessions=D.scenes.filter(s=>s.events.some(range)).length;
+id('lead').innerHTML='<strong>'+S.finished+' of '+S.starts+' distance warnings finished.</strong> The previous version finished '+C.before.speech.finished+' of '+C.before.speech.starts+'. In this run, '+C.after.compact_finished+' said “Close” for a reading under half a meter. '+C.after.numerical_finished+' gave a numerical range. Only '+sessions+' of '+D.scenes.length+' replays produced a distance warning.';
+const comparisons={all:'All · 25 cm to 2 m',dim:'Dim views',dim_edge:'Dim views · edges',dim_edge_under_50cm:'Dim edges · under 50 cm',edge_under_1m:'Edges · under 1 m',edge_under_50cm:'Edges · under 50 cm',near:'Anywhere · under 50 cm'};
+for(const [key,label] of Object.entries(comparisons)){
+ const {before:b,after:a}=groups[key],row=id('comparison').insertRow();
+ const head=document.createElement('th');head.scope='row';head.textContent=label;row.append(head);
+ for(const v of [a.measured,b.same,a.same,b.farther,a.farther])row.insertCell().textContent=num(v);
+}
+id('comparison-note').textContent='For close surfaces at the edges, '+edge.farther+' readings still fell in a farther band and '+(edge.measured-edge.stable)+' pairs had no stable reading. Across all distances, the number of wrong bands rose from '+(groups.all.before.closer+groups.all.before.farther)+' to '+(A.closer+A.farther)+' as coverage increased.';
+id('limits').textContent='Of '+num(edge.measured)+' close edge pairs, '+num(groups.left_under_50cm.after.measured)+' were on the left and '+num(groups.right_under_50cm.after.measured)+' on the right. The estimate matched both the side and the band in '+edge.same_band_and_edge+' pairs. Distance speech started on '+C.after.starts_by_group.edge_under_50cm+' of these pairs. In dim views, the speaker started '+C.after.starts_by_group.dim+' warning'+(C.after.starts_by_group.dim===1?'':'s')+'. A single spoken phrase can cover many camera pairs.';
 id('facts').innerHTML=[[num(A.pairs),'synchronized camera pairs'],[num(A.stable),'stable distance readings'],[num(A.farther),'readings in a farther band']].map(([v,t])=>'<div><b>'+v+'</b><span>'+t+'</span></div>').join('');
-id('coverage').textContent='Of '+num(A.measured)+' pairs with a measured surface between 25 cm and 2 m, '+num(A.active)+' reached the active warning session. The software returned a stable distance for '+A.stable+' of those. '+S.finished_matching_throughout+' completed warnings stayed in the measured band throughout playback.';
+id('coverage').textContent='Of '+num(A.measured)+' pairs with a measured surface between 25 cm and 2 m, '+num(A.active)+' reached the active warning session. The software returned a stable distance for '+num(A.compared)+' of those. '+S.finished_matching_throughout+' completed warnings stayed in the measured band throughout playback. In Gift boxes one “Close” began with a 486 mm estimate and a 504 mm infrared measurement.';
 id('accuracy').textContent='The laser recordings had '+L.scored+' stable readings with enough laser data at the selected patch. Their median absolute error was '+L.abs_mm[0]+' mm. On '+L.farther+' of '+L.compared+' stable readings, a different surface was in a nearer band. The other ten runs use separate active infrared cameras, which provide approximate depths.';
 const labels=['25 to under 50 cm','50 to under 100 cm','100 to 200 cm'];
 id('bands').innerHTML=Object.values(A.by_band).map((b,i)=>'<tr><td>'+labels[i]+'</td>'+[b.measured,b.active,b.stable,b.same].map(n=>'<td>'+num(n)+'</td>').join('')+'</tr>').join('');
@@ -129,6 +150,9 @@ for(const s of D.scenes){
  menu.add(new Option(names[s.name],s.name));
  addRow('recordings',names[s.name],()=>openScene(s.name),[num(s.pairs),num(s.live),num(s.stable),s.farther,e.filter(a=>a.complete).length+' / '+e.length]).id='row-'+s.name;
  for(const p of s.points)addRow('points',names[s.name]+' · '+p.description,()=>openScene(s.name,p.index),[p.u+', '+p.v,mm(p.native_mm),mm(p.stable_mm)]);
+}
+for(const [text,[name,i]] of Object.entries(D.examples)){
+ id('examples').append(button(text,()=>openScene(name,i)));
 }
 function openScene(name,i){
  choose(name,i);menu.focus({preventScroll:true});id('listen').scrollIntoView();
@@ -145,7 +169,7 @@ function choose(name,idx){
  document.querySelectorAll('.chosen').forEach(el=>el.classList.remove('chosen'));id('row-'+name).className='chosen';
  id('context').textContent=s.kind+' reference · '+num(s.pairs)+' pairs · '+sec(s.seconds)+' recorded · '+(s.stop_s!=null?'Exposure stop at '+sec(s.stop_s):s.live?'Session reached the end':'Recording ended during warm-up');
  id('score').textContent=cues.length?cues.filter(e=>e.complete).length+' of '+cues.length+' distance phrases finished':'No distance phrase started';
- player.src=s.audio;
+ player.src=s.audio.startsWith('data:')?s.audio:s.audio+'?v=3';
  id('events').replaceChildren();id('frames').replaceChildren();
  for(const i of Object.keys(s.photos).map(Number).filter(x=>x===middle||s.points.some(p=>p.index===x))){
   id('frames').append(button('View pair '+i,()=>{player.pause();still(i);inspect(i)}));
@@ -157,6 +181,7 @@ function choose(name,idx){
   });
   el.innerHTML='<span>▶ '+e.start.toFixed(2)+'</span><b>'+D.words[e.cue]+'</b><small class="'+(e.complete?'ok':'warn')+'">'+(e.complete?'Complete':'Cut short')+' · '+sec(e.stop-e.start)+'</small>';
   if(range(e))el.innerHTML+='<small>Nearest '+mm(e.nearest_mm)+' · Estimate '+mm(e.stable_mm)+'</small>';
+  if(e.same_band_throughout===false)el.innerHTML+='<small class="warn">Different measured band during playback</small>';
   if(e.cut_index!=null)el.innerHTML+='<small>At cutoff · '+(e.cut_raw_mm?'Raw reading '+mm(e.cut_raw_mm):'No raw reading')+'</small>';
   id('events').append(el);
  }
@@ -164,6 +189,11 @@ function choose(name,idx){
  seek.max=s.pairs-1;
  const initial=idx??cues[0]?.index??middle;
  still(initial);inspect(initial);
+ if(idx!=null){
+  player.currentTime=s.track[idx][0];
+  const event=s.events.findIndex(e=>e.index===idx);
+  if(event>=0)id('events').children[event].setAttribute('aria-current','true');
+ }
 }
 function draw(index){
  const el=id('trace'),w=el.clientWidth,h=el.clientHeight,k=window.devicePixelRatio||1;
@@ -183,7 +213,7 @@ function draw(index){
 }
 function inspect(i){
  seek.value=i;const [t,r,a,g]=scene.track[i];
- const stage={warming:'Warm-up',live:'Active',stop:'Exposure stop',stopped:'Stopped'}[g];
+ const stage={warming:'Warm-up',live:'Active',missing:'Poor exposure',stop:'Exposure stop',stopped:'Stopped'}[g];
  const value=sec(t)+' · '+stage+' · Nearest '+mm(r)+' · Estimate '+mm(a);
  id('readout').textContent=value;seek.setAttribute('aria-valuetext',value);draw(i);
 }

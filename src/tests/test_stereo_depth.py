@@ -225,15 +225,18 @@ def test_demo_uses_no_device(monkeypatch, capsys):
 
 
 def test_worker_returns_only_depth_then_reports_stream_failure(monkeypatch, texture):
-    def fake_pairs(service):
+    def fake_pairs(service, *, monitor):
+        assert monitor
         assert service == "camerad"
         yield 15, NS, texture[:, :400], texture[:, 16:416]
+        yield 16, NS + 50_000_000, None, None
         raise SensorError("wide frame lost")
 
     monkeypatch.setattr(stereo, "pairs", fake_pairs)
     pipe = Mock()
     stereo._worker(pipe, stereo._SyntheticRig(), "unit")
-    result, error = pipe.send.call_args_list
+    result, missing, error = pipe.send.call_args_list
+    assert missing.args == ((16, NS + 50_000_000, None),)
     seq, stamp, surface = result.args[0]
     assert (seq, stamp, surface.depth_mm) == (15, NS, 750)
     assert error.args == ("wide frame lost",)
