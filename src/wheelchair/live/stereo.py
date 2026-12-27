@@ -18,7 +18,7 @@ from .speech import RATE, Speaker
 from .stereo_cal import MIN_VIEWS, Calibration, Calibrator
 from .stereo_depth import TILE, StereoDepth, Surface
 from .stereo_input import pairs, unit_id
-from .stereo_track import StereoTracker
+from .stereo_track import MAX_STEP_NS, StereoTracker
 
 NS = 1_000_000_000
 WORDS = {
@@ -155,8 +155,17 @@ class StereoAlerts:
         self.last_close = None
         self.last_uncertain = None
         self.history = deque(maxlen=64)
+        # Scheduling evidence only. Gaps discard the entire window.
+        self.continuous = deque(maxlen=128)
 
     def _consensus(self, surface):
+        track = self.continuous
+        if surface is None or (track and self.stamp - track[-1][0] > MAX_STEP_NS):
+            track.clear()
+        if surface is not None:
+            track.append((self.stamp, surface))
+            while len(track) > 1 and self.stamp - track[1][0] >= 3 * NS:
+                track.popleft()
         self.recent.append(surface)
         if len(self.recent) == 3 and all(self.recent):
             depths = [item.depth_mm for item in self.recent]
@@ -226,37 +235,89 @@ class StereoAlerts:
         # Leave headroom for callback scheduling before the end announcement.
         return not end or end - now >= len(speaker.clips[cue]) * NS // (2 * RATE) + NS // 10
 
-    def _moving_through_band(self, speaker, cue, now, mm):
-        """Defer numerical speech on a trend toward a different band.
+    def _recent_track(self, window_ns):
+        # Include the pair at or just before the cutoff on irregular clocks.
+        start = next(t for t, _ in reversed(self.continuous) if self.stamp - t >= window_ns)
+        return [p for t, p in self.continuous if t >= start]
+
+    def _sustained_far(self, mm, now):
+        # Spatially separate patches can agree on the range. Require 3 s
+        # in one band and 1 s of tight consensus with a settled current patch.
+        if (
+            self.stamp - self.continuous[0][0] < 3 * NS
+            or now - self.stable_since < NS
+            or min(mm - 1000, 2000 - mm) < 0.06 * mm
+            or self._spread(self.recent) > self.PATCH_RADIUS
+            or any(p.cue != "stereoFar" for _, p in self.continuous)
+        ):
+            return False
+        depths = [p.depth_mm for p in self._recent_track(NS)]
+        return max(depths) <= 1.06 * min(depths) and abs(mm - depths[0]) < 0.03 * mm
+
+    def _steady_approach(self, speaker, mm, now):
+        # Crossing 1 m necessarily breaks same-band consensus. Distinguish
+        # an uninterrupted, gradual approach from a loss, jump or reversal.
+        if (
+            self.stamp - self.continuous[0][0] < NS
+            or now - self.stable_since < NS // 4
+            or mm + 0.06 * mm >= 1000
+        ):
+            return False
+        track = self._recent_track(NS)
+        if track[0].cue != "stereoFar":
+            return False
+        for a, b in zip(track, track[1:]):
+            if (
+                self._spread((a, b)) > self.PATCH_RADIUS
+                or not 0.97 * a.depth_mm <= b.depth_mm <= 1.01 * a.depth_mm
+                or (a.cue == "stereoMid" and b.cue == "stereoFar")
+            ):
+                return False
+        # Check the faster of the full and half-second approach rates
+        # so a recent acceleration cannot hide behind a stationary start.
+        full = max(p.depth_mm for p in track) - mm
+        half = max(p.depth_mm for p in self._recent_track(NS // 2)) - mm
+        seconds = max(2.0, len(speaker.clips["stereoMid"]) / (2 * RATE))
+        return mm - seconds * max(full, 2 * half) > 500 + 0.06 * mm
+
+    def _range_hold(self, speaker, cue, now, mm) -> str | None:
+        """Explain why numerical speech should wait, or return None to proceed.
 
         This guard only inhibits speech. Never publish a projected measurement.
         """
         if speaker.last == "stereoTest" and now - self.stable_since < self.SETTLE_NS:
-            return True
+            return "settling"
         if len(self.history) < 3:
-            return False
+            return None
         first, previous, _ = self.history[0]
         elapsed = self.stamp - first
         if elapsed < NS // 2:
-            return False
+            return None
         lo, hi = (500, 1000) if cue == "stereoMid" else (1000, 2000)
         duration = len(speaker.clips[cue]) * NS // (2 * RATE)
+        if (
+            cue == "stereoFar"
+            and speaker.last in ("stereoTest", "noDepth")
+            and not self.interrupted
+            and self._sustained_far(mm, now)
+        ):
+            return None
         # After a gap, use two seconds of evidence for distant readings
         # or jumps between widely separated patches, even in the same band.
         shifted = self._spread([p for _, _, p in self.history]) >= 2 * self.PATCH_RADIUS
         if self.last_uncertain is not None and now - self.stable_since < 2 * self.SETTLE_NS:
             if cue == "stereoFar" or shifted:
-                return True
+                return "reacquiring"
         # Changes of patch within one consensus tolerance of a band edge
         # can flip the phrase even when the median looks stationary.
         if shifted and min(mm - lo, hi - mm) < 0.10 * mm:
-            return True
+            return "patch_jump"
         # Repeating a distant number is low priority. Wait out swings
         # larger than the trend deadband even if their net change is zero.
         if cue == speaker.last == "stereoFar":
             recent = [d for t, d, _ in self.history if self.stamp - t <= self.REARM_NS]
             if max(recent) > 1.03 * min(recent):
-                return True
+                return "swing"
         change = mm - previous
         # At a threshold, require a second interval of uninterrupted support
         # before speaking. A recent swing larger than the consensus tolerance
@@ -264,13 +325,15 @@ class StereoAlerts:
         margin = 0.06 * mm
         depths = [d for _, d, _ in self.history]
         if max(depths) > 1.1 * min(depths):
-            return True
+            return "swing"
         if mm - lo < margin or hi - mm < margin:
             if self.last_uncertain is not None and now - self.last_uncertain < 2 * self.SETTLE_NS:
-                return True
+                return "boundary"
         if abs(change) < mm * 0.03:
-            return False
-        return not lo + margin <= mm + duration * change / elapsed < hi - margin
+            return None
+        if not lo + margin <= mm + duration * change / elapsed < hi - margin:
+            return "trend"
+        return None
 
     def _tentative_close(self, previous, mm, escalation):
         # Near the cutoff, avoid starting a word on a boundary flicker
@@ -285,8 +348,17 @@ class StereoAlerts:
             or (previous == "noDepth" and self.last_close is not None and mm >= 400)
         )
 
-    def _announce(self, speaker, cue, mm, now, end):
-        """Schedule only from current consensus. Do not queue deferred speech."""
+    def _receding_repeat(self, mm, now):
+        # A receding return after a loss can cross 500 mm before
+        # a repeated word finishes. Keep the normal rearm in this case.
+        return (
+            mm >= 400
+            and now - self.stable_since < self.REARM_NS
+            and self.recent[0].depth_mm < self.recent[1].depth_mm < self.recent[2].depth_mm
+        )
+
+    def _announce(self, speaker, cue, mm, now, end) -> str:
+        """Report the first blocking check for replay. Never queue deferred speech."""
         stamp = self.stamp
         self.history.append((stamp, mm, self.recent[-1]))
         while self.history and stamp - self.history[0][0] > NS:
@@ -310,25 +382,39 @@ class StereoAlerts:
             and now - self.stable_since < self.MISSING_NS
             and self._tentative_close(previous, mm, escalation)
         ):
-            return
-        if not close and self._moving_through_band(speaker, cue, now, mm):
+            return "tentative"
+        hold = None if close else self._range_hold(speaker, cue, now, mm)
+        if hold:
             self.uncertain_since = None
-            return
+            return hold
+        if (
+            recovering
+            and cue == "stereoMid"
+            and previous == "noDepth"
+            and not self.interrupted
+            and self._steady_approach(speaker, mm, now)
+        ):
+            recovering = False
+        if repeat_close and previous == "noDepth" and self._receding_repeat(mm, now):
+            return "rearm"
         if (recovering and not close) or (
             (self.interrupted or (repeat_close and same))
             and not escalation
             and now - self.stable_since < self.REARM_NS
         ):
-            return
+            return "settling" if recovering and not close else "rearm"
         self.uncertain_since = None
         # Allow one early restart after cancellation, based only on
         # fresh stable evidence. Never resume a partial phrase.
         retry = self.interrupted and same and now >= self.retry_after
         elapsed = now / NS - speaker.last_at
         ready = elapsed >= (self.REPEAT_NS / NS if same else 2.5)
+        wait = "cooldown"
         if previous in ("stereoTest", "noDepth"):
-            early = close or (previous == "stereoTest" and cue == "stereoMid")
-            ready = (early or ready) and self._finished(speaker, now, immediate=close)
+            ready = ready or close or (previous == "stereoTest" and cue == "stereoMid")
+            if ready:
+                wait = "opening" if previous == "stereoTest" else "loss_notice"
+                ready = self._finished(speaker, now, immediate=close)
         brief = (
             recovering
             or previous == "stereoTest"
@@ -342,14 +428,18 @@ class StereoAlerts:
         key = "stereoClose" if close and brief else cue
         if retry:
             key = speaker.last
-        if (escalation or retry or ready) and self._fits(speaker, key, now, end):
-            if retry and not ready:
-                self.retry_after = now + self.REPEAT_NS
-            if close:
-                self.last_close = now
-            speaker.say(key, now / NS)
-            self.interrupted = False
-            self.spoken = stamp, mm, self.recent[-1]
+        if not (escalation or retry or ready):
+            return wait
+        if not self._fits(speaker, key, now, end):
+            return "end"
+        if retry and not ready:
+            self.retry_after = now + self.REPEAT_NS
+        if close:
+            self.last_close = now
+        speaker.say(key, now / NS)
+        self.interrupted = False
+        self.spoken = stamp, mm, self.recent[-1]
+        return "spoken"
 
     def update(self, speaker, sequence: int, stamp: int, surface: Surface | None, *, end=0):
         now = boot_ns()

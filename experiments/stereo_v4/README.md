@@ -1,6 +1,6 @@
 # Stereo tracking and speech across 36 indoor recordings
 
-[Interactive comparison](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v4/) · [Listen to the warning previews](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v4/#warnings) · [Standalone testing kit v4](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip?v=4)
+[Interactive comparison](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v4/) · [Listen to the warning previews](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v4/#warnings) · [Standalone testing kit v4](https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/download/stereo-bench-v4/Wheelchair-Bot-stereo.zip)
 
 **Stationary, unoccupied bench research only.** The updated software completed all 46 distance warnings it started. It gave no distance warning in 21 recordings and missed most close surfaces at both dim edges. Silence cannot establish clearance. No physical comma, speaker or wheelchair was tested.
 
@@ -66,7 +66,7 @@ python -m pytest -q --no-cov experiments/stereo_v4/test_replay.py src/tests/test
 
 Open `dist/stereo-v4/report.html` or extract `dist/stereo-v4/indoor-comparison.zip`. The archive contains the page, 72 complete session files, summary tables and this guide. Individual raw observation CSVs are in the repository's `experiments/stereo_v4/results` directory. Join them to `session.csv` by name and zero-based index. Only rows marked `live` feed the range estimator.
 
-For a full image rerun, use the archive download and SHA-256 verification blocks in the two earlier studies. Keep the [32 first-set archives](../indoor_stereo/inputs.sha256) in `dist/indoor-stereo` and the [66 additional archives](../edge_bench/inputs.sha256) in `dist/edge-bench/source`. Use the commands below in place of the earlier measurement commands. Laser extraction requires system libarchive.
+For a full v4 image rerun, check out commit `f8de553` in a separate worktree. The measurement script imports the detector from the active checkout. For the [v5 study](../stereo_v5/README.md), use its separate output folder. For v4, use the archive download and SHA-256 verification blocks in the two earlier studies. Keep the [32 first-set archives](../indoor_stereo/inputs.sha256) in `dist/indoor-stereo` and the [66 additional archives](../edge_bench/inputs.sha256) in `dist/edge-bench/source`. Use the commands below in place of the earlier measurement commands. Laser extraction requires system libarchive.
 
 ```sh
 python -m pip install libarchive-c==5.3

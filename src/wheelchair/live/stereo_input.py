@@ -189,8 +189,48 @@ def _side_detail(image: np.ndarray) -> bool:
     )
 
 
+def _shadow_corners(image: np.ndarray) -> bool:
+    """Qualify small, distributed features that disappear on the coarse grid.
+
+    Check real midtones under each corner before counting it. Resampling a
+    clipped edge can otherwise produce a smooth but entirely artificial ramp.
+    """
+    import cv2
+
+    h, w = image.shape
+    crop = image[h // 10 : h - h // 10, w // 20 : w - w // 20]
+    sample = crop[::4, ::4]
+    if not 6 <= sample.mean() < 70:
+        return False
+    mids = sample[(sample > 16) & (sample < 160)]
+    if mids.size < 0.04 * sample.size or mids.std() < 6:
+        return False
+    if np.bincount(mids).max() > 0.6 * mids.size:
+        return False
+    grid = cv2.resize(crop, (192, 128), interpolation=cv2.INTER_AREA)
+    # Unstructured shot noise loses most of its contrast under averaging.
+    if grid.std() < 0.6 * sample.std():
+        return False
+    fraction = cv2.resize(cv2.inRange(crop, 17, 159), (192, 128), interpolation=cv2.INTER_AREA)
+    usable = cv2.erode(fraction, np.ones((3, 3), np.uint8)) >= 153
+    # The smaller structure-tensor eigenvalue needs contrast along two axes.
+    strength = cv2.cornerMinEigenVal(grid.astype(np.float32), 3)
+    peaks = strength == cv2.dilate(strength, np.ones((5, 5), np.uint8))
+    corners = usable & peaks & (strength > 6)
+    blocks = cv2.GaussianBlur(grid, (3, 3), 0.8).reshape(16, 8, 24, 8).clip(16, 160)
+    tiles = corners.reshape(16, 8, 24, 8).any(axis=(1, 3)) & (blocks.std(axis=(1, 3)) >= 4)
+    y, x = np.nonzero(tiles)
+    # One isolated reflection or one textured line is insufficient.
+    return bool(
+        len(x) >= 6
+        and tiles.any(axis=1).sum() >= 3
+        and tiles.any(axis=0).sum() >= 3
+        and max(np.ptp(x), np.ptp(y)) >= 6
+    )
+
+
 def _exposed(image: np.ndarray, margin: int) -> bool:
-    return _central_exposure(image, margin) or _side_detail(image)
+    return _central_exposure(image, margin) or _side_detail(image) or _shadow_corners(image)
 
 
 class ExposureWindow:

@@ -10,6 +10,7 @@ import numpy as np
 
 from .depth import SensorError
 from .stereo_luma import lift_shadows
+from .stereo_peripheral import edge_candidates, recover
 
 MIN_MM = 250
 MAX_MM = 2000
@@ -153,47 +154,13 @@ def _edge_surface(a, b, disparity, valid, masks, scale, radius, current):
     On an edge we can instead require contrast and reciprocal correlation
     across the entire tile, with dense two-way disparity support at its core.
     """
-    # In positive-disparity coordinates the accessible edges are the right
-    # of the first view and the left of the second. Check both at the actual
-    # displacement. Neither a shifted search border nor a padded pixel counts.
-    half, step = TILE // 2, TILE // 4
-    width = a.shape[1]
-    region = np.s_[half : 1 - half : step, half : 1 - half : step]
-    cols = np.arange(half, width - half + 1, step)
-    centers = disparity[region]
-    margin = width // 5
-    peripheral = (cols > width - margin) | (cols - centers < margin)
     # Keep the current verified patch unless the new layer is distinctly closer.
     minimum = max(scale / 500, scale / current.depth_mm + 1 if current else 0)
-    y, x = np.nonzero(valid[region] & peripheral & (centers > minimum))
-    if not len(x):
-        return None
-
-    # The center itself must be a reciprocal pixel. Limit the cost in scenes
-    # densely covered by near texture, then favor coherent close surfaces.
-    seed = centers[y, x]
-    if len(seed) > 512:
-        keep = np.argsort(-seed)[:512]
-        y, x, seed = y[keep], x[keep], seed[keep]
-    x, y = x * step, y * step
-    samples = np.lib.stride_tricks.sliding_window_view(np.where(valid, disparity, 0), (TILE, TILE))[
-        y, x
+    candidates = [
+        (u, v, median)
+        for u, v, median in edge_candidates(disparity, valid, minimum, size=TILE)
+        if _textured(a, masks[0], u, v) and round(scale / median) < 500
     ]
-    d = seed[:, None, None]
-    agree = np.abs(samples - d) <= np.maximum(1.5, 0.04 * d)
-    counts = agree.sum(axis=(1, 2))
-    core = agree[:, half - 2 : half + 2, half - 2 : half + 2]
-    indices = np.flatnonzero((counts >= 0.60 * TILE**2) & (core.sum(axis=(1, 2)) >= 12))
-    # Stronger support can break a tie within a couple of disparity pixels.
-    order = np.argsort(-(seed[indices] + counts[indices] / 50))
-    candidates = []
-    for i in indices[order[:18]]:
-        u, v = int(x[i]), int(y[i])
-        if not _textured(a, masks[0], u, v):
-            continue
-        median = float(np.median(samples[i][agree[i]]))
-        if median > minimum and round(scale / median) < 500:
-            candidates.append((u, v, median))
     return _verify_tiles(
         a, b, candidates, masks[1], scale, radius, same_row=True, require_contrast=True
     )
@@ -409,8 +376,14 @@ class StereoDepth:
             *rectified, disparity, valid, self.masks, self.scale, self.count, result
         )
         result = edge or result
+        peripheral = recover(
+            *rectified, disparity, valid, self.masks, self.scale, self.count, result
+        )
+        result = peripheral or result
         if tracker is not None:
             support = "edge" if edge else "strip" if strip else "tile"
+            if peripheral:
+                support = "peripheral"
             result = tracker.select(
                 result,
                 *rectified,

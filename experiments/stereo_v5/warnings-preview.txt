@@ -1,0 +1,28 @@
+Wheelchair Bot · Five new distance warnings · 15.15 seconds
+
+Stationary software replay only. No physical comma or wheelchair was
+tested. Never rely on a warning or silence to decide whether to move.
+
+These are four separate v5 excerpts. Times refer to the combined preview.
+No distance warning began in the v4 replay of any of these recordings.
+
+00:00.000   Terrains 67, original scene time 0.00–5.45 s
+00:00.000   Stereo test only.
+00:03.686   One to two meters.
+
+00:05.450   Plant, sofa and table, original scene time 8.25–10.75 s
+00:05.789   Half a meter to one meter.
+
+00:07.950   Mannequin head in motion, original scene time 12.55–13.65 s
+00:08.302   Close.
+
+00:09.050   Desk in fast motion, original scene time 15.05–21.15 s
+00:09.372   Close.
+00:09.829   [Original pause]
+00:14.385   Close.
+00:15.150   [End]
+
+All five warnings in the preview matched the measured band throughout.
+Across 36 ETH3D recordings, v5 completed 51 distance warnings. Of these,
+42 matched the nearest measured band throughout. Seventeen recordings
+had no distance warning.
