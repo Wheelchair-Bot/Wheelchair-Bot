@@ -30,8 +30,9 @@ jobs:
           (cd edge-bench && sha256sum --check --quiet checksums.sha256)
           (cd stereo-v4 && sha256sum --check --quiet checksums.sha256)
           (cd stereo-v5 && sha256sum --check --quiet checksums.sha256)
-          cp -R assets edge-bench indoor-stereo stereo-v4 stereo-v5 site/
-          gh release download stereo-bench-v5 --repo "$GITHUB_REPOSITORY" \
+          (cd stereo-v6 && sha256sum --check --quiet checksums.sha256)
+          cp -R assets edge-bench indoor-stereo stereo-v4 stereo-v5 stereo-v6 site/
+          gh release download stereo-bench-v6 --repo "$GITHUB_REPOSITORY" \
             --pattern Wheelchair-Bot-stereo.zip --dir site
           gh release download indoor-replay-v1 --repo "$GITHUB_REPOSITORY" \
             --pattern Indoor-replay.zip --dir site

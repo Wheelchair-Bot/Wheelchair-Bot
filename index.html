@@ -11,8 +11,8 @@
   <meta property="og:image" content="https://wheelchair-bot.github.io/Wheelchair-Bot/assets/power-chair.webp">
   <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
   <link rel="stylesheet" href="assets/type.css">
-  <link rel="stylesheet" href="assets/home.css?v=5">
-  <script src="assets/home.js?v=5" defer></script>
+  <link rel="stylesheet" href="assets/home.css?v=6">
+  <script src="assets/home.js?v=6" defer></script>
 </head>
 <body id="top">
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="icons">
@@ -34,7 +34,7 @@
       <a href="#top" class="brand"><img src="assets/mark.svg" width="41" height="41" alt="">Wheelchair Bot</a>
       <nav id="navigation" aria-label="Main">
         <a href="#top" aria-current="page">Overview</a>
-        <a href="stereo-v5/index.html">Results</a>
+        <a href="stereo-v6/index.html">Results</a>
         <a href="#replay">Replay</a>
         <a href="#warnings">Voice previews</a>
         <a href="#kits">Testing kits</a>
@@ -52,11 +52,11 @@
     <section class="hero">
       <div class="wrap intro">
         <div class="copy">
-          <div class="eyebrow"><svg aria-hidden="true"><use href="#wave"/></svg> Indoor stereo study</div>
+          <div class="eyebrow"><svg aria-hidden="true"><use href="#wave"/></svg> Indoor stereo study · v6</div>
           <h1>Obstacle warnings,<br><em>put to the test.</em></h1>
-          <p>We tested spoken alerts on 36 indoor recordings. All 51 warnings finished, but <a href="stereo-v5/index.html#why">17 recordings had no distance warning</a>.</p>
+          <p>The software gave spoken distance warnings in 19 of 36 indoor recordings. See <a href="stereo-v6/index.html#why">why the other 17 had no distance warning</a>.</p>
           <div class="actions">
-            <a href="stereo-v5/index.html" class="button primary">Explore results <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <a href="stereo-v6/index.html" class="button primary">Explore results <svg aria-hidden="true"><use href="#arrow"/></svg></a>
             <a href="#replay" class="button secondary" id="watch"><svg aria-hidden="true"><use href="#play"/></svg>Watch replay</a>
           </div>
           <div class="safety"><svg aria-hidden="true"><use href="#info"/></svg><span>Bench tests only. Never rely on these cues for travel.</span></div>
@@ -79,7 +79,7 @@
     <div class="wrap showcase">
       <section id="replay">
         <h2>Earlier stereo replay · v3</h2>
-        <p>Watch the original cutoff, then <a href="stereo-v5/index.html?scene=foreground_occlusion#listen">compare v4 and v5</a>.</p>
+        <p>Watch the original cutoff, then <a href="stereo-v6/index.html?scene=foreground_occlusion#listen">compare v5 and v6</a>.</p>
         <div class="theater">
           <video id="replay-video" aria-label="Foreground occlusion, two camera views with distance estimates and actual software speech" playsinline controls preload="none" poster="edge-bench/poster.jpg" src="edge-bench/foreground-occlusion.mp4">
             <track kind="captions" label="English" srclang="en" src="edge-bench/foreground-occlusion.vtt">
@@ -105,7 +105,7 @@
       </section>
       <section id="warnings">
         <h2>Spoken warnings</h2>
-        <p>Hear five new warnings from four indoor recordings.</p>
+        <p>Hear five warnings from four indoor recordings.</p>
         <div class="samples">
           <button data-preview="far" aria-pressed="false">
             <span class="disc"><svg aria-hidden="true"><use href="#play"/></svg></span>
@@ -125,15 +125,15 @@
         </div>
         <audio id="sample-audio" preload="none"></audio>
         <div class="links">
-          <a href="stereo-v5/warnings-preview.mp3" download><svg aria-hidden="true"><use href="#download"/></svg>Download MP3</a>
-          <a href="stereo-v5/warnings-preview.wav" download>WAV</a>
-          <a href="stereo-v5/index.html#listen">All 36 replays <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href="stereo-v6/warnings-preview.mp3" download><svg aria-hidden="true"><use href="#download"/></svg>Download MP3</a>
+          <a href="stereo-v6/warnings-preview.wav" download>WAV</a>
+          <a href="stereo-v6/index.html#listen">All 36 replays <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
         <details><summary>Preview transcript</summary>
           <p><b>Terrains 67</b> “Stereo test only. One to two meters.”</p>
           <p><b>Plant, sofa and table</b> “Half a meter to one meter.”</p>
           <p><b>Mannequin head in motion and Desk in fast motion</b> The first scene says “Close” once. The second says “Close” twice, with the original pause.</p>
-          <a href="stereo-v5/warnings-preview.txt">Timed transcript</a>
+          <a href="stereo-v6/warnings-preview.txt">Timed transcript</a>
         </details>
       </section>
     </div>
@@ -143,15 +143,15 @@
         <div>
           <div class="eyebrow"><svg aria-hidden="true"><use href="#moon"/></svg> Low-light results</div>
           <h2>Close obstacles often went undetected.</h2>
-          <p>In 790 dim pairs, at least one edge showed a surface 25 to just under 50 cm away. The software found a close surface on the same side in 131 pairs, up from 98. Across all lighting conditions, 42 of 51 warnings agreed with the nearest measured distance band throughout playback.</p>
-          <a href="stereo-v5/index.html#changes">Inspect the edge results <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <p>In 790 dim image pairs, at least one edge showed a surface 25 to just under 50 cm away. The software found a close surface on the same side in 143 pairs, up from 131. The spoken warnings stayed the same. Across all lighting conditions, 42 of 51 agreed with the nearest measured distance band throughout playback.</p>
+          <a href="stereo-v6/index.html#changes">Inspect the edge results <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
         <div class="edge">
           <h3>Close readings at the correct edge</h3>
           <p>Dim pairs with a nearby measured surface</p>
           <dl>
-            <div><dt>Left edge of camera 1</dt><dd>33 of 452</dd></div>
-            <div><dt>Right edge of camera 2</dt><dd>98 of 492</dd></div>
+            <div><dt>Left edge of camera 1</dt><dd>42 of 452</dd></div>
+            <div><dt>Right edge of camera 2</dt><dd>101 of 492</dd></div>
           </dl>
           <p>One surface can appear in many pairs. A reading on the same edge may come from another object.</p>
         </div>
@@ -162,11 +162,12 @@
       <p>For stationary, unoccupied tests only. Keep the chair off and disconnected. No physical comma device or wheelchair has been validated.</p>
       <div class="resources">
         <article>
-          <h3>Stereo depth · v5</h3>
+          <h3>Stereo depth · v6</h3>
           <p>Both forward cameras on a comma 3X or four.</p>
-          <a href="Wheelchair-Bot-stereo.zip?v=5" download>Download stereo kit · 67 MB <svg aria-hidden="true"><use href="#download"/></svg></a>
+          <a href="Wheelchair-Bot-stereo.zip?v=6" download>Download stereo kit · 67 MB <svg aria-hidden="true"><use href="#download"/></svg></a>
+          <a href="Wheelchair-Bot-stereo.sha256?v=6" download>Download kit checksums</a>
           <a href="Stereo-checkerboard.svg">Calibration checkerboard</a>
-          <a href="Stereo-voice.mp3?v=5">Hear all seven prompts</a>
+          <a href="Stereo-voice.mp3?v=6">Hear all seven prompts</a>
           <a href="https://github.com/Wheelchair-Bot/Wheelchair-Bot/blob/main/docs/stereo.md">Setup guide</a>
         </article>
         <article>
@@ -202,6 +203,7 @@
         </div>
         <div>
           <h3>Earlier tests</h3>
+          <a href="stereo-v5/index.html">36 indoor recordings · v5</a>
           <a href="stereo-v4/index.html">36 indoor recordings · v4</a>
           <a href="edge-bench/index.html">22 additional recordings · v3</a>
           <a href="indoor-stereo/index.html?v=3">First 14 indoor replays</a>
@@ -209,7 +211,7 @@
           <a href="Indoor-results.html">Indoor navigation models</a>
         </div>
       </div>
-      <p class="credit">Stereo footage by Thomas Schöps and colleagues, <a href="https://eth3d.ethz.ch/slam_datasets">ETH3D</a>. Footage, annotated replay and derived results under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. <a href="https://github.com/Wheelchair-Bot/Wheelchair-Bot/tree/main/experiments/stereo_v5">Study method and measurements</a></p>
+      <p class="credit">Stereo footage by Thomas Schöps and colleagues, <a href="https://eth3d.ethz.ch/slam_datasets">ETH3D</a>. Footage, annotated replay and derived results under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. <a href="https://github.com/Wheelchair-Bot/Wheelchair-Bot/tree/main/experiments/stereo_v6">Study method and measurements</a></p>
     </div>
   </footer>
 </body>
