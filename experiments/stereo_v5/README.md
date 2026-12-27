@@ -95,7 +95,7 @@ python -m experiments.stereo_v5.report
 python -m pytest -q --no-cov experiments/stereo_v5 experiments/stereo_v4 src/tests/test_stereo*.py
 ```
 
-The archive is written to `dist/stereo-v5/indoor-comparison.zip`. To repeat the image measurement before replay, follow the source download instructions for the [first 14](../indoor_stereo/README.md) and [additional 22](../edge_bench/README.md) sessions. Install system libarchive and run the following from the repository root. The explicit destination keeps the archived v4 observations intact.
+The archive is written to `dist/stereo-v5/indoor-comparison.zip`. For the historical v5 image measurement, use a separate checkout of commit `26a2863`. The current detector has changed. In that checkout, follow the source download instructions for the [first 14](../indoor_stereo/README.md) and [additional 22](../edge_bench/README.md) sessions. Install system libarchive and run the following from the repository root. The explicit destination keeps the archived v4 observations intact.
 
 ```sh
 (cd dist/indoor-stereo && sha256sum -c ../../experiments/indoor_stereo/inputs.sha256)
