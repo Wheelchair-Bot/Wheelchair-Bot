@@ -1,0 +1,29 @@
+Wheelchair Bot · Indoor stereo warning comparison · 12 seconds
+
+Software replay for stationary bench tests only. Do not rely on speech or
+silence to decide whether to move. Times refer to the combined preview.
+Each excerpt keeps the original timing and any interruption.
+
+00:00.000   Plant 2 in dim light, v3, first 2.60 seconds
+00:00.000   Stereo test only.
+00:02.101   [The beginning of “Close” cuts off after 111 milliseconds.]
+00:02.212   [Silence]
+
+00:02.600   Plant 2 in dim light, v4, first 2.60 seconds
+00:02.600   Stereo test only.
+00:04.296   Close.
+
+00:05.200   Trashbin, v4, from 4.00 to 6.40 seconds
+00:05.476   Half a meter to one meter.
+
+00:07.600   Boxes, v4, from 32.90 to 35.00 seconds
+00:07.877   One to two meters.
+
+00:09.700   Foreground occlusion, v4, from 5.35 to 7.65 seconds
+00:10.101   Distance unavailable.
+
+In Plant 2, the updated word lasted 457 milliseconds. The nearest measured
+surface briefly changed distance bands while the word played.
+Across 36 ETH3D replays, all 46 v4 distance warnings finished. Only 37
+agreed with the nearest measured band throughout. In 21 recordings, v4
+gave no distance warning. No physical comma or wheelchair was tested.
