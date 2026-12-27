@@ -28,7 +28,7 @@ jobs:
           cp -- *.html *.mp3 *.mp4 *.srt *.wav *.zip *.sha256 Stereo-checkerboard.svg site/
           (cd indoor-stereo && sha256sum --check --quiet checksums.sha256)
           cp -R indoor-stereo site/
-          gh release download stereo-bench-v2 --repo "$GITHUB_REPOSITORY" \
+          gh release download stereo-bench-v3 --repo "$GITHUB_REPOSITORY" \
             --pattern Wheelchair-Bot-stereo.zip --dir site
           gh release download indoor-replay-v1 --repo "$GITHUB_REPOSITORY" \
             --pattern Indoor-replay.zip --dir site
