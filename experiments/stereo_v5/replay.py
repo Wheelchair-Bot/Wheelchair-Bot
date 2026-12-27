@@ -122,17 +122,18 @@ def explain(scene, rows):
     )
 
 
-def baseline(root=ROOT):
-    expected = json.loads((v4.RESULTS / "summary.json").read_text())
-    data = {name: v4.load(name) for name in SCENES}
+def baseline(root=ROOT, *, folder=v4.RESULTS, archive=ARCHIVE, scheduler=v4.V4Alerts):
+    """Reject drift in the earlier summary or any sample of its published audio."""
+    expected = json.loads((folder / "summary.json").read_text())
+    data = {name: v4.load(name, folder) for name in SCENES}
     audio = root / "baseline"
-    scenes = [trace(name, rows, audio, v4.V4Alerts) for name, rows in data.items()]
+    scenes = [trace(name, rows, audio, scheduler) for name, rows in data.items()]
     if v4.summarize(scenes, data) != expected:
-        raise ValueError("The v4 replay differs from the published summary")
+        raise ValueError(f"Replay differs from the published summary in {folder}")
     for name in SCENES:
         wav = f"{name}.wav"
-        if (audio / wav).read_bytes() != (ARCHIVE / wav).read_bytes():
-            raise ValueError(f"The v4 replay differs from published audio for {name}")
+        if (audio / wav).read_bytes() != (archive / wav).read_bytes():
+            raise ValueError(f"Replay differs from published audio for {name}")
     return scenes, data
 
 
@@ -181,9 +182,15 @@ def run(folder=RESULTS, root=ROOT):
     data = {name: v4.load(name, folder) for name in SCENES}
     compare(previous, data)
     scenes = [trace(name, rows, root / "audio") for name, rows in data.items()]
+    return save_comparison(folder, ("v4", old, previous), ("v5", scenes, data))
+
+
+def save_comparison(folder, before, after):
+    prior, _, previous = before
+    current, scenes, data = after
     groups = {}
     diagnoses = []
-    for version, results, observations in (("v4", old, previous), ("v5", scenes, data)):
+    for version, results, observations in (before, after):
         for label, names in (
             ("first14", FIRST),
             ("additional22", ADDITIONAL),
@@ -203,7 +210,7 @@ def run(folder=RESULTS, root=ROOT):
         writer.writerows(diagnoses)
     with (folder / "decisions.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
-        writer.writerow(("name", "index", "v4", "v5"))
+        writer.writerow(("name", "index", prior, current))
         for name in SCENES:
             writer.writerows(
                 (name, a["index"], a["decision"], b["decision"])

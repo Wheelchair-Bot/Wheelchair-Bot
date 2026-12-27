@@ -3,6 +3,7 @@
 import pytest
 
 pytest.importorskip("cv2", reason="Install the stereo extra")
+import cv2
 import numpy as np
 
 from wheelchair.live.stereo import _SyntheticRig
@@ -99,3 +100,64 @@ def test_matching_low_contrast_shadow_texture_for_either_camera_order(x, reverse
     blank = np.full_like(a, 32)
     assert tracker.observe(blank, blank, stamp=50_000_000) is None
     assert tracker.support is None
+
+
+def _bounded_patch(x, y, fractional=False):
+    """A 14-pixel patch with invalid data immediately beyond its boundary."""
+    rng = np.random.default_rng(399)
+    a, b = rng.integers(16, 54, (2, 80, 400), dtype=np.uint8)
+    tile = a[y : y + 14, x : x + 14]
+    if fractional:
+        tile = cv2.addWeighted(tile, 0.5, a[y : y + 14, x + 1 : x + 15], 0.5, 0)
+    b[y : y + 14, x - 30 : x - 16] = tile
+    d = np.full(a.shape, 30.5 if fractional else 30, dtype=np.float32)
+    masks = [np.zeros_like(a), np.zeros_like(b)]
+    masks[0][y : y + 14, x : x + 14 + int(fractional)] = 1
+    masks[1][y : y + 14, x - 30 : x - 16] = 1
+    return a, b, d, masks[0] != 0, masks
+
+
+@pytest.mark.parametrize("x", [91, 349])
+def test_between_grid_points_requires_fully_observed_patch(x):
+    pair = _bounded_patch(x, 31)
+    assert recover(*pair, 12000, 64, None) == Surface(400, x + 7, 38)
+    pair[-1][1][31, x - 30] = 0
+    assert recover(*pair, 12000, 64, None) is None
+
+
+@pytest.mark.parametrize("x", [90, 348])
+def test_fractional_edge_requires_extra_column_and_reciprocity(x):
+    pair = _bounded_patch(x, 30, fractional=True)
+    assert recover(*pair, 12200, 64, None) == Surface(400, x + 7, 37)
+    pair[-1][0][30, x + 14] = 0
+    assert recover(*pair, 12200, 64, None) is None
+    pair[-1][0][30, x + 14] = 1
+    pair[1][30:44, x - 6 : x + 8] = pair[1][30:44, x - 30 : x - 16]
+    assert recover(*pair, 12200, 64, None) is None
+
+
+@pytest.mark.parametrize("x", [91, 349])
+def test_shadow_texture_needs_structure_and_preserves_existing_close_surface(x):
+    pair = _bounded_patch(x, 31)
+    rng = np.random.default_rng(165)
+    pattern = cv2.GaussianBlur(rng.normal(size=(14, 14)), (5, 5), 1.1)
+    tile = np.rint(28 + pattern * 4 / pattern.std()).astype(np.uint8)
+    assert 3 < tile.std() < 5
+    pair[0][31:45, x : x + 14] = pair[1][31:45, x - 30 : x - 16] = tile
+    assert recover(*pair, 12000, 64, None) == Surface(400, x + 7, 38)
+    assert recover(*pair, 12000, 64, Surface(460, 200, 40)) is None
+    # Keep the histogram and perfect two-view agreement, destroy the structure.
+    noise = rng.permutation(tile.ravel()).reshape(tile.shape)
+    pair[0][31:45, x : x + 14] = pair[1][31:45, x - 30 : x - 16] = noise
+    assert recover(*pair, 12000, 64, None) is None
+
+
+@pytest.mark.parametrize("x", [91, 349])
+def test_dense_search_rejects_weak_center_or_incomplete_disparity(x):
+    pair = _bounded_patch(x, 31)
+    valid = pair[3]
+    valid[37, x + 5 : x + 7] = False
+    assert recover(*pair, 12000, 64, None) is None
+    valid[37, x + 5 : x + 7] = True
+    valid[31:33, x : x + 10] = False
+    assert recover(*pair, 12000, 64, None) is None

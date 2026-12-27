@@ -1,6 +1,6 @@
 # Why 21 indoor replays had no distance warning
 
-[Interactive comparison](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v5/) · [Listen to the new warnings](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v5/#warnings) · [Download the v5 testing kit](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip?v=5)
+[Interactive comparison](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v5/) · [Listen to the new warnings](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v5/#warnings) · [Download the v5 testing kit](https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/download/stereo-bench-v5/Wheelchair-Bot-stereo.zip)
 
 **Stationary, unoccupied bench experiment only.** The updated software gave a distance warning in 19 of 36 recordings, up from 15. It missed most close surfaces at both dim edges. Silence cannot establish clearance. These tests used recorded ETH3D images on a host computer. No physical comma 3X, comma four, speaker or wheelchair was tested.
 
@@ -95,7 +95,7 @@ python -m experiments.stereo_v5.report
 python -m pytest -q --no-cov experiments/stereo_v5 experiments/stereo_v4 src/tests/test_stereo*.py
 ```
 
-The archive is written to `dist/stereo-v5/indoor-comparison.zip`. To repeat the image measurement before replay, follow the source download instructions for the [first 14](../indoor_stereo/README.md) and [additional 22](../edge_bench/README.md) sessions. Install system libarchive and run the following from the repository root. The explicit destination keeps the archived v4 observations intact.
+The archive is written to `dist/stereo-v5/indoor-comparison.zip`. For the historical v5 image measurement, use a separate checkout of commit `26a2863`. The current detector has changed. In that checkout, follow the source download instructions for the [first 14](../indoor_stereo/README.md) and [additional 22](../edge_bench/README.md) sessions. Install system libarchive and run the following from the repository root. The explicit destination keeps the archived v4 observations intact.
 
 ```sh
 (cd dist/indoor-stereo && sha256sum -c ../../experiments/indoor_stereo/inputs.sha256)

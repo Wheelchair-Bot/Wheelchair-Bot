@@ -15,7 +15,7 @@ from .publish import player, stage
 from .replay import HERE, REASONS, RESULTS, ROOT, SCENES, compare
 
 
-def preview(root):
+def preview(root, name="new-warnings.wav"):
     """Join unaltered replay excerpts, including the pause between Desk 2 warnings."""
     clips = (
         ("terrains_67", 0, 5450),
@@ -23,7 +23,7 @@ def preview(root):
         ("mannequin_head", 12550, 13650),
         ("desk_2", 15050, 21150),
     )
-    path = root / "new-warnings.wav"
+    path = root / name
     with wave.open(str(path), "wb") as out:
         out.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
         for name, start, end in clips:
@@ -37,50 +37,56 @@ def preview(root):
     return path
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pages", action="store_true", help="Stage the web report and MP3")
-    args = parser.parse_args()
-    current = json.loads((RESULTS / "summary.json").read_text())
-    old = json.loads((v4.RESULTS / "summary.json").read_text())
+def load_study(root, prior_folder, folder, prior, current_version, baseline="baseline/"):
+    """Join saved sessions to a checked pair of replay tracks for every recording."""
+    current = json.loads((folder / "summary.json").read_text())
+    old = json.loads((prior_folder / "summary.json").read_text())
     before = {s["name"]: s for s in old["scenes"]}
-    previous = {name: v4.load(name) for name in SCENES}
-    latest = {name: v4.load(name, RESULTS) for name in SCENES}
-    v4.restore_sessions(previous, v4.RESULTS)
-    v4.restore_sessions(latest, RESULTS)
+    previous = {name: v4.load(name, prior_folder) for name in SCENES}
+    latest = {name: v4.load(name, folder) for name in SCENES}
+    v4.restore_sessions(previous, prior_folder)
+    v4.restore_sessions(latest, folder)
     compare(previous, latest)
 
     diagnoses = defaultdict(dict)
-    with (RESULTS / "diagnosis.csv").open() as stream:
+    with (folder / "diagnosis.csv").open() as stream:
         for row in csv.DictReader(stream):
             diagnoses[row["name"]][row["version"]] = row
     decisions = defaultdict(list)
-    with (RESULTS / "decisions.csv").open() as stream:
+    with (folder / "decisions.csv").open() as stream:
         for row in csv.DictReader(stream):
             pairs = decisions[row["name"]]
             if int(row["index"]) != len(pairs):
                 raise ValueError("Misaligned decision trace")
-            pairs.append([row["v4"], row["v5"]])
+            pairs.append([row[prior], row[current_version]])
 
     summary = {
-        "groups": json.loads((RESULTS / "comparison.json").read_text()),
+        "groups": json.loads((folder / "comparison.json").read_text()),
         "words": current["words"],
         "scenes": [],
     }
     files = []
     for s in current["scenes"]:
         name = s["name"]
-        for folder, result in (("baseline", before[name]), ("audio", s)):
-            path = ROOT / folder / f"{name}.wav"
+        for subfolder, result in (("baseline", before[name]), ("audio", s)):
+            path = root / subfolder / f"{name}.wav"
             check_audio(path, result)
             files.append(path)
-        baseline = "../stereo-v4/audio/" if args.pages else "baseline/"
         entry = recording(s, before[name], previous[name], latest[name], baseline)
         if len(decisions[name]) != len(entry["track"]):
             raise ValueError(f"Missing decisions for {name}")
         entry.update(diagnosis=diagnoses[name], decisions=decisions[name])
         summary["scenes"].append(entry)
 
+    return summary, files
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pages", action="store_true", help="Stage the web report and MP3")
+    args = parser.parse_args()
+    baseline = "../stereo-v4/audio/" if args.pages else "baseline/"
+    summary, files = load_study(ROOT, v4.RESULTS, RESULTS, "v4", "v5", baseline)
     block = (HERE / "diagnosis.html").read_text().replace("__REASONS__", json.dumps(REASONS))
     html = render(summary, "v4", "v5", "mannequin_head", block)
     html = html.replace("<!--PREVIEW-->", player(args.pages))

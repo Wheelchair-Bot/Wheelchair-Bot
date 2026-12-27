@@ -97,9 +97,13 @@ def recording(s, earlier, old, data, baseline="baseline/"):
 def render(summary, prior, current, initial, diagnostics=""):
     html = (HERE / "template.html").read_text()
     groups = summary["groups"]["all"]
-    for label, key in (("OLD", prior), ("NEW", current)):
-        html = html.replace(f"__{label}__", key)
-        html = html.replace(f"__{label}_CLOSE__", str(groups[key]["close_errors"]["too_close"]))
+    html = html.replace("__OLD__", prior).replace("__NEW__", current)
+    old, new = (groups[k]["close_errors"]["too_close"] for k in (prior, current))
+    change = f"stayed at {new}"
+    if old != new:
+        verb = "rose" if new > old else "fell"
+        change = f"{verb} from {old} to {new}"
+    html = html.replace("__CLOSE_CHANGE__", change)
     html = html.replace("__INITIAL__", initial).replace("<!--DIAGNOSIS-->", diagnostics)
     html = html.replace("/*INSPECT*/", "explainFrame(i);" if diagnostics else "")
     payload = json.dumps(summary, separators=(",", ":"), allow_nan=False)

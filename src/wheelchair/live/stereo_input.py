@@ -189,7 +189,23 @@ def _side_detail(image: np.ndarray) -> bool:
     )
 
 
-def _shadow_corners(image: np.ndarray) -> bool:
+def _fine_contrast(sample: np.ndarray, blurred: np.ndarray) -> bool:
+    """Reject isolated bright regions and noise in a dim, high-resolution view."""
+
+    def spread(hist):
+        # The middle half excludes small glare spots and clipped shadows.
+        size = hist.sum()
+        low, high = np.searchsorted(hist.cumsum(), [size // 4, 3 * size // 4])
+        return high - low
+
+    hist = np.bincount(blurred.ravel(), minlength=256)
+    if np.convolve(hist, np.ones(5, dtype=int), "valid").max() > 0.60 * blurred.size:
+        return False
+    raw = np.bincount(sample.ravel(), minlength=256)
+    return spread(hist) >= max(4, 0.75 * spread(raw))
+
+
+def _shadow_corners(image: np.ndarray, *, fine: bool = False) -> bool:
     """Qualify small, distributed features that disappear on the coarse grid.
 
     Check real midtones under each corner before counting it. Resampling a
@@ -200,37 +216,62 @@ def _shadow_corners(image: np.ndarray) -> bool:
     h, w = image.shape
     crop = image[h // 10 : h - h // 10, w // 20 : w - w // 20]
     sample = crop[::4, ::4]
-    if not 6 <= sample.mean() < 70:
-        return False
-    mids = sample[(sample > 16) & (sample < 160)]
-    if mids.size < 0.04 * sample.size or mids.std() < 6:
-        return False
-    if np.bincount(mids).max() > 0.6 * mids.size:
-        return False
-    grid = cv2.resize(crop, (192, 128), interpolation=cv2.INTER_AREA)
+    if fine:
+        # A second scale can resolve small features in broadly lit shadows.
+        # Exclude mostly dark scenes and never upsample to manufacture detail.
+        if crop.shape[0] < 256 or crop.shape[1] < 384 or not 10 <= sample.mean() < 38:
+            return False
+        if (sample <= 8).mean() > 0.20 or (sample > 235).mean() > 0.05:
+            return False
+        if ((sample >= 17) & (sample < 160)).mean() < 0.20:
+            return False
+        size, floor, minimum = (384, 256), 12, 4
+    else:
+        if not 6 <= sample.mean() < 70:
+            return False
+        mids = sample[(sample > 16) & (sample < 160)]
+        if mids.size < 0.04 * sample.size or mids.std() < 6:
+            return False
+        if np.bincount(mids).max() > 0.6 * mids.size:
+            return False
+        size, floor, minimum = (192, 128), 16, 3
+
+    grid = cv2.resize(crop, size, interpolation=cv2.INTER_AREA)
     # Unstructured shot noise loses most of its contrast under averaging.
-    if grid.std() < 0.6 * sample.std():
-        return False
-    fraction = cv2.resize(cv2.inRange(crop, 17, 159), (192, 128), interpolation=cv2.INTER_AREA)
+    if fine:
+        blurred = cv2.GaussianBlur(grid, (5, 5), 1)
+        if blurred.std() < 0.75 * sample.std() or not _fine_contrast(sample, blurred):
+            return False
+    else:
+        if grid.std() < 0.6 * sample.std():
+            return False
+        blurred = cv2.GaussianBlur(grid, (3, 3), 0.8)
+    fraction = cv2.resize(cv2.inRange(crop, floor + 1, 159), size, interpolation=cv2.INTER_AREA)
     usable = cv2.erode(fraction, np.ones((3, 3), np.uint8)) >= 153
     # The smaller structure-tensor eigenvalue needs contrast along two axes.
     strength = cv2.cornerMinEigenVal(grid.astype(np.float32), 3)
     peaks = strength == cv2.dilate(strength, np.ones((5, 5), np.uint8))
     corners = usable & peaks & (strength > 6)
-    blocks = cv2.GaussianBlur(grid, (3, 3), 0.8).reshape(16, 8, 24, 8).clip(16, 160)
-    tiles = corners.reshape(16, 8, 24, 8).any(axis=(1, 3)) & (blocks.std(axis=(1, 3)) >= 4)
+    shape = (size[1] // 8, 8, size[0] // 8, 8)
+    blocks = blurred.reshape(shape).clip(floor, 160)
+    tiles = corners.reshape(shape).any(axis=(1, 3)) & (blocks.std(axis=(1, 3)) >= 4)
     y, x = np.nonzero(tiles)
     # One isolated reflection or one textured line is insufficient.
     return bool(
         len(x) >= 6
-        and tiles.any(axis=1).sum() >= 3
-        and tiles.any(axis=0).sum() >= 3
-        and max(np.ptp(x), np.ptp(y)) >= 6
+        and tiles.any(axis=1).sum() >= minimum
+        and tiles.any(axis=0).sum() >= minimum
+        and max(np.ptp(x), np.ptp(y)) >= size[0] // 32
     )
 
 
 def _exposed(image: np.ndarray, margin: int) -> bool:
-    return _central_exposure(image, margin) or _side_detail(image) or _shadow_corners(image)
+    return (
+        _central_exposure(image, margin)
+        or _side_detail(image)
+        or _shadow_corners(image)
+        or _shadow_corners(image, fine=True)
+    )
 
 
 class ExposureWindow:
