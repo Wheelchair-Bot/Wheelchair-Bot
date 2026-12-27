@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Close obstacles in dim rooms · Wheelchair-Bot</title>
+<!--FONT-->
 <style>
-:root{--ink:#102d2d;--sub:#405853;--line:#c2d0c7;--green:#00624f;--mint:#e4f4ea;--rust:#942d12;--accent:#bbf597}
+:root{--ink:#151731;--sub:#50526a;--line:#d7d9e7;--green:#5033ca;--mint:#f1efff;--rust:#a63618;--accent:#dfdaff}
 *{box-sizing:border-box}
-body{margin:0;font:18px/1.5 system-ui,sans-serif;color:var(--ink);background:#f5f6ef;font-variant-numeric:tabular-nums}
+body{margin:0;font:18px/1.5 "DM Sans",system-ui,sans-serif;color:var(--ink);background:#f8f8fe;font-variant-numeric:tabular-nums}
 header{background:var(--ink);color:white}
 header div,main,footer{width:min(1190px,93%);margin:auto}
 header div,header b,.top,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
@@ -16,10 +17,14 @@ header div{padding:16px 0}
 header svg,header a{color:var(--accent)}
 header small{font-weight:700;letter-spacing:1.4px;text-transform:uppercase}
 header a{font-weight:700}
+header .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-size:1.32rem;color:white}
+header nav{display:flex;flex-wrap:wrap;gap:12px 24px;font-size:1rem}
+header nav a{text-decoration:none;padding-block:6px}
+header a:hover{text-decoration:underline}
 main{padding:clamp(22px,4vw,44px) 0 8px}
 h1,h2,h3,figure,p,dl,dd{margin:0}
-h1,h2,h3{line-height:1.13;letter-spacing:-.035em;text-wrap:balance}
-h1{font-size:clamp(2.35rem,5.4vw,4.4rem);letter-spacing:-.05em}
+h1,h2,h3{line-height:1.13;letter-spacing:-.014em;text-wrap:balance}
+h1{font-size:clamp(2.35rem,5.4vw,4.4rem);letter-spacing:-.014em}
 h2{font-size:clamp(1.55rem,3vw,2rem)}
 h3{font-size:1.26rem;margin:16px 0 8px}
 p{max-width:84ch;margin:10px 0}
@@ -31,17 +36,17 @@ section{margin:30px 0;scroll-margin-top:12px}
 .facts,.split,.pair,#values{display:grid;gap:16px}
 .facts{grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);padding:18px 0;margin-top:22px}
 .facts dt{font-weight:650}
-.facts dd{font-size:clamp(1.6rem,3vw,2.5rem);letter-spacing:-.04em;font-weight:770;color:var(--green)}
+.facts dd{font-size:clamp(1.6rem,3vw,2.5rem);letter-spacing:-.014em;font-weight:770;color:var(--green)}
 .facts small{display:block;font-size:1rem;font-weight:480;color:var(--sub);letter-spacing:normal}
 .card{border-radius:16px;border:1px solid var(--line);background:white;padding:clamp(14px,2.2vw,26px)}
 .split{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(14px,3vw,32px);margin:12px 0}
-button,select{font:inherit;font-weight:650;color:var(--ink);cursor:pointer;min-height:46px;max-width:100%;border-radius:8px;border:1px solid #748a83;padding:8px 12px;background:white}
+button,select{font:inherit;font-weight:650;color:var(--ink);cursor:pointer;min-height:46px;max-width:100%;border-radius:8px;border:1px solid #85849c;padding:8px 12px;background:white}
 button:hover{background:var(--mint)}
 :focus-visible{outline:4px solid #216dc5;outline-offset:3px}
 header a:focus-visible{outline-color:white}
 select{background:var(--ink);color:white}
 label{font-weight:700;display:block;margin-bottom:6px}
-.top label{margin:0}
+.top label{margin:0 0 0 auto}
 #scene{flex:1;max-width:min(28rem,100%)}
 .actions{gap:8px}
 .actions button{font-size:1rem;text-align:left}
@@ -59,7 +64,7 @@ figcaption{margin-top:8px}
 #inspect{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
 input{width:100%;accent-color:var(--green);height:28px;cursor:pointer;margin:6px 0}
 #values{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
-#values div{padding:9px 12px;background:#f1f5f0;border-radius:6px}
+#values div{padding:9px 12px;background:#f4f3ff;border-radius:6px}
 #values dd{font-weight:700;font-size:1.15rem}
 .table{overflow:auto;padding:4px;margin:8px -4px}
 table{width:100%;text-align:right;border-spacing:0;white-space:nowrap;font-size:1.05rem}
@@ -70,7 +75,7 @@ tbody th{font-weight:650}
 #edges td:nth-child(7){font-weight:800;color:var(--green)}
 td button,th button{background:transparent;border:none;text-decoration:underline;text-underline-offset:3px;color:var(--green);text-align:left;padding:4px}
 #recordings th{padding-block:5px}
-.chosen{background:#dcefe2}
+.chosen{background:#ebe8ff}
 details,footer{border-top:1px solid var(--line)}
 summary{cursor:pointer;font-weight:700;padding:12px 0}
 footer{padding:12px 0 36px}
@@ -78,11 +83,13 @@ footer{padding:12px 0 36px}
  .split{grid-template-columns:minmax(0,1fr)}
  #values{grid-template-columns:repeat(2,minmax(0,1fr))}
  .top{gap:8px}
+ .top label{margin:0}
  #scene{flex:auto;max-width:100%;width:100%}
  .facts{gap:10px}
  header small{display:none}
 }
 @media(max-width:620px){
+ header nav{display:grid;grid-template-columns:repeat(3,auto);gap:4px 18px;font-size:.97rem}
  .facts,.pair{grid-template-columns:minmax(0,1fr)}
  .facts div{display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:center}
  .facts small{grid-column:1/-1}
@@ -93,14 +100,12 @@ footer{padding:12px 0 36px}
  #values dd{font-size:1rem}
  th,td{padding-inline:8px}
 }
-@media(max-width:370px){#values{grid-template-columns:1fr}.facts div{display:block}}
+@media(max-width:370px){header nav{grid-template-columns:repeat(2,auto)}#values{grid-template-columns:1fr}.facts div{display:block}}
 </style>
 </head>
 <body>
 <header><div>
-  <b><svg viewBox="0 0 52 30" width="50" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="2" width="48" height="26" rx="8"/><circle cx="15" cy="15" r="6"/><circle cx="37" cy="15" r="6"/></svg> Wheelchair-Bot</b>
-  <small>Stereo v3 · Indoor tests</small>
-  <a href="#listen">Go to audio ↓</a>
+<!--NAVIGATION-->
 </div></header>
 <main>
 <h1>Close obstacles in dim rooms</h1>
@@ -175,6 +180,7 @@ footer{padding:12px 0 36px}
     <tbody id="recordings"></tbody></table>
   </div>
   <p class="note">“Too far” counts stable readings in a farther band than the nearest measured surface from 25 cm to 2 m. A band match cannot establish which object the detector found or whether the path is clear.</p>
+  <p><a href="https://github.com/Wheelchair-Bot/Wheelchair-Bot/tree/main/experiments/edge_bench">Read the method and download the measurements</a> · <a href="#listen">Back to audio</a></p>
 </section>
 </main>
 <footer>
@@ -220,7 +226,7 @@ function addRow(body, title, values) {
   for (const value of values) row.insertCell().textContent = typeof value === 'number' ? number(value) : value;
   return heading;
 }
-id('lead').textContent = 'Wheelchair-Bot processed ' + number(all.pairs) + ' stereo pairs from ' +
+id('lead').textContent = 'Wheelchair Bot processed ' + number(all.pairs) + ' stereo pairs from ' +
   scenes.length + ' new indoor recordings. Distance warnings began in ' + speech.sessions + ' of those recordings.';
 for (const [key, label] of [['dim_left','Dim left edge'], ['dim_right','Dim right edge']]) {
   const group = edges[key];
@@ -230,6 +236,7 @@ fact('Distance warnings', ratio(speech.finished, speech.starts), 'Finished / sta
 if (speech.starts > speech.finished) {
   const n = speech.starts - speech.finished;
   add(id('lead'), 'strong', ' ' + n + (n === 1 ? ' warning was' : ' warnings were') + ' cut short.', 'warn');
+  add(id('lead'), 'span', ' Only ' + speech.dim_finished + ' of ' + speech.dim_starts + ' that began in dim light finished.');
 }
 const both = data.dim_both, either = data.dim_either;
 id('overlap').textContent = 'Across ' + either.recordings + ' recordings, ' + either.pairs +
@@ -304,7 +311,10 @@ function transcript(e) {
   add(el, 'span', '▶ ' + seconds(e.start));
   add(el, 'b', data.words[e.cue]);
   add(el, 'small', (e.complete ? 'Complete' : 'Cut short') + ' · ' + seconds(e.stop - e.start), e.complete ? 'note' : 'warn');
-  if (!e.complete && e.reason) add(el, 'small', e.reason, 'warn');
+  if (!e.complete && e.reason) {
+    add(el, 'small', e.reason, 'warn');
+    add(el, 'small', 'At cutoff · Nearest ' + distance(e.cut_nearest_mm) + ' · Raw ' + distance(e.cut_usable_mm));
+  }
   if (isRange(e)) {
     add(el, 'small', 'At start · Nearest ' + distance(e.nearest_mm) + ' · Estimate ' + distance(e.stable_mm));
     if (e.same_band_throughout === false) add(el, 'small', 'Band agreement unconfirmed during part of this phrase.', 'warn');

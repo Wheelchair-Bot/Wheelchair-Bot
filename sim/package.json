@@ -12,6 +12,7 @@
     "film": "node promo/render.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "6.0.0",
     "three": "0.184.0"
   },
   "devDependencies": {

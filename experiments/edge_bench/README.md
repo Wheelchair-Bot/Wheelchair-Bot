@@ -1,5 +1,7 @@
 # Close surfaces and speech in 22 additional indoor recordings
 
+[Explore all 22 recordings](https://wheelchair-bot.github.io/Wheelchair-Bot/edge-bench/) · [Watch the captioned replay](https://wheelchair-bot.github.io/Wheelchair-Bot/#replay) · [Listen to the warning samples](https://wheelchair-bot.github.io/Wheelchair-Bot/#warnings)
+
 **Stationary research only.** Just 7 of 17 distance warnings finished. Only 1 of 7 that began in dim light finished. The software often missed close surfaces, especially at the edges. Silence gives no assurance of clearance. No physical comma 3X, comma four, wheelchair or speaker was tested.
 
 [All results](results/summary.json) · [Every distance warning and cutoff](results/warnings.csv) · [Exposure and stable readings per pair](results/session.csv) · [Source archive checksums](inputs.sha256)
@@ -73,3 +75,18 @@ python -m experiments.edge_bench.video
 Open `dist/edge-bench/report.html` locally for the 22 audio tracks, 30 original stereo still pairs, transcripts and frame readings. The same folder contains `foreground-occlusion.mp4` and the uncompressed files in `audio/`.
 
 ETH3D imagery and data, derived results, the compiled report and annotated replay are shared under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The report and replay combine the original imagery with Wheelchair-Bot measurements, captions and software speech.
+
+## Build the web report
+
+After the full image replay and video build above, use FFmpeg with libmp3lame for the combined preview. The preview builder checks the source audio against the reviewed transcript. It preserves the original samples within each excerpt. The three WAV clips cover 0–5.20 s of Foreground occlusion, 2.10–4.70 s of Mannequin face 2 and 14.50 s through the end of Foreground occlusion. Only the combined MP3 is compressed.
+
+```sh
+python -m experiments.edge_bench.preview
+python -m experiments.edge_bench.report --pages
+(cd dist/edge-bench/web && sha256sum --check checksums.sha256)
+cp -a dist/edge-bench/web/. media/edge-bench/
+npm --prefix sim run pages
+npm --prefix sim run smoke:pages
+```
+
+The web report loads the selected WAV and original stills on demand. The [Pages build](../../media/README.md#github-pages) uses the checked-in copy and verifies its manifest during deployment. Keep original archives and the self-contained HTML in the local output folder.

@@ -1,3 +1,4 @@
+import { buildHome } from "./home.mjs";
 import { build } from "esbuild";
 import { copyFileSync, cpSync, readFileSync, writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -74,11 +75,13 @@ if (hosted) {
   }
   copyFileSync("../examples/stereo/board.svg", destination + "/Stereo-checkerboard.svg");
   cpSync("../media/indoor-stereo", destination + "/indoor-stereo", { recursive: true });
+  cpSync("../media/edge-bench", destination + "/edge-bench", { recursive: true });
+  buildHome(destination);
   // The publishing branch adds the large ZIPs from their matching GitHub releases.
   mkdirSync(destination + "/.github/workflows", { recursive: true });
   copyFileSync("../.github/workflows/pages.yml", destination + "/.github/workflows/pages.yml");
   writeFileSync(destination + "/.nojekyll", "");
 }
-const file = destination + (hosted ? "/index.html" : "/Wheelchair-Bot.html");
+const file = destination + (hosted ? "/simulator.html" : "/Wheelchair-Bot.html");
 writeFileSync(file, html);
 console.log("Built " + file);
