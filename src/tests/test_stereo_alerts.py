@@ -162,3 +162,117 @@ def test_no_late_start_before_planned_end(monkeypatch, depth):
     while replay.now < end:
         replay.step(depth, end=end)
     assert replay.events == []
+
+
+def test_close_word_completes_in_brief_desk_window(monkeypatch):
+    # The desk replay lost consensus within 590 ms of the first usable range.
+    replay = Replay(monkeypatch)
+    replay.run(None, 3)
+    assert replay.run(397, 3) == [None, None, 397]
+    replay.run(410, 8)
+    assert replay.run(None, 4) == [None] * 4
+    assert replay.events == [(5, "stereoClose")]
+    assert replay.speaker.clips["stereoClose"] in replay.pcm
+    assert not replay.speaker.current
+    replay.run(400, 42)
+    # Close and the numerical near cue share a single repeat timer.
+    assert replay.events == [(5, "stereoClose")]
+
+
+def test_new_close_surface_preempts_cancelled_far_range(monkeypatch):
+    replay = Replay(monkeypatch)
+    replay.run(1500, 6)
+    assert replay.step(360) is None
+    assert not replay.speaker.current
+    assert replay.run(360, 2) == [None, 360]
+    assert replay.events == [(2, "stereoFar"), (8, "stereoClose")]
+    assert replay.speaker.current == replay.speaker.clips["stereoClose"]
+    replay.run(360, 12)
+    assert replay.speaker.clips["stereoClose"] in replay.pcm
+
+
+@pytest.mark.parametrize("conflict", [530, 1150])
+def test_compact_warning_cancels_on_band_conflict(monkeypatch, conflict):
+    replay = Replay(monkeypatch)
+    replay.run(None, 3)
+    replay.run(420, 3)
+    assert replay.speaker.last == "stereoClose"
+    assert replay.step(None) is None
+    assert replay.step(420) is None
+    assert replay.speaker.current
+    assert replay.step(conflict) is None
+    assert not replay.speaker.current
+
+
+def test_recovery_requires_sustained_support_for_nonurgent_phrase(monkeypatch):
+    replay = Replay(monkeypatch)
+    replay.run(None, 3)
+    assert replay.run(1280, 4) == [None, None, 1280, 1280]
+    assert replay.events == []
+    replay.run(None, 1)
+    replay.run(730, 21)
+    assert replay.events == []
+    replay.step(730)
+    assert replay.events == [(29, "stereoMid")]
+    replay.run(730, 40)
+    assert replay.speaker.clips["stereoMid"] in replay.pcm
+
+
+def test_repeated_confirmed_returns_do_not_cut_off_live_mid_range(monkeypatch):
+    replay = Replay(monkeypatch)
+    replay.run(750, 4)
+    # Each single-frame gap is followed by a fresh, confirmed reading.
+    for _ in range(10):
+        assert replay.step(None) is None
+        assert replay.run(750, 3) == [None, None, 750]
+    assert replay.events == [(2, "stereoMid")]
+    assert replay.speaker.clips["stereoMid"] in replay.pcm
+
+
+def test_close_word_can_finish_on_near_evidence_without_extending_consensus(monkeypatch):
+    replay = Replay(monkeypatch)
+    replay.run(None, 3)
+    replay.run(420, 3)
+    assert replay.speaker.last == "stereoClose"
+    for depth in (300, 420, 300, 420, 300):
+        assert replay.step(depth) is None
+        assert replay.speaker.current
+    # At 300 ms, the measured range still lacks a fresh consensus.
+    assert replay.step(420) is None
+    assert not replay.speaker.current
+    assert replay.events == [(5, "stereoClose")]
+
+
+def test_no_numerical_start_while_approaching_next_band(monkeypatch):
+    replay = Replay(monkeypatch)
+    replay.run(None, 3)
+    for frame in range(27):
+        replay.step(625 - frame * 2)
+    assert replay.events == []
+    replay.run(573, 30)
+    assert [cue for _, cue in replay.events] == ["stereoMid"]
+
+
+def test_terminal_fault_preserves_only_an_active_loss_notice(monkeypatch):
+    replay = Replay(monkeypatch)
+    replay.run(None, 25)
+    speaker = replay.speaker
+    assert speaker.last == "noDepth"
+    started = speaker.last_at
+    replay.now += stereo.FRAME_LIMIT_NS
+    with pytest.raises(SensorError, match="Stale"):
+        replay.step(None)
+    remaining = speaker.current
+    assert 0 < len(remaining) < len(speaker.clips["noDepth"])
+    stereo.announce_failure(speaker, replay.now)
+    assert speaker.last_at == started
+    assert speaker.current == remaining
+    speaker.cancel()
+    stereo.announce_failure(speaker, replay.now)
+    assert speaker.last_at > started
+    assert speaker.current == speaker.clips["noDepth"]
+    # ALSA retains a full buffer even after the player finishes.
+    speaker.alsa = type("FakeAlsa", (), {"play": lambda self, pcm: None})()
+    replay.now += 5 * stereo.NS
+    stereo.announce_failure(speaker, replay.now)
+    assert speaker.last_at == replay.now / stereo.NS

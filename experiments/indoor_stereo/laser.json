@@ -13,16 +13,16 @@
   "metric": "Laser axial mm, non-occluded samples only. Error = estimate minus patch.",
   "patch": "3x3 centered on estimate. At least 7 samples within 6% of the median.",
   "nearest": "Closest 16x16 median with at least 75% of pixels within 6% of it.",
-  "interior": "Secondary nearest measure excluding SGBM borders and masked pixels.",
+  "interior": "Secondary nearest measure excluding legacy v2 SGBM borders and masked pixels.",
   "summary": {
     "pairs": 10,
-    "estimates": 5,
+    "estimates": 6,
     "nearest_in_range": 6,
-    "estimates_when_in_range": 5,
-    "scored_patches": 4,
-    "median_abs_error_mm": 24.5,
-    "max_abs_error_mm": 41,
-    "p95_abs_error_mm": 39.95
+    "estimates_when_in_range": 6,
+    "scored_patches": 3,
+    "median_abs_error_mm": 44.0,
+    "max_abs_error_mm": 80,
+    "p95_abs_error_mm": 76.4
   },
   "pairs": [
     {
@@ -37,15 +37,15 @@
         216,
         136
       ],
-      "sgbm_left_margin_px": 64,
+      "v2_left_margin_px": 64,
       "nearest_interior_mm": 1870,
       "estimate_mm": 1951,
       "xy": [
-        216,
+        208,
         184
       ],
-      "patch_mm": 1910,
-      "patch_error_mm": 41
+      "patch_mm": 1871,
+      "patch_error_mm": 80
     },
     {
       "name": "delivery_area_1s",
@@ -59,15 +59,15 @@
         168,
         152
       ],
-      "sgbm_left_margin_px": 112,
+      "v2_left_margin_px": 112,
       "nearest_interior_mm": 1851,
-      "estimate_mm": 1962,
+      "estimate_mm": 1931,
       "xy": [
-        216,
-        152
+        176,
+        224
       ],
-      "patch_mm": 1977,
-      "patch_error_mm": -15
+      "patch_mm": 1887,
+      "patch_error_mm": 44
     },
     {
       "name": "delivery_area_2l",
@@ -81,7 +81,7 @@
         312,
         216
       ],
-      "sgbm_left_margin_px": 64,
+      "v2_left_margin_px": 64,
       "nearest_interior_mm": 5143,
       "estimate_mm": null,
       "xy": null,
@@ -100,7 +100,7 @@
         376,
         232
       ],
-      "sgbm_left_margin_px": 112,
+      "v2_left_margin_px": 112,
       "nearest_interior_mm": 4735,
       "estimate_mm": null,
       "xy": null,
@@ -119,7 +119,7 @@
         376,
         24
       ],
-      "sgbm_left_margin_px": 64,
+      "v2_left_margin_px": 64,
       "nearest_interior_mm": 3777,
       "estimate_mm": null,
       "xy": null,
@@ -138,7 +138,7 @@
         40,
         232
       ],
-      "sgbm_left_margin_px": 112,
+      "v2_left_margin_px": 112,
       "nearest_interior_mm": 4628,
       "estimate_mm": null,
       "xy": null,
@@ -157,15 +157,15 @@
         24,
         24
       ],
-      "sgbm_left_margin_px": 64,
+      "v2_left_margin_px": 64,
       "nearest_interior_mm": 1021,
-      "estimate_mm": 1052,
+      "estimate_mm": 972,
       "xy": [
-        200,
-        120
+        32,
+        104
       ],
-      "patch_mm": 1086,
-      "patch_error_mm": -34
+      "patch_mm": null,
+      "patch_error_mm": null
     },
     {
       "name": "terrains_1s",
@@ -179,15 +179,15 @@
         104,
         88
       ],
-      "sgbm_left_margin_px": 96,
+      "v2_left_margin_px": 96,
       "nearest_interior_mm": 1048,
-      "estimate_mm": 1053,
+      "estimate_mm": 1044,
       "xy": [
-        120,
+        112,
         104
       ],
-      "patch_mm": 1063,
-      "patch_error_mm": -10
+      "patch_mm": 1058,
+      "patch_error_mm": -14
     },
     {
       "name": "terrains_2l",
@@ -201,12 +201,12 @@
         88,
         120
       ],
-      "sgbm_left_margin_px": 64,
+      "v2_left_margin_px": 64,
       "nearest_interior_mm": 880,
-      "estimate_mm": 851,
+      "estimate_mm": 801,
       "xy": [
-        104,
-        40
+        48,
+        32
       ],
       "patch_mm": null,
       "patch_error_mm": null
@@ -223,10 +223,13 @@
         152,
         56
       ],
-      "sgbm_left_margin_px": 96,
+      "v2_left_margin_px": 96,
       "nearest_interior_mm": 940,
-      "estimate_mm": null,
-      "xy": null,
+      "estimate_mm": 956,
+      "xy": [
+        80,
+        112
+      ],
       "patch_mm": null,
       "patch_error_mm": null
     }

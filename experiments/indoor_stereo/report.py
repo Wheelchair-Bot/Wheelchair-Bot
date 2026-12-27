@@ -10,9 +10,10 @@ from zipfile import ZipFile
 
 import numpy as np
 
+from .compare import group
 from .eth3d import sequence
 from .measure import OUT, SCENES, SOURCE
-from .replay import AUDIO, load
+from .replay import AUDIO, band, load
 
 HERE = Path(__file__).resolve().parent
 
@@ -72,6 +73,30 @@ def targets(name, rows):
     return results
 
 
+def examples(scenes, data):
+    """Pick real frame pairs to illustrate both coverage and failures."""
+    choices = {}
+    for name, scene in scenes.items():
+        starts = {e["index"] for e in scene["events"] if "index" in e}
+        for i, row in enumerate(data[name]):
+            kinds = set(group(row))
+            correct = band(row["stable_mm"]) == band(row["nearest_mm"])
+            if "dim" in kinds and correct and i in starts:
+                choices.setdefault("Dim view · warning", (name, i))
+            if "dim_edge_under_50cm" in kinds and correct:
+                choices.setdefault("Dim close edge · matching band", (name, i))
+            if "dim_edge_under_50cm" in kinds and not row["stable_mm"]:
+                choices.setdefault("Dim close edge · no estimate", (name, i))
+            if "edge_under_50cm" in kinds:
+                if i in starts and correct and (row["x"] < 80 or row["x"] >= 320):
+                    choices.setdefault("Close edge · warning", (name, i))
+                if row["stable_mm"] and not correct:
+                    choices.setdefault("Close edge · too far", (name, i))
+            if i in starts and not correct:
+                choices.setdefault("Warning across a threshold", (name, i))
+    return choices
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pages", action="store_true", help="Write separate media files for Pages")
@@ -84,6 +109,7 @@ def main():
                 parser.error("First run python -m experiments.indoor_stereo.preview")
         preview = (HERE / "preview.html").read_text()
     report = json.loads((OUT / "summary.json").read_text())
+    report["comparison"] = json.loads((OUT / "comparison.json").read_text())
     by_name = {s["name"]: s for s in report["scenes"]}
     data = {name: load(name) for name in by_name}
     with (OUT / "session.csv").open() as source:
@@ -91,6 +117,7 @@ def main():
             row = data[session["name"]][int(session["index"])]
             row["gate"] = session["gate"]
             row["stable_mm"] = int(session["stable_mm"]) if session["stable_mm"] else None
+    report["examples"] = examples(by_name, data)
     marks = []
     for name, scene in by_name.items():
         rows = data[name]
@@ -103,6 +130,7 @@ def main():
         selection = {len(rows) // 2}
         selection.update(e["index"] for e in scene["events"] if "index" in e)
         selection.update(t["index"] for t in scene["points"])
+        selection.update(i for n, i in report["examples"].values() if n == name)
         scene["photos"] = {
             i: [
                 asset(folder, f"{name}-{i}-{cam}.png", png)

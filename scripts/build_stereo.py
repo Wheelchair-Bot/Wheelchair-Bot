@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from wheelchair.live.speech import RATE, load_clip  # noqa: E402
 
 PREFIX = "Wheelchair-Bot-stereo/"
-CUES = ("stereoTest", "stereoNear", "stereoMid", "stereoFar", "noDepth", "stereoEnd")
+CUES = ("stereoTest", "stereoNear", "stereoClose", "stereoMid", "stereoFar", "noDepth", "stereoEnd")
 # PyPI file paths and published SHA-256 digests. The abi3 OpenCV build is shared.
 WHEELS = {
     "shared": (

@@ -99,22 +99,36 @@ def _exposed(image: np.ndarray, margin: int) -> bool:
     crop = image[dy:-dy, dx:-dx]
     sample = crop[::4, ::4]
     mean, contrast = sample.mean(), sample.std()
-    if not 28 <= mean <= 230 or contrast < 6:
+    if not 12 <= mean <= 230 or contrast < 6:
         return False
     # A well-lit checkerboard can have many black squares. Preserve its
     # contrast when there is also substantial detail above the dark range.
-    if mean >= 38 and ((sample >= 38) & (sample <= 235)).mean() >= 0.25:
+    if (
+        mean >= 38
+        and ((sample >= 38) & (sample <= 235)).mean() >= 0.25
+        and (sample < 16).mean() <= 0.25
+    ):
         return True
-    # Reject crushed shadows even if a headlight lifts the mean.
-    if (sample < 24).mean() > 0.25:
+    # A dark room may still have a textured subject. Require usable raw
+    # samples above the shadow floor instead of a mostly lit background.
+    if ((sample >= 24) & (sample <= 220)).mean() < 0.10:
         return False
 
-    # The dim exception requires detail in the native image. Area averaging
-    # suppresses pixel noise and clipping limits the influence of bright lamps.
-    # This exposure check leaves the raw luma for calibration and rectification.
+    if mean < 28 or (sample < 24).mean() > 0.25:
+        # Averaging across a bright/dark boundary creates false gradients.
+        # Check for real tonal variation *before* resizing mixed exposures.
+        mids = sample[(sample > 16) & (sample < 160)]
+        if mids.size < 0.10 * sample.size or mids.std() < 6:
+            return False
+        hist = np.bincount(mids, minlength=256)
+        if np.convolve(hist, np.ones(5, dtype=int), mode="valid").max() > 0.75 * mids.size:
+            return False
+
+    # Area averaging suppresses pixel noise. Bound the influence of bright
+    # lamps and ignore clipped shadows when counting gradients below.
     import cv2
 
-    grid = cv2.resize(crop, (96, 64), interpolation=cv2.INTER_AREA).clip(24, 96)
+    grid = cv2.resize(crop, (96, 64), interpolation=cv2.INTER_AREA).clip(16, 160)
     if grid.std() < max(6, contrast / 2):
         return False
     # A lone light against an otherwise flat wall can produce high contrast.
@@ -125,13 +139,38 @@ def _exposed(image: np.ndarray, margin: int) -> bool:
     # Look for contrast in both directions within at least eight of the
     # central 8 x 8 tiles. One edge or a few isolated lights are insufficient.
     tiles = grid[:, 16:-16].astype(np.int16).reshape(8, 8, 8, 8)
-    horizontal = (np.abs(np.diff(tiles, axis=3)) >= 5).sum(axis=(1, 3))
-    vertical = (np.abs(np.diff(tiles, axis=1)) >= 5).sum(axis=(1, 3))
+    lit = (tiles > 16) & (tiles < 160)
+    horizontal = ((np.abs(np.diff(tiles, axis=3)) >= 5) & lit[:, :, :, 1:] & lit[:, :, :, :-1]).sum(
+        axis=(1, 3)
+    )
+    vertical = ((np.abs(np.diff(tiles, axis=1)) >= 5) & lit[:, 1:, :, :] & lit[:, :-1, :, :]).sum(
+        axis=(1, 3)
+    )
     detailed = (horizontal >= 2) & (vertical >= 2) & (tiles.std(axis=(1, 3)) >= 4)
     return bool(np.count_nonzero(detailed) >= 8)
 
 
-def pairs(service: str = "camerad") -> Iterator[tuple[int, int, np.ndarray, np.ndarray]]:
+class ExposureWindow:
+    """Bound recovery from bad lighting separately from sensor and timing faults."""
+
+    def __init__(self, monitor: bool):
+        self.monitor = monitor
+        self.last_good = None
+
+    def accept(self, exposed: bool, stamp: int) -> bool:
+        if exposed:
+            self.last_good = stamp
+            return True
+        if self.last_good is None:
+            return False  # The caller enforces the initial startup deadline.
+        if not self.monitor or stamp - self.last_good >= FRAME_LIMIT_NS:
+            raise ExposureError("Stereo image too dark, bright or uniform")
+        return False  # Timed missing observation. Do not reuse either image.
+
+
+def pairs(
+    service: str = "camerad", *, monitor: bool = False
+) -> Iterator[tuple[int, int, np.ndarray | None, np.ndarray | None]]:
     """Yield frame ID, older start-of-frame in boot ns, narrow Y and wide Y."""
     from msgq.visionipc import VisionIpcClient
 
@@ -146,7 +185,7 @@ def pairs(service: str = "camerad") -> Iterator[tuple[int, int, np.ndarray, np.n
             time.sleep(0.1)
         streams.append(_Stream(client))
     narrow, wide = streams
-    warming_up = True
+    exposure = ExposureWindow(monitor)
     while True:
         narrow_y = narrow.advance(deadline)
         wide_y = wide.advance(deadline)
@@ -160,18 +199,21 @@ def pairs(service: str = "camerad") -> Iterator[tuple[int, int, np.ndarray, np.n
             raise SensorError("Stereo cameras out of sync")
         if narrow_y.shape != wide_y.shape:
             raise SensorError("Mismatched forward camera dimensions")
-        # Include off-centre board poses. Only the centre of the wide-angle
-        # image can overlap the much narrower camera.
-        if not (_exposed(narrow_y, 10) and _exposed(wide_y, 4)):
-            if warming_up and boot_ns() < deadline:
-                continue
-            raise ExposureError("Stereo image too dark, bright or uniform")
         if np.array_equal(narrow_y, wide_y):
             raise SensorError("Identical images on both stereo streams")
         stamp = min(narrow.stamp, wide.stamp)
         if boot_ns() - stamp > FRAME_LIMIT_NS:
             raise SensorError("Expired stereo pair")
-        warming_up = False
+        # Never relax synchronization or freeze checks while a camera adjusts.
+        exposed = _exposed(narrow_y, 10) and _exposed(wide_y, 4)
+        good = exposure.accept(exposed, stamp)
+        if exposure.last_good is None:
+            if boot_ns() >= deadline:
+                raise ExposureError("Timed out waiting for stereo exposure")
+            continue
         narrow.previous, wide.previous = narrow_y, wide_y
-        yield narrow.sequence, stamp, narrow_y, wide_y
+        if good:
+            yield narrow.sequence, stamp, narrow_y, wide_y
+        else:
+            yield narrow.sequence, stamp, None, None
         deadline = boot_ns() + FRAME_LIMIT_NS

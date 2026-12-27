@@ -198,3 +198,41 @@ def test_calibration_identifier_is_per_device_and_fail_closed(monkeypatch):
         cmd.return_value = bad
         with pytest.raises(SensorError, match="identifier"):
             stereo_input.unit_id()
+
+
+def test_monitor_reports_missing_then_recovers_using_fresh_images(visionipc):
+    dark = frame(2)
+    dark.data.fill(12)
+    visionipc.side_effect = [
+        Client([frame(1), dark, frame(3, level=79)]),
+        Client([frame(i, level=80 + i) for i in range(1, 4)]),
+    ]
+    pairs = stereo_input.pairs(monitor=True)
+    assert next(pairs)[0] == 1
+    assert next(pairs) == (2, dark.stamp, None, None)
+    seq, _, first, second = next(pairs)
+    assert seq == 3 and first[0, 0] == 79 and second[0, 0] == 83
+
+
+def test_exposure_recovery_expires_on_camera_time():
+    gate = stereo_input.ExposureWindow(monitor=True)
+    assert not gate.accept(False, NS)
+    assert gate.accept(True, 2 * NS)
+    assert not gate.accept(False, 2 * NS + native.FRAME_LIMIT_NS - 1)
+    with pytest.raises(SensorError, match="dark"):
+        gate.accept(False, 2 * NS + native.FRAME_LIMIT_NS)
+
+
+def test_darkness_cannot_hide_a_frozen_stream(visionipc):
+    dark1, dark2 = frame(2), frame(3)
+    for buf in (dark1, dark2):
+        buf.data.fill(15)
+    visionipc.side_effect = [
+        Client([frame(1), dark1, dark2]),
+        Client([frame(i, level=80 + i) for i in range(1, 4)]),
+    ]
+    pairs = stereo_input.pairs(monitor=True)
+    next(pairs)
+    assert next(pairs)[2] is None
+    with pytest.raises(SensorError, match="Frozen"):
+        next(pairs)
