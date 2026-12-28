@@ -697,7 +697,8 @@ def demo(text_only):
     with Speaker(text_only, WORDS, clip_names=StereoAlerts.CLIP_NAMES) as speaker:
 
         def play(cue):
-            speaker.say(cue, boot_ns() / NS)
+            # The demo has no AGNOS camera timestamps to compare against.
+            speaker.say(cue, time.monotonic())
             if not text_only:
                 time.sleep(len(speaker.clips[cue]) / (2 * RATE) + 0.25)
                 speaker.check()
@@ -716,5 +717,5 @@ def demo(text_only):
             play(result.cue if result else "noDepth")
             if result and result.cue == "stereoNear":
                 play("stereoClose")
-        speaker.say("stereoEnd", boot_ns() / NS)
+        speaker.say("stereoEnd", time.monotonic())
         speaker.finish()

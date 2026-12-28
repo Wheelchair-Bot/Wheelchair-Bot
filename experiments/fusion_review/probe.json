@@ -1,0 +1,91 @@
+{
+  "commit": "cc453308c3a13b27dd9c006bb7ece3c227d863cd",
+  "torch": "2.6.0+cpu",
+  "forward": {
+    "parameters": 23694027,
+    "valid_forward_shape": [
+      1,
+      3,
+      128,
+      128
+    ],
+    "depths_m": [
+      0.25,
+      0.5,
+      0.999,
+      1.0,
+      1.001,
+      1.5
+    ],
+    "retained_m": [
+      1.001,
+      1.5
+    ],
+    "empty_camera_nonzero": 0,
+    "empty_error": "cannot reshape tensor of 0 elements into shape [0, 32, -1] because the unspecified dimension size -1 can be any value and is ambiguous",
+    "mixed_error": "cannot reshape tensor of 0 elements into shape [0, 32, -1] because the unspecified dimension size -1 can be any value and is ambiguous"
+  },
+  "constant_feature": {
+    "center": 1.0,
+    "left": 0.5,
+    "right": 0.625,
+    "upper_left": 0.25
+  },
+  "synthetic_metric": {
+    "true_face_m": 0.4,
+    "predicted_face_m": 1.9,
+    "wrong_size_only_AP_at_0.5m": 1.0,
+    "AP_with_49_extras": {
+      "0.5": 1.0,
+      "1.0": 1.0,
+      "2.0": 1.0,
+      "4.0": 1.0
+    },
+    "precision_at_visual_threshold": 0.02
+  },
+  "same_cell": {
+    "car_first": {
+      "targets": 1,
+      "lengths_by_class_m": {
+        "0": 0.8,
+        "1": 0.8
+      },
+      "detections": 2,
+      "car_AP_at_0.5m": 1.0
+    },
+    "pedestrian_first": {
+      "targets": 1,
+      "lengths_by_class_m": {
+        "0": 4.0,
+        "1": 4.0
+      },
+      "detections": 2,
+      "car_AP_at_0.5m": 1.0
+    },
+    "same_class": {
+      "targets": 1,
+      "lengths_by_class_m": {
+        "0": 0.8
+      },
+      "detections": 1,
+      "car_AP_at_0.5m": 0.5
+    }
+  },
+  "custom_grids": {
+    "even_grid_columns": 14,
+    "point_col": 13,
+    "retained_labels": 1,
+    "supervised_cells": 0,
+    "odd_grid_error": "Sizes of tensors must match except in dimension 1. Expected size 125 but got size 126 for tensor number 1 in the list."
+  },
+  "two_roots_m": [
+    {
+      "direct": 2.0,
+      "shared_cache": 2.0
+    },
+    {
+      "direct": 3.0,
+      "shared_cache": 2.0
+    }
+  ]
+}

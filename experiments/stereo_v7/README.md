@@ -1,5 +1,7 @@
 # Four more recordings gained a complete distance warning
 
+**[Mac quick start](../../docs/mac.md)** · In a checkout, open `media/stereo-v7/index.html` in your browser. Keep the adjacent `stereo-v6` folder for the baseline recordings. The extracted ZIP has a separate layout.
+
 **Stationary, unoccupied bench research only.** We tested software on a computer. No comma 3X, comma four, wheelchair or physical speaker was tested. Most dim edge observations were missed. Never treat silence or a distance estimate as permission to move.
 
 In the extracted comparison, open `report.html` beside `audio`, `baseline` and `new-warnings.wav`. Play a preview excerpt or use **Compare** to jump to its original camera time. The recording selector, both audio tracks and per-pair decisions work offline. Escape pauses audio.

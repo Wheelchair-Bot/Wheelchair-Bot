@@ -1,0 +1,1012 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wheelchair-Bot · Comparing distance warnings with camera–LiDAR detection</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:1em}body{margin:0;background:#f5f7f7;color:#102f37;font:19px/1.6 system-ui,sans-serif}
+header{background:#0a3039;color:white;padding:40px 0 34px}
+main,header>div{width:min(90%,935px);margin:auto}h1{font-size:clamp(2rem,5.1vw,3.3rem);line-height:1.12;letter-spacing:-.035em;margin:.45em 0}
+header strong{color:#82e4ce;font-size:16px;letter-spacing:.09em;text-transform:uppercase}
+nav{display:flex;flex-wrap:wrap;gap:.55rem 1.3rem;padding:20px 0;border-bottom:1px solid #bacacb;font-size:17px}
+main{padding-bottom:70px}h2,h3{line-height:1.23;text-wrap:balance;letter-spacing:-.026em}
+h2{margin:2em 0 .65em;font-size:1.72em;border-top:2px solid #0b665c;padding-top:1em}
+h3{margin:1.75em 0 .65em;font-size:1.3em}strong{font-weight:710}
+a{color:#00645b;text-decoration-thickness:1.5px;text-underline-offset:.16em;font-weight:620}
+a:hover{color:#893e0a}a:focus-visible,select:focus-visible,summary:focus-visible,.scroll:focus-visible{outline:4px solid #d77518;outline-offset:4px}
+li{margin:.7em auto}p,li,code{overflow-wrap:anywhere}
+figure,details,.scroll{margin:1.55em 0;background:white;border:1px solid #c7d7d7;border-radius:14px}
+figure{padding:clamp(16px,3.5vw,32px)}figcaption,summary{font-weight:730;font-size:1.12em;line-height:1.3}
+figure p:last-child{margin-bottom:0}details{padding:1em}summary{cursor:pointer}pre{overflow:auto;background:#112f37;color:#f4fcfc;padding:20px;border-radius:10px;font-size:15px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:17px;min-width:640px}
+th,td{vertical-align:top;padding:.8em 1em;border-bottom:1px solid #d5dfe0}th{background:#e0f1ec}td:first-child{font-weight:bold}tr:last-child td{border:0}
+.plot{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px 16px;margin-top:25px;font-size:16px}
+.axis{position:relative;background:#edf1f2;height:32px}.axis:after{content:"";position:absolute;left:50%;width:2px;background:#0b3038;top:-4px;bottom:-4px}
+.true,.pred{position:absolute;top:0;bottom:0}.true{background:#1e9c87;left:8.3333%;width:83.3333%}.pred{background:#e89345;left:39.5833%;width:20.8333%}
+.marks{display:flex;justify-content:space-between;font-size:14px}
+label{display:block;margin-top:20px}select{background:#fff;color:inherit;font:inherit;padding:6px 14px;margin-top:8px;border-radius:7px;border:2px solid #20776e}
+#tot{font-weight:720;font-size:1.15em}#bar{display:flex;height:30px;gap:2px;overflow:hidden;border-radius:5px}#legend{margin:14px 0}#legend b{display:inline-block;min-width:54px;text-align:center;color:white;border-radius:5px;margin:3px 8px 3px 0}
+small{color:#3b5761}main>p:first-of-type{font-size:1.12em}
+@media(max-width:540px){body{font-size:17px}.plot{font-size:14px;gap:8px}.marks{font-size:12px}h2{font-size:1.52em}header{padding:22px 0}.scroll table{min-width:550px}li{margin:.5em 0}ul,ol{padding-left:1.4em}}
+@media print{body{font-size:11pt;background:white}nav{display:none}.scroll{overflow:visible}.scroll table{font-size:9pt;min-width:0}figure,tr{break-inside:avoid}pre{white-space:pre-wrap}h2,h3{break-after:avoid}}
+</style>
+<header><div><strong>Wheelchair-Bot &nbsp; / &nbsp; Engineering review</strong>
+<h1>What a road detector can teach us about spoken distance warnings</h1>
+<div>Autonomous-driving · cc45330 &nbsp; / &nbsp; Wheelchair-Bot stereo v7 · e27188c</div></div></header>
+<main><nav aria-label="In this report"><a href="#what-each-system-actually-does">Comparison</a><a href="#what-i-reproduced">Code review</a><a href="#what-0671-map-can-and-cannot-tell-us">Benchmark</a><a href="#what-the-36-indoor-recordings-reveal">Indoor results</a><a href="#what-to-borrow-in-priority-order">Recommendations</a><a href="#reproduce-the-checks">Reproduce</a></nav>
+<p><strong>Keep the calibrated stereo experiment for distance speech. Borrow the projection diagnostics from Autonomous-driving.</strong> Its detector requires a point cloud, discards measurements in much of our test range and has no warning scheduler. Adding its network would leave the most important observed failures unresolved.</p>
+<p>I checked <a href="https://github.com/rezatorabi13/Autonomous-driving/tree/cc453308c3a13b27dd9c006bb7ece3c227d863cd">rezatorabi13/Autonomous-driving at cc45330</a> against Wheelchair-Bot <code>e27188c</code>, the local <a href="#sources" title="../experiments/stereo_v7/README.md">v7 replay study</a>. Both the Forcemech Navigator PRO and Foldawheel PW-999UL need their own physical measurements. The stereo bench reports depth along a camera axis. Neither project establishes the gap from a footrest, the space swept in a turn, or whether the floor continues ahead. <strong>Keep the experiment stationary, unoccupied and disconnected from chair controls.</strong></p>
+<p><a href="#probe-py">Reproducible upstream probes</a> · <a href="#probe-json">Probe output</a> · <a href="#indoor-py">Indoor analysis</a> · <a href="#indoor-json">Indoor data (JSON)</a></p>
+<h2 id="what-each-system-actually-does">What each system actually does</h2>
+<div aria-label="Comparison table" class="scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Autonomous-driving</th>
+<th>Wheelchair-Bot v7 stereo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What supplies depth?</td>
+<td>A calibrated LiDAR sweep. The camera adds appearance at projected points.</td>
+<td>Correspondences between rectified narrow and wide forward images. Only their common field can contribute.</td>
+</tr>
+<tr>
+<td>What is represented?</td>
+<td>A 128 × 128 top-down feature map with 40 cm cells and learned sub-cell offsets. Object boxes for cars, pedestrians and cyclists.</td>
+<td>A selected textured surface on a 400 × 240 grid. Three consistent estimates can support a band from 25 cm to 2 m. No object identity.</td>
+</tr>
+<tr>
+<td>What persists across frames?</td>
+<td>Each frame is processed separately. A raw drive is paired by file stem.</td>
+<td>A nearby patch can be remeasured on the next pair. Freshness, exposure, agreement, voice playback and cancellation have separate checks.</td>
+</tr>
+<tr>
+<td>What does the user receive?</td>
+<td>Scored 3D boxes, heatmaps and visualizations.</td>
+<td>A spoken distance band or an unavailable notice when possible. No verified side, safe direction, route or motion command.</td>
+</tr>
+<tr>
+<td>Where does it run?</td>
+<td>PyTorch training and offline evaluation on CPU or CUDA. No comma deployment path in this checkout.</td>
+<td>A packaged Python, NumPy and OpenCV bench intended for comma 3X and four. No physical-device timing or speaker validation in this review.</td>
+</tr>
+<tr>
+<td>What counts as success?</td>
+<td>Ranked detections near a labeled class center in the ground plane.</td>
+<td>Reference-band agreement, stability, warning onset, completion and coverage over camera time.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The upstream <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/models/camera.py#L24-L44">camera encoder</a> produces multiscale image features. Its <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/models/detector.py#L80-L112">projection and fusion code</a> samples them at each LiDAR return, averages samples in the corresponding ground cell and combines them with a learned summary of the points in that cell. The head predicts class peaks and box geometry. The <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/postprocess.py#L12-L34">decoder</a> recovers continuous centers, so a 40 cm cell does <strong>not</strong> imply 40 cm rounding of every prediction.</p>
+<p>Wheelchair-Bot instead checks <a href="#sources" title="../src/wheelchair/live/stereo_input.py">frame identity, skew, freshness and exposure</a>, validates <a href="#sources" title="../src/wheelchair/live/stereo_cal.py">held-out board poses</a>, <a href="#sources" title="../src/wheelchair/live/stereo_depth.py">measures a surface</a>, <a href="#sources" title="../src/wheelchair/live/stereo_track.py">checks the next pair</a> and <a href="#sources" title="../src/wheelchair/live/stereo.py">decides whether a full warning can play</a>. A stereo match can be accurate at one patch and still miss a closer surface elsewhere. Reacquiring a patch does not identify the same physical object.</p>
+<h2 id="what-i-reproduced">What I reproduced</h2>
+<p>All <strong>17 upstream tests</strong> and <strong>7 Wheelchair-Bot v7 replay tests</strong> passed. I also exercised the upstream loader, full forward path, projection, training targets, decoder and score with controlled inputs. The default network has 23,694,027 parameters, about 90.4 MiB for FP32 parameters alone. A valid synthetic input produced a 1 × 3 × 128 × 128 heatmap. The network used random weights with pretrained downloads disabled. This checks execution and shapes only.</p>
+<p>The reviewed tree contains no trained checkpoint. I did not train on KITTI, reproduce the reported accuracy, or run the detector against the indoor recordings. The latter lack the corresponding KITTI-style LiDAR observations and object annotations. I reanalyzed all 22,688 saved stereo observations and reran speech tests. I did not regenerate disparities from source images. No hardware was connected.</p>
+<h3 id="1-the-input-filter-conflicts-with-the-warning-range">1. The input filter conflicts with the warning range</h3>
+<p>The <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/data/kitti.py#L187-L219">frame constructor</a> retains only points in the camera view, spatial grid and height interval with <strong>camera depth strictly greater than 1 m</strong>. This uses the forward component in rectified camera coordinates. It is distinct from radial range and from the grid's forward LiDAR coordinate.</p>
+<p>I projected six synthetic points through the middle of the same image. The loader discarded 0.25, 0.50, 0.999 and 1.000 m and kept 1.001 and 1.50 m. In Wheelchair-Bot, <strong>49 of 55 warnings</strong> began with both the estimate and nearest measured tile below 1 m. These comprised all 36 “Close” warnings and all 13 middle ranges. Of 20,364 in-range reference pairs, 14,574 were below 1 m and 22 were recorded at exactly 1,000 mm.</p>
+<p>This comparison identifies conflicting range assumptions. It cannot predict 49 specific misses. The coordinate origins differ, millimeters are rounded, and a large object can still have returns farther away. Changing the cutoff alone would still leave the model dependent on point clouds, outdoor training examples and three road classes.</p>
+<h3 id="2-one-empty-frame-can-take-down-a-batch">2. One empty frame can take down a batch</h3>
+<p><strong>High priority for reuse.</strong> With a nonzero image feature map and zero point correspondences, the <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/models/detector.py#L17-L30">camera projection</a> returned exactly zero in every cell. With all points rejected, the <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/models/lidar.py#L24-L29">pillar encoder</a> then tried to infer a dimension in a zero-element reshape. Both a single empty frame and a mixed batch containing a valid frame raised a runtime error. The failure was reproducible through the full model.</p>
+<p>Handle absence per sample before fusion, preserve batch order and propagate an explicit unavailable state. Test an empty sweep, an entirely filtered sweep and a mixed batch. A zero feature grid alone cannot convey that an observation was unavailable.</p>
+<h3 id="3-edge-appearance-weakens-before-fusion">3. Edge appearance weakens before fusion</h3>
+<p><strong>Relevant to low light, with no measured effect size on detection.</strong> The <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/data/kitti.py#L187-L219">pixel normalization</a> and <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/models/detector.py#L17-L30">bilinear sampler</a> combine normalized edge coordinates with zero padding. For a constant feature map of ones, I measured the following responses at positions corresponding to a synthetic 416 × 128 image and 52 × 16 feature map.</p>
+<div aria-label="Comparison table" class="scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Sample</th>
+<th style="text-align: right;">Center</th>
+<th style="text-align: right;">Left edge</th>
+<th style="text-align: right;">Rightmost pixel</th>
+<th style="text-align: right;">Upper-left corner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Value entering the cell</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.500</td>
+<td style="text-align: right;">0.625</td>
+<td style="text-align: right;">0.250</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is a sampling effect. It cannot be interpreted as a percentage loss of detection accuracy. For an adaptation, test the pixel-center convention and the amount of valid image support at both borders. Mark unsupported samples unknown. A projected point can also lie behind a foreground surface along the same camera ray. The projection contains no explicit depth-visibility test for that case.</p>
+<p>The <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/scripts/make_video.py#L96-L109">video overlay</a> also skips a whole box if any corner has camera depth below 0.5 m. That affects the drawing, independently of what the decoder returned. A near-field diagnostic should clip the visible edges and flag omitted geometry.</p>
+<h3 id="4-the-frame-cache-can-silently-substitute-older-measurements">4. The frame cache can silently substitute older measurements</h3>
+<p><strong>High priority for reproducible experiments.</strong> I wrote two real temporary frame trees with the same stem and points at 2 m and 3 m respectively. The direct loader correctly read 3 m from the second tree. The <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/data/kitti.py#L222-L234">shared cache</a> still returned 2 m. Its key omits the dataset root and source revisions, so even corrected calibration or labels can be hidden behind a cache hit.</p>
+<p>Include a data manifest, calibration revision, canonical source root and preprocessing version in the cache identity. Test changing a single calibration with unchanged frame names.</p>
+<h3 id="5-two-objects-in-a-cell-can-receive-the-same-box">5. Two objects in a cell can receive the same box</h3>
+<p>The <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/data/dataset.py#L60-L78">target builder</a> creates class-specific peaks but one regression vector per cell. The <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/postprocess.py#L12-L34">decoder</a> reads the same vector for every peak at that location. With perfect target logits for a 4 m car and a 0.8 m pedestrian in the same cell, both decoded lengths were 0.8 m. Reversing the label order made both 4 m. Car AP at 0.5 m stayed at 1.0 in both cases. With both objects in one class only one detection survived.</p>
+<p>This is a representation limit under a deliberately constructed collision. Its frequency on KITTI is unmeasured. Count collisions by class and distance, test both label orders, and use separate hypotheses or explicitly mask conflicts.</p>
+<h3 id="6-resizing-for-indoor-scenes-needs-validation">6. Resizing for indoor scenes needs validation</h3>
+<p>The stock square grid works. Two configurations exposed different failures.</p>
+<ul>
+<li>A 125 × 125 input failed when the <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/models/detector.py#L39-L53">two-scale backbone</a> concatenated sizes 125 and 126. Validate both dimensions or align the upsampled feature map explicitly.</li>
+<li>With a 5.7 m span and 0.4 m cells, <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/config.py#L22-L38">rounding</a> created 14 columns. A point at 5.65 m was <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/geometry.py#L28-L42">clipped into column 13</a>, while its label stayed in the evaluation set and <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/data/dataset.py#L60-L78">generated no training target</a>. Validate exact cell multiples and share one indexing rule across points and labels.</li>
+</ul>
+<p>For rectangular grids, the <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/scripts/make_video.py#L131-L144">video renderer</a> stretches the heatmap to a square but scales both point axes by the forward span. Use the same transform for the heatmap, points and boxes.</p>
+<h2 id="what-0671-map-can-and-cannot-tell-us">What 0.671 mAP can and cannot tell us</h2>
+<figure>
+<figcaption>Same box center, different distance to the nearest face</figcaption>
+<div aria-label="True extent is 0.4 to 4.4 m.
+Predicted extent is 1.9 to 2.9 m. Both centers are at 2.4 m." class="plot" role="img">
+<span>True extent</span><div class="axis"><div class="true"></div></div>
+<span>Predicted</span><div class="axis"><div class="pred"></div></div>
+<span></span><div class="marks"><b>0 m</b><b>2.4 m</b><b>4.8 m</b></div>
+</div>
+<p>The predicted face is 1.5 m too far away.
+Center-based AP still scores 1.0 in this synthetic example.</p>
+</figure>
+<p>The <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/README.md#L42-L60">author reports</a> 0.671 mean average precision on the first 500 validation frames after training on 3,712 KITTI frames. The underlying measure uses horizontal center-distance thresholds of 0.5, 1, 2 and 4 m. The author distinguishes it from the <a href="https://www.cvlibs.net/datasets/kitti/eval_object.php?obj_benchmark=3d">official KITTI 3D overlap evaluation</a>. The <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/engine.py#L146-L171">training loop</a> selects the best epoch using the same validation subset. Treat the figure as a model-selection result. The <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/configs/default.yaml#L39-L43">score floor for evaluation</a> is 0.05 and the default for visualization is 0.30.</p>
+<p>Two constructed examples illustrate what the <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/metrics.py#L8-L54">metric</a> leaves unmeasured.</p>
+<ol>
+<li>A box centered 2.4 m ahead with length 4 m puts its nearest face at 0.4 m. Changing its length to 1 m places that face at 1.9 m. The center stayed fixed and AP at the strictest threshold was <strong>1.0</strong>, despite a 1.5 m error at the face.</li>
+<li>I ranked one matching detection above 49 distant false detections. AP was <strong>1.0 at all four thresholds</strong>, while precision at the display threshold was <strong>2%</strong>. After full recall, further false detections add no recall area. This is expected for this metric and says nothing about the trained model's actual false-positive rate.</li>
+</ol>
+<p>For spoken warnings, measure time to first audible cue, missed sustained close intervals, false announcements per minute of independently labeled negative footage, and whether the named side and band stay correct. The present indoor reference tiles cannot establish object-level recall or false alarms per minute.</p>
+<h3 id="reproducibility-issues-found-by-inspection">Reproducibility issues found by inspection</h3>
+<ul>
+<li>The <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/scripts/make_video.py#L194-L218">video panel</a> hardcodes the example metrics, model size and class labels, while its <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/scripts/make_video.py#L277-L298">end card</a> reads a neighboring metrics file. The <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/scripts/make_video.py#L58-L75">drive check</a> excludes known training matches but does not prove membership in the checkpoint's evaluated subset. This does not establish leakage. Generate both displays from a single checkpoint-bound evaluation manifest with explicit split IDs.</li>
+<li>The <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/scripts/evaluate.py#L26-L35">evaluation CLI</a> accepts overrides before loading weights. Reordering classes without changing their count can silently change the meaning of output channels. Check class order and geometry against checkpoint metadata.</li>
+<li><a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/engine.py#L91-L126">Training</a> applies the freeze schedule and reduced learning rate to <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/models/camera.py#L24-L44">the same backbone modules</a> even when initialization from pretrained weights is disabled. In a short custom run the randomly initialized backbone could stay frozen throughout. Gate this behavior on the initialization actually used.</li>
+<li><a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/metrics.py#L8-L54">Classes with zero ground truth</a> receive undefined AP and are omitted by the mean. With no evaluable classes an undefined score cannot beat the best score, yet the <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/engine.py#L146-L171">loop</a> still opens <code>best.pt</code>. Reject an unevaluable split and use a fresh run directory.</li>
+</ul>
+<h2 id="what-the-36-indoor-recordings-reveal">What the 36 indoor recordings reveal</h2>
+<p>All counts here use <a href="#sources" title="../experiments/stereo_v7/results/comparison.json">the saved v7 observations</a> from <a href="https://eth3d.ethz.ch/slam_datasets">ETH3D indoor sequences</a> and <a href="https://eth3d.ethz.ch/datasets">multi-camera data</a>. The reference is a <a href="#sources" title="../experiments/indoor_stereo/eth3d.py">coherent measured tile in the shared view</a>. These recordings were used during development. Adjacent pairs and test variants reuse the same scenes.</p>
+<p><strong>Completion and coverage answer different questions.</strong> In the primary replay, 55 of 55 warnings finished, 51 agreed with the reference band throughout, and 23 of 36 recordings had some distance speech. A close reference occurred in 24 recordings, but only 16 had a close warning. Under <a href="#sources" title="../experiments/stereo_v7/results/stress.csv">simulated processing and speaker delays</a> of 100 ms each, 51 warnings started and three were interrupted.</p>
+<h3 id="how-often-was-a-sustained-close-reading-announced">How often was a sustained close reading announced?</h3>
+<figure>
+<figcaption>Did the speaker start a close warning?</figcaption>
+<label for="cut">Minimum time the measured surface stayed close</label>
+<select id="cut">
+<option value="500">Half a second</option>
+<option selected="" value="1000">One second</option>
+<option value="2000">Two seconds</option></select>
+<p aria-live="polite" id="tot"></p>
+<div aria-hidden="true" id="bar"></div><div id="legend"></div>
+<small>Same 36 recordings at each setting.
+These intervals can include repeated views of one surface.</small>
+</figure>
+<p>I grouped consecutive measured depths from 250 to under 500 mm. A missing reference, departure from that band, gap over 120 ms or recording boundary ends a run. Duration runs from the first to the last measured timestamp. A warning counts if it starts in that run. This definition excludes a word already playing at entry. The rows below overlap.</p>
+<div aria-label="Comparison table" class="scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th>Minimum duration</th>
+<th style="text-align: right;">Intervals</th>
+<th style="text-align: right;">Any stable close estimate</th>
+<th style="text-align: right;">“Close” started</th>
+<th style="text-align: right;">Finished within interval</th>
+<th style="text-align: right;">Median start delay when spoken</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.5 s</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">51</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">295 ms</td>
+</tr>
+<tr>
+<td>1 s</td>
+<td style="text-align: right;">39</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">424 ms</td>
+</tr>
+<tr>
+<td>2 s</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">369 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>Of the <strong>17 one-second-or-longer intervals without a new close warning</strong>, six were inactive throughout and eleven contained a stable close estimate. The <a href="#sources" title="../experiments/stereo_v7/results/decisions.csv">decision log</a> shows tentative readings, startup or loss notices, repeat timing and end-of-session holds. Some holds suppress repeated warnings about the same surface. These 17 intervals differ from the 17 previously silent v6 recordings. A run can span different objects or split one object at a band boundary. The delays use the replay clock and exclude device and speaker latency.</p>
+<h3 id="what-blocked-the-13-recordings-without-any-distance-speech">What blocked the 13 recordings without any distance speech?</h3>
+<p>Six of the 13 contained a total of 860 measured-close pairs. <strong>753 of those 860 pairs occurred outside active monitoring</strong>. Of these, 670 came after a stop, 76 during startup and seven during a temporary gap. Among the 107 active pairs, 69 lacked a match, 18 lacked consensus, eight reported a farther band and 12 reached the correct close band. None of the 12 resulted in a spoken close warning.</p>
+<p>I separately tested the idea of starting a fresh speech session after exposure returns. Across the eight recordings that stopped, I tried one new scheduler per recording at the first opportunity after 0.5, 1 or 2 seconds of continuously acceptable exposure. The trigger used only exposure and timestamps. The measured references were reserved for scoring. I kept the stored matcher output and reset the speech and exposure state. This cannot reproduce a hardware camera restart.</p>
+<p><strong>No previously silent recording gained a complete warning in any variant.</strong> In Desk with lights switching, all three variants attempted a middle range at camera pair 418. The phrase was cut short each time. Three dark recordings never met even the shortest exposure condition. The original one-session scores above are unchanged. This result argues against enabling automatic restart based solely on brightness.</p>
+<h3 id="why-the-speaker-should-still-avoid-left-and-right">Why the speaker should still avoid left and right</h3>
+<p>Across 790 dim pairs with a measured close edge, 154 had a stable close reading on that side. Only 52 passed the <a href="#sources" title="../experiments/edge_bench/replay.py">local position and depth check</a>. Three warnings started while a dim edge was measured close. Two selected the same side, and <strong>none of the three passed the local check at onset</strong>. The cases were Plant 4 at index 35 and Foreground occlusion at indices 112 and 214. All three got the distance band right. The small sample and imperfect reference do not prove the selected patches belonged to different objects. They give no basis for speaking a direction.</p>
+<h2 id="what-to-borrow-in-priority-order">What to borrow, in priority order</h2>
+<ol>
+<li><strong>Build a calibration and failure viewer.</strong> Adapt the idea behind the <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/data/kitti.py#L116-L159">camera-to-LiDAR transforms</a> and <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/tests/test_geometry.py#L19-L36">projection tests</a>. Overlay both raw and rectified camera views, the shared region, the selected patch in both views, its measured reference and the reason for speech or silence. Mark missing, occluded and out-of-view regions explicitly. Test paired corner coordinates, including near, tilted and edge targets. Sorting each axis independently can hide incorrect corner pairing.</li>
+<li><strong>Score the warning policy on new scenes.</strong> Record separate, labeled, stationary sessions for each chair setup. Measure the camera origin relative to the footrests and outer envelope on each one. Keep scenes from the same room and session together when splitting development and evaluation data. Include periods with no nearby target, exposure transitions, thin legs, multiple surfaces, edges and loss of one camera. Report audible delay and interruptions separately from detector error.</li>
+<li><strong>Explore a small top-down diagnostic map offline.</strong> Project only verified stereo patches with timestamps, uncertainty and an unknown state. Resolve collisions by preserving multiple depths or marking ambiguity. Compare the result against the existing nearest-patch baseline using the same replay clock. Never equate an unobserved cell with free space. A box-center heatmap would not be a clearance map.</li>
+<li><strong>Keep semantics optional.</strong> The <a href="standalone.md">standalone single-camera experiment</a> and <a href="live-depth.md">external depth-camera bench</a> already separate appearance and geometry. Giving the upstream network a cloud reconstructed from the same stereo images would inherit the same blind regions and add a different point distribution and missing reflectance. It would need indoor data, new labels, retraining and an independent reference sensor for evaluation. There is no evidence here that adding that network would improve the two chair setups.</li>
+</ol>
+<h3 id="engineering-strengths-worth-keeping-in-mind">Engineering strengths worth keeping in mind</h3>
+<p>The external project makes the <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/data/kitti.py#L116-L159">sensor geometry</a>, <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/configs/default.yaml#L2-L22">grid and classes</a> and <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/postprocess.py#L12-L34">decode rules</a> easy to inspect. Its <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/tests/test_model.py#L26-L96">tests</a> exercise target inversion, metric behavior and gradient flow into both streams. Its <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/src/kitti_fusion/data/raw.py#L61-L74">raw drive reader</a> is appropriate for paired files. It assumes synchronization from the dataset. A device integration would still need the live checks above. The <a href="https://github.com/rezatorabi13/Autonomous-driving/blob/cc453308c3a13b27dd9c006bb7ece3c227d863cd/LICENSE">code license</a> and dataset terms are separate. The review uses synthetic fixtures and existing Wheelchair-Bot observations only.</p>
+<h2 id="reproduce-the-checks">Reproduce the checks</h2>
+<p>The Mac replay does not need PyTorch. The separate upstream probes below use a Linux CPU environment. The review used Python 3.11.15, PyTorch 2.6.0+cpu, torchvision 0.21.0+cpu and NumPy 2.4.6. No pretrained downloads are needed for the checks. Start at the Wheelchair-Bot root and choose a fresh directory for the external checkout.</p>
+<pre><code class="language-sh">review_dir=$(mktemp -d)
+git clone https://github.com/rezatorabi13/Autonomous-driving.git "$review_dir/upstream"
+git -C "$review_dir/upstream" checkout --detach cc453308c3a13b27dd9c006bb7ece3c227d863cd
+python3.11 -m venv "$review_dir/venv"
+"$review_dir/venv/bin/python" -m pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+"$review_dir/venv/bin/python" -m pip install -e "$review_dir/upstream[dev]"
+(cd "$review_dir/upstream" &amp;&amp; "$review_dir/venv/bin/python" -m pytest -q)
+"$review_dir/venv/bin/python" experiments/fusion_review/probe.py
+</code></pre>
+<p>Use the Wheelchair-Bot development environment with the stereo extra for the second part. The replay tests use the saved CSVs, reference files and archived audio. The analysis writes temporary audio outside the source tree and prints JSON. It does not open a camera or play speech.</p>
+<pre><code class="language-sh">python -m pytest -q --no-cov experiments/stereo_v7
+python -m experiments.fusion_review.indoor
+</code></pre><h2 id="sources">Local evidence</h2><p>Paths below refer to the Wheelchair-Bot checkout at e27188c. The review scripts and results are embedded here.</p><ul><li>v7 replay study · <code>experiments/stereo_v7/README.md</code></li><li>frame identity, skew, freshness and exposure · <code>src/wheelchair/live/stereo_input.py</code></li><li>held-out board poses · <code>src/wheelchair/live/stereo_cal.py</code></li><li>measures a surface · <code>src/wheelchair/live/stereo_depth.py</code></li><li>checks the next pair · <code>src/wheelchair/live/stereo_track.py</code></li><li>decides whether a full warning can play · <code>src/wheelchair/live/stereo.py</code></li><li>the saved v7 observations · <code>experiments/stereo_v7/results/comparison.json</code></li><li>coherent measured tile in the shared view · <code>experiments/indoor_stereo/eth3d.py</code></li><li>simulated processing and speaker delays · <code>experiments/stereo_v7/results/stress.csv</code></li><li>decision log · <code>experiments/stereo_v7/results/decisions.csv</code></li><li>local position and depth check · <code>experiments/edge_bench/replay.py</code></li></ul><details id="indoor-json"><summary>indoor.json</summary><pre>{
+  &quot;primary&quot;: {
+    &quot;recordings&quot;: 36,
+    &quot;pairs&quot;: 22688,
+    &quot;with_speech&quot;: 23,
+    &quot;with_close_reference&quot;: 24,
+    &quot;with_close_speech&quot;: 16,
+    &quot;in_range&quot;: 20364,
+    &quot;under_1000&quot;: 14574,
+    &quot;at_1000&quot;: 22,
+    &quot;onsets&quot;: 55,
+    &quot;below_1m_both&quot;: 49,
+    &quot;stereoNear&quot;: 36,
+    &quot;stereoMid&quot;: 13,
+    &quot;stereoFar&quot;: 6,
+    &quot;close_pairs_in_silent&quot;: 860
+  },
+  &quot;continuous_close_intervals_min_ms&quot;: {
+    &quot;500&quot;: {
+      &quot;intervals&quot;: 73,
+      &quot;some_live_measurement_time&quot;: 55,
+      &quot;stable_close&quot;: 51,
+      &quot;close_started&quot;: 31,
+      &quot;close_finished_within_interval&quot;: 30,
+      &quot;median_start_ms_if_spoken&quot;: 294.9
+    },
+    &quot;1000&quot;: {
+      &quot;intervals&quot;: 39,
+      &quot;some_live_measurement_time&quot;: 33,
+      &quot;stable_close&quot;: 33,
+      &quot;close_started&quot;: 22,
+      &quot;close_finished_within_interval&quot;: 22,
+      &quot;median_start_ms_if_spoken&quot;: 423.9
+    },
+    &quot;2000&quot;: {
+      &quot;intervals&quot;: 21,
+      &quot;some_live_measurement_time&quot;: 17,
+      &quot;stable_close&quot;: 17,
+      &quot;close_started&quot;: 14,
+      &quot;close_finished_within_interval&quot;: 14,
+      &quot;median_start_ms_if_spoken&quot;: 368.6
+    }
+  },
+  &quot;silent_close_outcomes&quot;: {
+    &quot;farther&quot;: 8,
+    &quot;no_match&quot;: 69,
+    &quot;no_consensus&quot;: 18,
+    &quot;correct_close&quot;: 12,
+    &quot;missing&quot;: 7,
+    &quot;stopped&quot;: 670,
+    &quot;warming&quot;: 76
+  },
+  &quot;silent_close_gates_by_recording&quot;: {
+    &quot;plant_1&quot;: {
+      &quot;live&quot;: 10
+    },
+    &quot;scale_change&quot;: {
+      &quot;live&quot;: 64,
+      &quot;missing&quot;: 7
+    },
+    &quot;plant_scene_3&quot;: {
+      &quot;live&quot;: 33
+    },
+    &quot;boxes_dark&quot;: {
+      &quot;stopped&quot;: 172
+    },
+    &quot;desk_global_light_changes&quot;: {
+      &quot;stopped&quot;: 363
+    },
+    &quot;plant_dark&quot;: {
+      &quot;warming&quot;: 76,
+      &quot;stopped&quot;: 135
+    }
+  },
+  &quot;dim_close_edge_at_warning_start&quot;: [
+    {
+      &quot;name&quot;: &quot;plant_4&quot;,
+      &quot;index&quot;: 35,
+      &quot;measured_sides&quot;: [
+        &quot;right&quot;
+      ],
+      &quot;same_side&quot;: false,
+      &quot;local_match&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;foreground_occlusion&quot;,
+      &quot;index&quot;: 112,
+      &quot;measured_sides&quot;: [
+        &quot;right&quot;
+      ],
+      &quot;same_side&quot;: true,
+      &quot;local_match&quot;: false
+    },
+    {
+      &quot;name&quot;: &quot;foreground_occlusion&quot;,
+      &quot;index&quot;: 214,
+      &quot;measured_sides&quot;: [
+        &quot;left&quot;
+      ],
+      &quot;same_side&quot;: true,
+      &quot;local_match&quot;: false
+    }
+  ],
+  &quot;separate_session_after_exposure_ms&quot;: {
+    &quot;desk_3&quot;: {
+      &quot;500&quot;: {
+        &quot;second_session_at_s&quot;: 59.5707,
+        &quot;stopped_again&quot;: false,
+        &quot;started&quot;: 1,
+        &quot;completed&quot;: 0,
+        &quot;matched_whole&quot;: 0,
+        &quot;source_indices&quot;: [
+          1779
+        ],
+        &quot;cues&quot;: [
+          &quot;stereoClose&quot;
+        ]
+      },
+      &quot;1000&quot;: {
+        &quot;second_session_at_s&quot;: 61.4876,
+        &quot;stopped_again&quot;: false,
+        &quot;started&quot;: 1,
+        &quot;completed&quot;: 0,
+        &quot;matched_whole&quot;: 0,
+        &quot;source_indices&quot;: [
+          1779
+        ],
+        &quot;cues&quot;: [
+          &quot;stereoClose&quot;
+        ]
+      },
+      &quot;2000&quot;: {
+        &quot;second_session_at_s&quot;: 63.5888,
+        &quot;stopped_again&quot;: false,
+        &quot;started&quot;: 2,
+        &quot;completed&quot;: 1,
+        &quot;matched_whole&quot;: 1,
+        &quot;source_indices&quot;: [
+          1822,
+          1954
+        ],
+        &quot;cues&quot;: [
+          &quot;stereoClose&quot;,
+          &quot;stereoClose&quot;
+        ]
+      }
+    },
+    &quot;cables_3&quot;: {
+      &quot;500&quot;: {
+        &quot;second_session_at_s&quot;: 7.0041,
+        &quot;stopped_again&quot;: false,
+        &quot;started&quot;: 0,
+        &quot;completed&quot;: 0,
+        &quot;matched_whole&quot;: 0,
+        &quot;source_indices&quot;: [],
+        &quot;cues&quot;: []
+      },
+      &quot;1000&quot;: {
+        &quot;second_session_at_s&quot;: 9.179,
+        &quot;stopped_again&quot;: false,
+        &quot;started&quot;: 0,
+        &quot;completed&quot;: 0,
+        &quot;matched_whole&quot;: 0,
+        &quot;source_indices&quot;: [],
+        &quot;cues&quot;: []
+      },
+      &quot;2000&quot;: {
+        &quot;second_session_at_s&quot;: 10.1743,
+        &quot;stopped_again&quot;: false,
+        &quot;started&quot;: 0,
+        &quot;completed&quot;: 0,
+        &quot;matched_whole&quot;: 0,
+        &quot;source_indices&quot;: [],
+        &quot;cues&quot;: []
+      }
+    },
+    &quot;sofa_dark_2&quot;: {
+      &quot;500&quot;: null,
+      &quot;1000&quot;: null,
+      &quot;2000&quot;: null
+    },
+    &quot;boxes_dark&quot;: {
+      &quot;500&quot;: null,
+      &quot;1000&quot;: null,
+      &quot;2000&quot;: null
+    },
+    &quot;table_local_light_changes&quot;: {
+      &quot;500&quot;: {
+        &quot;second_session_at_s&quot;: 16.0354,
+        &quot;stopped_again&quot;: true,
+        &quot;started&quot;: 0,
+        &quot;completed&quot;: 0,
+        &quot;matched_whole&quot;: 0,
+        &quot;source_indices&quot;: [],
+        &quot;cues&quot;: []
+      },
+      &quot;1000&quot;: {
+        &quot;second_session_at_s&quot;: 16.5515,
+        &quot;stopped_again&quot;: true,
+        &quot;started&quot;: 0,
+        &quot;completed&quot;: 0,
+        &quot;matched_whole&quot;: 0,
+        &quot;source_indices&quot;: [],
+        &quot;cues&quot;: []
+      },
+      &quot;2000&quot;: {
+        &quot;second_session_at_s&quot;: 17.5468,
+        &quot;stopped_again&quot;: true,
+        &quot;started&quot;: 0,
+        &quot;completed&quot;: 0,
+        &quot;matched_whole&quot;: 0,
+        &quot;source_indices&quot;: [],
+        &quot;cues&quot;: []
+      }
+    },
+    &quot;desk_global_light_changes&quot;: {
+      &quot;500&quot;: {
+        &quot;second_session_at_s&quot;: 9.2526,
+        &quot;stopped_again&quot;: true,
+        &quot;started&quot;: 1,
+        &quot;completed&quot;: 0,
+        &quot;matched_whole&quot;: 0,
+        &quot;source_indices&quot;: [
+          418
+        ],
+        &quot;cues&quot;: [
+          &quot;stereoMid&quot;
+        ]
+      },
+      &quot;1000&quot;: {
+        &quot;second_session_at_s&quot;: 9.7687,
+        &quot;stopped_again&quot;: true,
+        &quot;started&quot;: 1,
+        &quot;completed&quot;: 0,
+        &quot;matched_whole&quot;: 0,
+        &quot;source_indices&quot;: [
+          418
+        ],
+        &quot;cues&quot;: [
+          &quot;stereoMid&quot;
+        ]
+      },
+      &quot;2000&quot;: {
+        &quot;second_session_at_s&quot;: 10.764,
+        &quot;stopped_again&quot;: true,
+        &quot;started&quot;: 1,
+        &quot;completed&quot;: 0,
+        &quot;matched_whole&quot;: 0,
+        &quot;source_indices&quot;: [
+          418
+        ],
+        &quot;cues&quot;: [
+          &quot;stereoMid&quot;
+        ]
+      }
+    },
+    &quot;plant_dark&quot;: {
+      &quot;500&quot;: null,
+      &quot;1000&quot;: null,
+      &quot;2000&quot;: null
+    },
+    &quot;desk_2&quot;: {
+      &quot;500&quot;: {
+        &quot;second_session_at_s&quot;: 24.3296,
+        &quot;stopped_again&quot;: true,
+        &quot;started&quot;: 0,
+        &quot;completed&quot;: 0,
+        &quot;matched_whole&quot;: 0,
+        &quot;source_indices&quot;: [],
+        &quot;cues&quot;: []
+      },
+      &quot;1000&quot;: {
+        &quot;second_session_at_s&quot;: 27.1681,
+        &quot;stopped_again&quot;: true,
+        &quot;started&quot;: 0,
+        &quot;completed&quot;: 0,
+        &quot;matched_whole&quot;: 0,
+        &quot;source_indices&quot;: [],
+        &quot;cues&quot;: []
+      },
+      &quot;2000&quot;: {
+        &quot;second_session_at_s&quot;: 29.7485,
+        &quot;stopped_again&quot;: true,
+        &quot;started&quot;: 0,
+        &quot;completed&quot;: 0,
+        &quot;matched_whole&quot;: 0,
+        &quot;source_indices&quot;: [],
+        &quot;cues&quot;: []
+      }
+    }
+  }
+}
+</pre></details><details id="probe-json"><summary>probe.json</summary><pre>{
+  &quot;commit&quot;: &quot;cc453308c3a13b27dd9c006bb7ece3c227d863cd&quot;,
+  &quot;torch&quot;: &quot;2.6.0+cpu&quot;,
+  &quot;forward&quot;: {
+    &quot;parameters&quot;: 23694027,
+    &quot;valid_forward_shape&quot;: [
+      1,
+      3,
+      128,
+      128
+    ],
+    &quot;depths_m&quot;: [
+      0.25,
+      0.5,
+      0.999,
+      1.0,
+      1.001,
+      1.5
+    ],
+    &quot;retained_m&quot;: [
+      1.001,
+      1.5
+    ],
+    &quot;empty_camera_nonzero&quot;: 0,
+    &quot;empty_error&quot;: &quot;cannot reshape tensor of 0 elements into shape [0, 32, -1] because the unspecified dimension size -1 can be any value and is ambiguous&quot;,
+    &quot;mixed_error&quot;: &quot;cannot reshape tensor of 0 elements into shape [0, 32, -1] because the unspecified dimension size -1 can be any value and is ambiguous&quot;
+  },
+  &quot;constant_feature&quot;: {
+    &quot;center&quot;: 1.0,
+    &quot;left&quot;: 0.5,
+    &quot;right&quot;: 0.625,
+    &quot;upper_left&quot;: 0.25
+  },
+  &quot;synthetic_metric&quot;: {
+    &quot;true_face_m&quot;: 0.4,
+    &quot;predicted_face_m&quot;: 1.9,
+    &quot;wrong_size_only_AP_at_0.5m&quot;: 1.0,
+    &quot;AP_with_49_extras&quot;: {
+      &quot;0.5&quot;: 1.0,
+      &quot;1.0&quot;: 1.0,
+      &quot;2.0&quot;: 1.0,
+      &quot;4.0&quot;: 1.0
+    },
+    &quot;precision_at_visual_threshold&quot;: 0.02
+  },
+  &quot;same_cell&quot;: {
+    &quot;car_first&quot;: {
+      &quot;targets&quot;: 1,
+      &quot;lengths_by_class_m&quot;: {
+        &quot;0&quot;: 0.8,
+        &quot;1&quot;: 0.8
+      },
+      &quot;detections&quot;: 2,
+      &quot;car_AP_at_0.5m&quot;: 1.0
+    },
+    &quot;pedestrian_first&quot;: {
+      &quot;targets&quot;: 1,
+      &quot;lengths_by_class_m&quot;: {
+        &quot;0&quot;: 4.0,
+        &quot;1&quot;: 4.0
+      },
+      &quot;detections&quot;: 2,
+      &quot;car_AP_at_0.5m&quot;: 1.0
+    },
+    &quot;same_class&quot;: {
+      &quot;targets&quot;: 1,
+      &quot;lengths_by_class_m&quot;: {
+        &quot;0&quot;: 0.8
+      },
+      &quot;detections&quot;: 1,
+      &quot;car_AP_at_0.5m&quot;: 0.5
+    }
+  },
+  &quot;custom_grids&quot;: {
+    &quot;even_grid_columns&quot;: 14,
+    &quot;point_col&quot;: 13,
+    &quot;retained_labels&quot;: 1,
+    &quot;supervised_cells&quot;: 0,
+    &quot;odd_grid_error&quot;: &quot;Sizes of tensors must match except in dimension 1. Expected size 125 but got size 126 for tensor number 1 in the list.&quot;
+  },
+  &quot;two_roots_m&quot;: [
+    {
+      &quot;direct&quot;: 2.0,
+      &quot;shared_cache&quot;: 2.0
+    },
+    {
+      &quot;direct&quot;: 3.0,
+      &quot;shared_cache&quot;: 2.0
+    }
+  ]
+}
+</pre></details><details id="indoor-py"><summary>indoor.py</summary><pre>&quot;&quot;&quot;Compare input ranges and inspect coverage using archived v7 observations.
+
+The fresh sessions below are a separate offline sensitivity check.
+They use the original matcher output, never affect the primary run, and make
+no change to any camera, fault handling or production speech code.
+&quot;&quot;&quot;
+
+import json
+from collections import Counter
+from pathlib import Path
+from statistics import median
+from tempfile import TemporaryDirectory
+
+from experiments.edge_bench.replay import close, eligible, located, supported
+from experiments.stereo_v4 import replay as v4
+from experiments.stereo_v7.replay import RESULTS, warnings
+from wheelchair.live import stereo
+
+
+def separate_session(name, rows, settle_ms, folder):
+    &quot;&quot;&quot;One fresh scheduler per stopped replay, after sustained valid exposure.
+
+    The start uses only timestamps and frame quality. Do not select a start
+    from ground truth, depth estimates or later warning success.
+    &quot;&quot;&quot;
+    stopped = next(r[&quot;index&quot;] for r in rows if r[&quot;gate&quot;] == &quot;stop&quot;)
+    since = stamp_previous = None
+    for r in rows[stopped + 1 :]:
+        if stamp_previous is not None and r[&quot;stamp_ns&quot;] - stamp_previous &gt; 120_000_000:
+            since = None
+        stamp_previous = r[&quot;stamp_ns&quot;]
+        if not r[&quot;exposed&quot;]:
+            since = None
+            continue
+        stamp = r[&quot;stamp_ns&quot;]
+        if since is None:
+            since = stamp
+        if stamp - since &lt; settle_ms * 1_000_000:
+            continue
+        start = r[&quot;index&quot;]
+        tail = [
+            dict(item, index=i, elapsed_ns=item[&quot;stamp_ns&quot;] - stamp)
+            for i, item in enumerate(rows[start:])
+        ]
+        if len(tail) &lt; 2:
+            return None
+        result = v4.scene(name, tail, folder, alerts_factory=stereo.StereoAlerts)
+        events = warnings(result)
+        return {
+            &quot;second_session_at_s&quot;: round(r[&quot;elapsed_ns&quot;] / 1e9, 4),
+            &quot;stopped_again&quot;: result[&quot;stop_s&quot;] is not None,
+            &quot;started&quot;: len(events),
+            &quot;completed&quot;: sum(e[&quot;complete&quot;] for e in events),
+            &quot;matched_whole&quot;: sum(e[&quot;complete&quot;] and e[&quot;same_band_throughout&quot;] for e in events),
+            &quot;source_indices&quot;: [start + e[&quot;index&quot;] for e in events],
+            &quot;cues&quot;: [e[&quot;cue&quot;] for e in events],
+        }
+    return None
+
+
+def close_runs(rows, events):
+    &quot;&quot;&quot;Consecutive close reference samples. A run need not track a single object.&quot;&quot;&quot;
+    first = None
+    for index in range(len(rows) + 1):
+        valid = index &lt; len(rows) and close(rows[index][&quot;nearest_mm&quot;])
+        if first is not None and (
+            not valid or rows[index][&quot;stamp_ns&quot;] - rows[index - 1][&quot;stamp_ns&quot;] &gt; 120_000_000
+        ):
+            start = rows[first][&quot;elapsed_ns&quot;]
+            end = rows[index - 1][&quot;elapsed_ns&quot;]
+            cues = [e for e in events if e[&quot;band&quot;] == &quot;stereoNear&quot; and first &lt;= e[&quot;index&quot;] &lt; index]
+            yield {
+                &quot;span_ns&quot;: end - start,
+                &quot;live&quot;: any(r[&quot;gate&quot;] == &quot;live&quot; for r in rows[first:index]),
+                &quot;confirmed&quot;: any(close(r[&quot;stable_mm&quot;]) for r in rows[first:index]),
+                &quot;onset_ms&quot;: (rows[cues[0][&quot;index&quot;]][&quot;elapsed_ns&quot;] - start) / 1e6 if cues else None,
+                &quot;finished&quot;: any(e[&quot;complete&quot;] and e[&quot;stop&quot;] &lt;= end / 1e9 for e in cues),
+            }
+            first = None
+        if valid and first is None:
+            first = index
+
+
+def run_summary(runs, ms):
+    selected = [r for r in runs if r[&quot;span_ns&quot;] &gt;= ms * 1_000_000]
+    delays = [r[&quot;onset_ms&quot;] for r in selected if r[&quot;onset_ms&quot;] is not None]
+    return {
+        &quot;intervals&quot;: len(selected),
+        &quot;some_live_measurement_time&quot;: sum(r[&quot;live&quot;] for r in selected),
+        &quot;stable_close&quot;: sum(r[&quot;confirmed&quot;] for r in selected),
+        &quot;close_started&quot;: len(delays),
+        &quot;close_finished_within_interval&quot;: sum(r[&quot;finished&quot;] for r in selected),
+        &quot;median_start_ms_if_spoken&quot;: round(median(delays), 1) if delays else None,
+    }
+
+
+def inspect(folder):
+    scenes = json.loads((RESULTS / &quot;summary.json&quot;).read_text())[&quot;scenes&quot;]
+    data = {s[&quot;name&quot;]: v4.load(s[&quot;name&quot;], RESULTS) for s in scenes}
+    v4.restore_sessions(data, RESULTS)
+    counts = Counter()
+    runs = []
+    silent_gates, outcomes, new_sessions, edge_onsets = {}, Counter(), {}, []
+    for scene in scenes:
+        name = scene[&quot;name&quot;]
+        rows, events = data[name], warnings(scene)
+        runs.extend(close_runs(rows, events))
+        counts[&quot;recordings&quot;] += 1
+        counts[&quot;pairs&quot;] += len(rows)
+        counts[&quot;with_speech&quot;] += int(bool(events))
+        counts[&quot;with_close_reference&quot;] += int(any(close(r[&quot;nearest_mm&quot;]) for r in rows))
+        counts[&quot;with_close_speech&quot;] += int(any(e[&quot;band&quot;] == &quot;stereoNear&quot; for e in events))
+        gates = Counter()
+        for r in rows:
+            mm = r[&quot;nearest_mm&quot;]
+            if mm is None or not 250 &lt;= mm &lt;= 2000:
+                continue
+            counts[&quot;in_range&quot;] += 1
+            counts[&quot;under_1000&quot;] += int(mm &lt; 1000)
+            counts[&quot;at_1000&quot;] += int(mm == 1000)
+            if events or not close(mm):
+                continue
+            counts[&quot;close_pairs_in_silent&quot;] += 1
+            gates[r[&quot;gate&quot;]] += 1
+            if r[&quot;gate&quot;] != &quot;live&quot;:
+                outcome = r[&quot;gate&quot;]
+            elif r[&quot;raw_mm&quot;] is None:
+                outcome = &quot;no_match&quot;
+            elif r[&quot;stable_mm&quot;] is None:
+                outcome = &quot;no_consensus&quot;
+            else:
+                outcome = &quot;correct_close&quot; if close(r[&quot;stable_mm&quot;]) else &quot;farther&quot;
+            outcomes[outcome] += 1
+        if gates:
+            silent_gates[name] = dict(gates)
+        for event in events:
+            r = rows[event[&quot;index&quot;]]
+            counts[&quot;onsets&quot;] += 1
+            counts[&quot;below_1m_both&quot;] += int(r[&quot;nearest_mm&quot;] &lt; 1000 and r[&quot;stable_mm&quot;] &lt; 1000)
+            counts[event[&quot;band&quot;]] += 1
+            sides = [s for s in (&quot;left&quot;, &quot;right&quot;) if r[&quot;dim&quot;] and eligible(r, s)]
+            if sides:
+                edge_onsets.append(
+                    {
+                        &quot;name&quot;: name,
+                        &quot;index&quot;: r[&quot;index&quot;],
+                        &quot;measured_sides&quot;: sides,
+                        &quot;same_side&quot;: any(located(r, s) for s in sides),
+                        &quot;local_match&quot;: any(supported(r, s) for s in sides),
+                    }
+                )
+        if scene[&quot;stop_s&quot;] is not None:
+            new_sessions[name] = {
+                str(ms): separate_session(name, rows, ms, folder) for ms in (500, 1000, 2000)
+            }
+    return {
+        &quot;primary&quot;: dict(counts),
+        &quot;continuous_close_intervals_min_ms&quot;: {
+            str(ms): run_summary(runs, ms) for ms in (500, 1000, 2000)
+        },
+        &quot;silent_close_outcomes&quot;: dict(outcomes),
+        &quot;silent_close_gates_by_recording&quot;: silent_gates,
+        &quot;dim_close_edge_at_warning_start&quot;: edge_onsets,
+        &quot;separate_session_after_exposure_ms&quot;: new_sessions,
+    }
+
+
+if __name__ == &quot;__main__&quot;:
+    with TemporaryDirectory() as tmp:
+        print(json.dumps(inspect(Path(tmp)), indent=2, allow_nan=False))
+</pre></details><details id="probe-py"><summary>probe.py</summary><pre>&quot;&quot;&quot;Offline checks against the external KITTI implementation, with no trained weights.
+
+Run with the reviewed checkout&#x27;s src on PYTHONPATH. See docs/autonomous-driving-review.md.
+All cases are synthetic. No KITTI data, model downloads or third-party checkpoints.
+&quot;&quot;&quot;
+
+import json
+import subprocess
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import kitti_fusion
+import numpy as np
+import torch
+from kitti_fusion.config import Config, DataConfig, GridConfig
+from kitti_fusion.data.dataset import KittiFusionDataset, build_targets, collate
+from kitti_fusion.data.kitti import Calibration, load_frame, load_frames, make_frame
+from kitti_fusion.geometry import grid_cells
+from kitti_fusion.metrics import average_precision
+from kitti_fusion.models.detector import BEVBackbone, CameraLidarCenterPoint, camera_to_bev
+from kitti_fusion.postprocess import decode
+from PIL import Image
+
+# Simplified rectified camera, with camera Z equal to forward LiDAR X.
+P = np.array([[200, 0, 208, 0], [0, 200, 64, 0], [0, 0, 1, 0]])
+T = np.array([[0, -1, 0, 0], [0, 0, -1, 0], [1, 0, 0, 0], [0, 0, 0, 1]])
+NO_BOXES = np.empty((0, 8), np.float32)
+
+
+def frame(cfg, distances):
+    pts = np.array([[d, 0, 0, 0.5] for d in distances], dtype=np.float32)
+    return make_frame(
+        &quot;test&quot;, Image.new(&quot;RGB&quot;, (416, 128)), pts, Calibration(P, T), NO_BOXES, cfg.data, cfg.grid
+    )
+
+
+def runtime_error(function):
+    try:
+        function()
+    except RuntimeError as error:
+        return str(error)
+    return None
+
+
+def forward(cfg):
+    model = CameraLidarCenterPoint(cfg).eval()
+    source = [0.25, 0.5, 0.999, 1.0, 1.001, 1.5]
+    good, empty = frame(cfg, source), frame(cfg, source[:4])
+    ds = KittiFusionDataset([good, empty], cfg.grid, cfg.num_classes)
+    batch = collate([ds[0]])
+    shape = list(model.forward_batch(batch)[&quot;heatmap&quot;].shape)
+    missing = ds[1]
+    camera_map = camera_to_bev(
+        torch.ones(64, 16, 52), missing[&quot;point_uv&quot;], missing[&quot;point_cells&quot;], 128, 128
+    )
+    return {
+        &quot;parameters&quot;: sum(p.numel() for p in model.parameters()),
+        &quot;valid_forward_shape&quot;: shape,
+        &quot;depths_m&quot;: source,
+        &quot;retained_m&quot;: [round(float(x), 3) for x in good.points[:, 0]],
+        &quot;empty_camera_nonzero&quot;: int(camera_map.count_nonzero()),
+        &quot;empty_error&quot;: runtime_error(lambda: model.forward_batch(collate([missing]))),
+        &quot;mixed_error&quot;: runtime_error(lambda: model.forward_batch(collate([ds[0], missing]))),
+    }
+
+
+def projection():
+    # Make the feature value exactly one everywhere. Use separate output cells.
+    uv = torch.tensor([[0, 0], [-1, 0], [2 * 415 / 416 - 1, 0], [-1, -1]])
+    values = camera_to_bev(torch.ones(1, 16, 52), uv, torch.arange(4), 1, 4)
+    return dict(zip((&quot;center&quot;, &quot;left&quot;, &quot;right&quot;, &quot;upper_left&quot;), values.flatten().tolist()))
+
+
+def perfect_peaks(boxes, cfg):
+    heat, reg, mask = build_targets(boxes, cfg.grid, cfg.num_classes)
+    offsets, z, size, rot = torch.from_numpy(reg).unsqueeze(0).split([2, 1, 3, 2], dim=1)
+    outputs = dict(
+        heatmap=torch.logit(torch.from_numpy(heat[None]).clamp(1e-4, 0.9999)),
+        offset=offsets,
+        z=z,
+        size=size,
+        rot=rot,
+    )
+    decoded = decode(outputs, cfg.grid)[0]
+    return {
+        &quot;targets&quot;: int(mask.sum()),
+        &quot;lengths_by_class_m&quot;: {int(d[7]): round(float(d[3]), 3) for d in decoded},
+        &quot;detections&quot;: len(decoded),
+        &quot;car_AP_at_0.5m&quot;: average_precision([decoded], [boxes], 0, 0.5),
+    }
+
+
+def collisions(cfg):
+    boxes = np.array(
+        [[4.05, 0.05, 0, 4, 1.8, 1.6, 0, 0], [4.31, 0.20, 0, 0.8, 0.6, 1.7, 0, 1]], dtype=np.float32
+    )
+    both_cars = boxes.copy()
+    both_cars[:, 7] = 0
+    return {
+        &quot;car_first&quot;: perfect_peaks(boxes, cfg),
+        &quot;pedestrian_first&quot;: perfect_peaks(boxes[::-1], cfg),
+        &quot;same_class&quot;: perfect_peaks(both_cars, cfg),
+    }
+
+
+def metric(cfg):
+    # The same centre, but a 1.5 m error at the nearest face along x.
+    gt = np.array([[2.4, 0, 0, 4, 1.8, 1.6, 0, 0]])
+    det = np.array([[2.4, 0, 0, 1, 1.8, 1.6, 0, 0, 0.99]])
+    # Lower-ranked distant false detections, all above both configured score floors.
+    extras = np.repeat(det, 49, axis=0)
+    extras[:, 0] = 10 + np.arange(49) % 7 * 4
+    extras[:, 1] = -9 + np.arange(49) // 7 * 3
+    extras[:, 8] = 0.9
+    predictions = np.vstack((det, extras))
+    return {
+        &quot;true_face_m&quot;: round(gt[0, 0] - gt[0, 3] / 2, 2),
+        &quot;predicted_face_m&quot;: round(det[0, 0] - det[0, 3] / 2, 2),
+        &quot;wrong_size_only_AP_at_0.5m&quot;: average_precision([det], [gt], 0, 0.5),
+        &quot;AP_with_49_extras&quot;: {
+            str(d): average_precision([predictions], [gt], 0, d)
+            for d in cfg.eval.distance_thresholds
+        },
+        &quot;precision_at_visual_threshold&quot;: 1
+        / int((predictions[:, 8] &gt; cfg.eval.vis_score_threshold).sum()),
+    }
+
+
+def grids():
+    # Column 14 is physically in the requested extent but outside the rounded index space.
+    grid = GridConfig(x_range=(0, 5.7), y_range=(-1.6, 1.6))
+    box = np.array([[5.65, 0, 0, 1, 1, 1, 0, 0]])
+    item = make_frame(
+        &quot;grid&quot;,
+        Image.new(&quot;RGB&quot;, (416, 128)),
+        np.array([[5.65, 0, 0, 0.5]]),
+        Calibration(P, T),
+        box,
+        DataConfig(),
+        grid,
+    )
+    _, _, mask = build_targets(item.boxes, grid, 3)
+    return {
+        &quot;even_grid_columns&quot;: grid.width,
+        &quot;point_col&quot;: int(grid_cells(item.points, grid)[1][0]),
+        &quot;retained_labels&quot;: len(item.boxes),
+        &quot;supervised_cells&quot;: int(mask.sum()),
+        &quot;odd_grid_error&quot;: runtime_error(
+            lambda: BEVBackbone(2, 2).eval()(torch.zeros(1, 2, 125, 125))
+        ),
+    }
+
+
+def cache():
+    # Real loader and files in two temporary roots with the same frame ID.
+    with TemporaryDirectory() as tmp:
+        config = DataConfig(cache_dir=str(Path(tmp) / &quot;cache&quot;))
+        grid = GridConfig()
+        seen = []
+        for folder, distance in ((&quot;A&quot;, 2.0), (&quot;B&quot;, 3.0)):
+            root = Path(tmp) / folder
+            sub = root / &quot;training&quot;
+            for key in (&quot;image_2&quot;, &quot;velodyne&quot;, &quot;calib&quot;, &quot;label_2&quot;):
+                (sub / key).mkdir(parents=True)
+            Image.new(&quot;RGB&quot;, (416, 128)).save(sub / &quot;image_2/000001.png&quot;)
+            np.array([distance, 0, 0, 0.5], np.float32).tofile(sub / &quot;velodyne/000001.bin&quot;)
+            (sub / &quot;label_2/000001.txt&quot;).write_text(&quot;&quot;)
+            matrices = {&quot;P2&quot;: P, &quot;R0_rect&quot;: np.eye(3), &quot;Tr_velo_to_cam&quot;: T[:3]}
+            (sub / &quot;calib/000001.txt&quot;).write_text(
+                &quot;&quot;.join(k + &quot;: &quot; + &quot; &quot;.join(map(str, m.flat)) + &quot;\n&quot; for k, m in matrices.items())
+            )
+            config.root = str(root)
+            direct = load_frame(root, &quot;000001&quot;, config, grid)
+            cached = load_frames([&quot;000001&quot;], config, grid)[0]
+            seen.append(
+                {&quot;direct&quot;: float(direct.points[0, 0]), &quot;shared_cache&quot;: float(cached.points[0, 0])}
+            )
+        return seen
+
+
+@torch.inference_mode()
+def main():
+    source = Path(kitti_fusion.__file__).resolve().parents[2]
+    sha = subprocess.check_output([&quot;git&quot;, &quot;rev-parse&quot;, &quot;HEAD&quot;], cwd=source, text=True).strip()
+    cfg = Config.load(source / &quot;configs/default.yaml&quot;)
+    cfg.model.pretrained = False
+    torch.manual_seed(42)
+    results = {
+        &quot;commit&quot;: sha,
+        &quot;torch&quot;: str(torch.__version__),
+        &quot;forward&quot;: forward(cfg),
+        &quot;constant_feature&quot;: projection(),
+        &quot;synthetic_metric&quot;: metric(cfg),
+        &quot;same_cell&quot;: collisions(cfg),
+        &quot;custom_grids&quot;: grids(),
+        &quot;two_roots_m&quot;: cache(),
+    }
+    print(json.dumps(results, indent=2, allow_nan=False))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</pre></details></main>
+<script>
+const results={"500": {"intervals": 73, "some_live_measurement_time": 55, "stable_close": 51, "close_started": 31, "close_finished_within_interval": 30, "median_start_ms_if_spoken": 294.9}, "1000": {"intervals": 39, "some_live_measurement_time": 33, "stable_close": 33, "close_started": 22, "close_finished_within_interval": 22, "median_start_ms_if_spoken": 423.9}, "2000": {"intervals": 21, "some_live_measurement_time": 17, "stable_close": 17, "close_started": 14, "close_finished_within_interval": 14, "median_start_ms_if_spoken": 368.6}};
+const $=id=>document.getElementById(id);
+function render(){
+ let r=results[$('cut').value],n=r.intervals,k=r.close_started;
+ $('tot').textContent=k+' of '+n+' intervals had a new “Close” warning.';
+ const vals=[k,r.stable_close-k,r.some_live_measurement_time-r.stable_close,n-r.some_live_measurement_time];
+ const names=['Warning started','Stable close estimate, speech held','Active but no stable close estimate','Monitoring inactive throughout'];
+ const colors=['#00685b','#905009','#5e4784','#415765'];
+ $('bar').replaceChildren();$('legend').replaceChildren();
+ vals.forEach((v,i)=>{if(!v)return;
+ const part=document.createElement('span');part.style.flex=v;part.style.background=colors[i];$('bar').append(part);
+ const row=document.createElement('div'),count=document.createElement('b');count.textContent=v;count.style.background=colors[i]; row.append(count,names[i]);$('legend').append(row);
+ })
+}
+function expand(){const target=$(location.hash.slice(1));if(target?.tagName==='DETAILS'){target.open=true;target.scrollIntoView()}}
+$('cut').onchange=render;render();window.addEventListener('hashchange',expand);expand();
+</script></html>

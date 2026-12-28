@@ -217,6 +217,7 @@ def test_device_cli(monkeypatch, tmp_path, model, chair):
 
 def test_demo_uses_no_device(monkeypatch, capsys):
     monkeypatch.setattr(stereo, "pairs", lambda: pytest.fail("opened a camera"))
+    monkeypatch.setattr(stereo, "boot_ns", lambda: pytest.fail("used the Linux boot clock"))
     monkeypatch.setattr(cli, "device_name", lambda: pytest.fail("read device metadata"))
     assert cli.main(["stereo", "demo", "--text-only"]) == 0
     result = capsys.readouterr()

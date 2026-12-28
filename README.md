@@ -1,5 +1,21 @@
 # Wheelchair Bot
 
+## Try v7 on a Mac
+
+**[Mac quick start](docs/mac.md)** · [36 indoor replays](experiments/stereo_v7/README.md) · [Four new warnings (WAV)](media/stereo-v7/new-warnings.wav) · [Camera and LiDAR comparison](docs/autonomous-driving-review.md)
+
+Open the following files from the root of a downloaded or cloned copy. The simulator, reports and audio work offline. No Python, camera or chair is needed.
+
+```sh
+open media/stereo-v7/index.html
+open media/stereo-comparison.html
+open media/Wheelchair-Bot.html
+```
+
+In v7, 23 of 36 recordings produced distance speech. All 55 warnings finished in software and 51 matched the measured band throughout. Most dim edge observations were missed. **Stationary bench research only. Never use the output or silence to decide whether to move.**
+
+## Published v6 comma bench and website
+
 **[Download the standalone stereo testing kit v6 for comma 3X and 4 (ZIP, 67 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip?v=6)** · **[Explore all 36 indoor recordings](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/)** · **[Listen to spoken warning previews](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/#warnings)**
 
 [Compare all 72 audio tracks](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/#listen) · [Why 17 recordings had no distance warning](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/#why) · [Play individual samples](https://wheelchair-bot.github.io/Wheelchair-Bot/#warnings) · [15-second MP3](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/warnings-preview.mp3) · [WAV](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/warnings-preview.wav) · [Timed transcript](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/warnings-preview.txt)
@@ -51,7 +67,7 @@ Practice listening for turns and obstacle warnings in a virtual apartment. Pick 
 
 **[Live depth and spoken warnings](docs/live-depth.md)** is a separate Python prototype for stationary, unoccupied bench tests. A Linux laptop hosts an OAK-D Lite. The laptop or an experimental comma 3X or four receiver processes depth and plays voice cues. Both chair setups require measurements. Physical operation remains unverified. Do not rely on it for mobility or connect it to chair controls.
 
-**[Standalone stereo depth bench](docs/stereo.md)** pairs the two built-in forward cameras on a comma 3X or four and speaks estimated distance bands through its speaker. Use the [printable checkerboard](examples/stereo/board.svg) to calibrate each device. The [latest indoor replay](experiments/stereo_v6/README.md) compares two versions on real stereo pairs with separate infrared or laser measurements. Physical testing is pending. The kit cannot determine wheelchair clearance.
+**[Standalone stereo depth bench](docs/stereo.md)** pairs the two built-in forward cameras on a comma 3X or four and speaks estimated distance bands through its speaker. Use the [printable checkerboard](examples/stereo/board.svg) to calibrate each device. The [latest indoor replay](experiments/stereo_v7/README.md) compares two versions on real stereo pairs with separate infrared or laser measurements. Physical testing is pending. The kit cannot determine wheelchair clearance.
 
 **[Standalone comma camera test](docs/standalone.md)** is designed to run locally on a 3X or four using its built-in forward camera and speaker. It reports where an object appears in the image. It cannot measure distance or tell you when a path is clear. The [model review and test findings](docs/navigation-models.md) cover missed obstacles and hardware limitations. Physical device testing is still pending.
 

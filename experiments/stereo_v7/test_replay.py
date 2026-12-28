@@ -16,6 +16,7 @@ from wheelchair.live import stereo
 from wheelchair.live.speech import RATE, load_clip
 
 from .replay import RESULTS, run, warnings
+from .report import build
 from .stress import recording, simulate
 
 
@@ -74,6 +75,19 @@ def test_preserves_prior_warnings_and_gains_four_complete_phrases(replayed):
             "table_local_light_changes",
         }
     )
+
+
+def test_checkout_viewer_matches_rebuilt_audio(replayed, tmp_path):
+    folder, _, _, _ = replayed
+    media = RESULTS.parents[2] / "media"
+    # The checkout shares the original 36 tracks with the v6 viewer.
+    shutil.copytree(media / "stereo-v6/audio", tmp_path / "stereo-v6/audio")
+    target = tmp_path / "stereo-v7"
+    build(folder, folder, checkout=target)
+    paths = [p.relative_to(target) for p in target.rglob("*") if p.is_file()]
+    assert len(paths) == 38
+    for path in paths:
+        assert (target / path).read_bytes() == (media / "stereo-v7" / path).read_bytes()
 
 
 def test_preview_pcm_is_the_original_sequence_of_new_warnings(replayed):

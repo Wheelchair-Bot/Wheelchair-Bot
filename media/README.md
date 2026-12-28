@@ -1,5 +1,8 @@
 # Practice demo and film
 
+- Open [the local v7 viewer](stereo-v7/index.html) from the checkout. The original tracks come from `stereo-v6/audio/`. After the v7 replay, run `python -m experiments.stereo_v7.report --checkout` to refresh it. [Mac quick start](../docs/mac.md)
+- [Camera and LiDAR comparison](stereo-comparison.html) contains the interactive review, analysis code and findings in one offline file. To refresh it, install Markdown and Beautiful Soup with `python -m pip install markdown beautifulsoup4` and run `python -m experiments.fusion_review.report` from the repository root.
+
 - [Wheelchair-Bot.html](Wheelchair-Bot.html) is a standalone offline build. Download and open the file in a browser. [Source](../sim/app.js) and [build instructions](../README.md#development) are included.
 - [Wheelchair-Bot.mp4](Wheelchair-Bot.mp4) is a 38-second, 1920 × 1080 film at 24 frames per second with stereo narration, example cues, original music and visible captions. A separate [SRT transcript](Wheelchair-Bot.srt) is available. Avoid displaying both sets of captions at once.
 - [The preview](practice.png) shows the browser app at the start of the living room demo.
