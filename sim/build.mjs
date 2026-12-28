@@ -59,7 +59,7 @@ const destination = hosted ? "../dist/pages" : "../media";
 mkdirSync(destination, { recursive: true });
 if (hosted) {
   for (const name of [
-    "Wheelchair-Bot.mp4", "Wheelchair-Bot.srt",
+    "Wheelchair-Bot.mp4", "Wheelchair-Bot.srt", "stereo-comparison.html",
     "Wheelchair-Bot-bench.zip", "bench-warnings.wav",
     "Wheelchair-Bot-comma.zip", "Comma-camera-prompts.wav",
   ]) {
@@ -79,7 +79,7 @@ if (hosted) {
   cpSync("../media/edge-bench", destination + "/edge-bench", { recursive: true });
   // Each comparison links to the previous version's audio. Copy only the
   // reviewed files in each study's manifest and verify them before staging.
-  for (const study of ["stereo-v4", "stereo-v5", "stereo-v6"]) {
+  for (const study of ["stereo-v4", "stereo-v5", "stereo-v6", "stereo-v7"]) {
     const source = "../media/" + study + "/";
     const target = destination + "/" + study + "/";
     const manifest = read(source + "checksums.sha256");

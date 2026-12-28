@@ -35,6 +35,11 @@ def build(root=ROOT, folder=RESULTS, *, checkout=None):
         clip["index"] = starts[0]
 
     block = (HERE / "diagnosis.html").read_text().replace("__REASONS__", json.dumps(REASONS))
+    downloads = (
+        '<a href="warnings-preview.mp3" download>Download MP3</a>'
+        '<a href="warnings-preview.txt" download>Timed transcript</a>'
+    )
+    block = block.replace("<!--DOWNLOADS-->", downloads if checkout is not None else "")
     html = render(study, "v6", "v7", study["preview"][0]["name"], block)
     html = html.replace("<!--HOME-->", '<a href="#warnings">New warnings</a>')
     if checkout is not None:

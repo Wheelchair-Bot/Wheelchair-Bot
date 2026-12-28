@@ -1,6 +1,8 @@
 # Four more recordings gained a complete distance warning
 
-**[Mac quick start](../../docs/mac.md)** · In a checkout, open `media/stereo-v7/index.html` in your browser. Keep the adjacent `stereo-v6` folder for the baseline recordings. The extracted ZIP has a separate layout.
+**[Explore 36 recordings](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v7/)** · [Listen to the four new warnings](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v7/#warnings) · [MP3](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v7/warnings-preview.mp3) · [Timed transcript](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v7/warnings-preview.txt) · [Download the v7 stereo bench kit](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip?v=7)
+
+**[Mac quick start](https://github.com/Wheelchair-Bot/Wheelchair-Bot/blob/main/docs/mac.md)** · In a checkout, open `media/stereo-v7/index.html` in your browser. Keep the adjacent `stereo-v6` folder for the baseline recordings. The extracted ZIP has a separate layout.
 
 **Stationary, unoccupied bench research only.** We tested software on a computer. No comma 3X, comma four, wheelchair or physical speaker was tested. Most dim edge observations were missed. Never treat silence or a distance estimate as permission to move.
 
@@ -21,7 +23,7 @@ All four new warnings finished and agreed with the nearest measured distance ban
 
 **Thirteen recordings still lacked distance speech.** Three timed out in darkness. In eight, only middle or far readings stabilized and could not clear the remaining timing, continuity or motion checks. Plant 1 and Approach and retreat had brief close readings that were tentative, overlapped startup or left too little time to finish. Opening, loss and end notices are counted separately.
 
-The opening now says “Test only.” Early speech requires current, uninterrupted readings and a finished notice. A single low reading can no longer bypass the tentative check when the median is at least 485 mm. Earlier numerical announcements need at least six same-band observations, no gap over 60 ms in the continuous sequence and a latest reading no older than 50 ms. Motion estimates can veto speech. They never supply the spoken range. Missing measurements, faults, deadlines and conflicting observations can still stop playback. See the [bench guide](../../docs/stereo.md).
+The opening now says “Test only.” Early speech requires current, uninterrupted readings and a finished notice. A single low reading can no longer bypass the tentative check when the median is at least 485 mm. Earlier numerical announcements need at least six same-band observations, no gap over 60 ms in the continuous sequence and a latest reading no older than 50 ms. Motion estimates can veto speech. They never supply the spoken range. Missing measurements, faults, deadlines and conflicting observations can still stop playback. See the [bench guide](https://github.com/Wheelchair-Bot/Wheelchair-Bot/blob/main/docs/stereo.md).
 
 ## All 36 recordings
 
@@ -91,7 +93,9 @@ python -m pytest --no-cov -q experiments/stereo_v7 experiments/stereo_v6 experim
 
 Outputs are under `dist/stereo-v7/`. Join per-recording observations to `results/session.csv` and `results/decisions.csv` by recording and zero-based pair index.
 
-For a fresh image run, follow the source instructions for the [first 14](../indoor_stereo/README.md) and [additional 22](../edge_bench/README.md) recordings. Install system libarchive. This run used NumPy 2.4.6 and OpenCV 4.13.0.92. Use the explicit destination below, then repeat the replay, stress and report steps.
+To refresh the files for GitHub Pages after the steps above, install FFmpeg with the libmp3lame encoder and run `python -m experiments.stereo_v7.publish`. This rebuilds `media/stereo-v7/`, checks all four excerpts against the rendered recordings and writes the MP3, individual WAVs, transcript, data tables and SHA-256 manifest. The offline comparison ZIP and Mac replay tests work without FFmpeg.
+
+For a fresh image run, follow the source instructions for the [first 14](https://github.com/Wheelchair-Bot/Wheelchair-Bot/blob/main/experiments/indoor_stereo/README.md) and [additional 22](https://github.com/Wheelchair-Bot/Wheelchair-Bot/blob/main/experiments/edge_bench/README.md) recordings. Install system libarchive. This run used NumPy 2.4.6 and OpenCV 4.13.0.92. Use the explicit destination below, then repeat the replay, stress and report steps.
 
 ```sh
 (cd dist/indoor-stereo && sha256sum -c ../../experiments/indoor_stereo/inputs.sha256)

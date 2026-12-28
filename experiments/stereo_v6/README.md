@@ -1,6 +1,6 @@
 # Why the same 17 indoor recordings still have no distance warnings
 
-[Explore all 36 recordings](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/) · [Hear the spoken previews](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/#warnings) · [Download the v6 testing kit](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip?v=6)
+[Explore all 36 recordings](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/) · [Hear the spoken previews](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/#warnings) · [Download the v6 testing kit](https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/download/stereo-bench-v6/Wheelchair-Bot-stereo.zip)
 
 **Stationary, unoccupied bench tests only.** This is an offline replay on a computer. No physical comma 3X, comma four, speaker or wheelchair was tested. Most dim edge targets were missed. Silence gives no assurance of clearance. Do not use the results to decide whether to move.
 

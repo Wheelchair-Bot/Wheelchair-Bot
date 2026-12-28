@@ -27,10 +27,10 @@ export function buildHome(destination) {
   const font = "node_modules/@fontsource-variable/dm-sans/";
   copyFileSync(font + "files/dm-sans-latin-standard-normal.woff2", assets + "dm-sans.woff2");
   copyFileSync(font + "LICENSE", assets + "DM-Sans-LICENSE.txt");
-  copyFileSync("../src/wheelchair/live/audio/stereoClose.wav", assets + "stereoClose.wav");
+  copyFileSync("../src/wheelchair/live/audio/stereoCloseQuick.wav", assets + "stereoCloseQuick.wav");
   let home = readFileSync("home/index.html", "utf8");
   for (const id of ["far", "middle", "close"]) {
-    home = home.replace("<!--" + id + "-->", waveform(destination + "/stereo-v6/preview-" + id + ".wav"));
+    home = home.replace("<!--" + id + "-->", waveform(destination + "/stereo-v7/preview-" + id + ".wav"));
   }
   writeFileSync(destination + "/index.html", home);
 }

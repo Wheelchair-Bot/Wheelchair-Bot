@@ -1,9 +1,11 @@
 # Test Wheelchair-Bot v7 on a Mac
 
-For a fresh workspace, use **Code → Download ZIP** on the v7 branch and extract it, or clone the branch in Terminal.
+For listening only, [open the online results](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v7/#warnings) or [download the v7 comparison](https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/download/stereo-bench-v7/indoor-comparison.zip). Extract the entire ZIP and open `report.html` next to the `audio` and `baseline` folders. The viewer works offline.
+
+For the simulator, source and tests, [download the v7 source](https://github.com/Wheelchair-Bot/Wheelchair-Bot/archive/refs/tags/stereo-bench-v7.zip) or clone the release tag in a fresh workspace.
 
 ```sh
-git clone --depth 1 --branch fix/stereo-edge-and-warning-coverage https://github.com/Wheelchair-Bot/Wheelchair-Bot.git Wheelchair-Bot-v7
+git clone --depth 1 --branch stereo-bench-v7 https://github.com/Wheelchair-Bot/Wheelchair-Bot.git Wheelchair-Bot-v7
 cd Wheelchair-Bot-v7
 ```
 
@@ -18,7 +20,7 @@ Open these files from Finder or use Terminal from the repository root. Keep the 
 | `open media/stereo-comparison.html` | Change the minimum close interval and inspect the failures and code review. |
 | `open media/Wheelchair-Bot.html` | Press Enter to start the practice simulator. Press 2 then Enter for a simulated obstacle. |
 
-Expect 36 indoor recordings and 72 comparison tracks. The v7 viewer reads the original tracks from `media/stereo-v6/audio/`. If the older tracks are missing, extract the entire repository again. The v6 comma ZIP on GitHub Pages targets a separate ARM64 Linux device. It is unnecessary for Mac testing.
+Expect 36 indoor recordings and 72 comparison tracks. The v7 viewer reads the original tracks from `media/stereo-v6/audio/`. If the older tracks are missing, extract the entire repository again. The v7 comma ZIP on GitHub Pages targets a separate ARM64 Linux device. It is unnecessary for Mac testing.
 
 ## Optional developer checks
 
