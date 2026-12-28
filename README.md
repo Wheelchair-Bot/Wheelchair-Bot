@@ -1,19 +1,31 @@
 # Wheelchair Bot
 
-**[Download the standalone stereo testing kit v6 for comma 3X and 4 (ZIP, 67 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip?v=6)** · **[Explore all 36 indoor recordings](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/)** · **[Listen to spoken warning previews](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/#warnings)**
+**[Download the v7 stereo testing kit for comma 3X and 4 (ZIP, 67 MB)](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip?v=7)** · **[Explore 36 indoor recordings](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v7/)** · **[Hear the four new spoken warnings](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v7/#warnings)**
 
-[Compare all 72 audio tracks](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/#listen) · [Why 17 recordings had no distance warning](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/#why) · [Play individual samples](https://wheelchair-bot.github.io/Wheelchair-Bot/#warnings) · [15-second MP3](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/warnings-preview.mp3) · [WAV](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/warnings-preview.wav) · [Timed transcript](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/warnings-preview.txt)
+[Play individual samples](https://wheelchair-bot.github.io/Wheelchair-Bot/#warnings) · [MP3](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v7/warnings-preview.mp3) · [WAV](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v7/new-warnings.wav) · [Timed transcript](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v7/warnings-preview.txt) · [Compare 72 tracks](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v7/#listen) · [Why 13 recordings still had no distance warning](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v7/#why)
 
-**Stationary, unoccupied bench tests only.** No physical comma 3X, comma four or wheelchair was tested. Keep the chair powered off and disconnected. Never rely on speech or silence to decide whether to move.
+**Stationary, unoccupied bench tests only.** Keep the chair powered off and disconnected. No physical comma, speaker or wheelchair was tested. Never use speech or silence to decide whether to move.
 
-Across 22,688 indoor stereo pairs, v6 detected a close surface on the measured side in **143 of 790 dim edge pairs**, up from 131 in v5. It still missed most of them. The same 19 of 36 recordings produced distance speech. All 51 warnings finished, and 42 agreed with the nearest measured band throughout playback. [See why 17 recordings had no distance speech](experiments/stereo_v6/results/silence.csv). These recordings informed both development and testing.
+## Try v7 on a Mac
 
-[Setup guide](docs/stereo.md) · [Calibration checkerboard](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-checkerboard.svg) · [Seven kit prompts](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-voice.mp3?v=6) · [Release notes](https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/tag/stereo-bench-v6) · [Kit checksums](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.sha256?v=6) · [Methods and measurements](experiments/stereo_v6/README.md) · [Recording diagnoses](experiments/stereo_v6/results/diagnosis.csv) · [Warning log](experiments/stereo_v6/results/warnings.csv)
+[Download the offline comparison (ZIP, 39 MB)](https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/download/stereo-bench-v7/indoor-comparison.zip), extract it and open `report.html`. Choose **Compare** beside a warning to hear the same moment in v6 and v7. No installation, camera or chair is needed. The comma kit above runs on Linux ARM64.
+
+[Mac quick start](docs/mac.md) · [Camera and LiDAR comparison](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-comparison.html) · [Technical review](docs/autonomous-driving-review.md)
+
+## What changed in v7
+
+Distance warnings played in **23 of 36 recordings**, up from 19 in v6. All 55 warnings finished in software. Of those, 51 matched the nearest measured distance band throughout playback. Earlier speech accounts for the four gains. The detector found a close surface on the measured side in just **154 of 790 dim edge pairs**, up from 143. Most were still missed. These 22,688 stereo pairs informed both development and testing.
+
+[Methods and measurements](experiments/stereo_v7/README.md) · [Recording diagnoses](experiments/stereo_v7/results/diagnosis.csv) · [Warning log](experiments/stereo_v7/results/warnings.csv)
+
+[Bench setup](docs/stereo.md) · [Calibration checkerboard](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-checkerboard.svg) · [Seven kit prompts](https://wheelchair-bot.github.io/Wheelchair-Bot/Stereo-voice.mp3?v=7) · [Release notes](https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/tag/stereo-bench-v7) · [Kit checksums](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.sha256?v=7)
 
 [Open Wheelchair Bot](https://wheelchair-bot.github.io/Wheelchair-Bot/) · [Open the simulator](https://wheelchair-bot.github.io/Wheelchair-Bot/simulator.html) · [Watch the 38-second overview](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot.mp4) · [Watch the 19-second v3 replay](https://wheelchair-bot.github.io/Wheelchair-Bot/#replay)
 
 <details>
 <summary>Earlier studies, voice samples and testing kits</summary>
+
+**[36-recording comparison with v6](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/)** · [Earlier warning preview](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/#warnings) · [Why 17 recordings had no distance warning](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/#why) · [Archived v6 kit](https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/download/stereo-bench-v6/Wheelchair-Bot-stereo.zip) · [Methods](experiments/stereo_v6/README.md)
 
 **[Previous 36-recording comparison with v5](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v5/)** · [Earlier warning preview](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v5/#warnings) · [Archived v5 kit](https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/tag/stereo-bench-v5) · [Methods](experiments/stereo_v5/README.md)
 
@@ -51,7 +63,7 @@ Practice listening for turns and obstacle warnings in a virtual apartment. Pick 
 
 **[Live depth and spoken warnings](docs/live-depth.md)** is a separate Python prototype for stationary, unoccupied bench tests. A Linux laptop hosts an OAK-D Lite. The laptop or an experimental comma 3X or four receiver processes depth and plays voice cues. Both chair setups require measurements. Physical operation remains unverified. Do not rely on it for mobility or connect it to chair controls.
 
-**[Standalone stereo depth bench](docs/stereo.md)** pairs the two built-in forward cameras on a comma 3X or four and speaks estimated distance bands through its speaker. Use the [printable checkerboard](examples/stereo/board.svg) to calibrate each device. The [latest indoor replay](experiments/stereo_v6/README.md) compares two versions on real stereo pairs with separate infrared or laser measurements. Physical testing is pending. The kit cannot determine wheelchair clearance.
+**[Standalone stereo depth bench](docs/stereo.md)** pairs the two built-in forward cameras on a comma 3X or four and speaks estimated distance bands through its speaker. Use the [printable checkerboard](examples/stereo/board.svg) to calibrate each device. The [latest indoor replay](experiments/stereo_v7/README.md) compares two versions on real stereo pairs with separate infrared or laser measurements. Physical testing is pending. The kit cannot determine wheelchair clearance.
 
 **[Standalone comma camera test](docs/standalone.md)** is designed to run locally on a 3X or four using its built-in forward camera and speaker. It reports where an object appears in the image. It cannot measure distance or tell you when a path is clear. The [model review and test findings](docs/navigation-models.md) cover missed obstacles and hardware limitations. Physical device testing is still pending.
 

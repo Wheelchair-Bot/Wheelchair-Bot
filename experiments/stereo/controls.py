@@ -86,7 +86,7 @@ def scene(name, a, b):
 def replay(name, images, stamps, output):
     matcher = StereoDepth(stereo._SyntheticRig())
     alerts = stereo.StereoAlerts()
-    speaker = Speaker(text_only=True, words=stereo.WORDS)
+    speaker = Speaker(text_only=True, words=stereo.WORDS, clip_names=alerts.CLIP_NAMES)
     stable, events, pcm = [], [], bytearray()
     # Start after the introduction would have ended. Advance the software
     # audio callback at the recorded cadence instead of using wall-clock time.

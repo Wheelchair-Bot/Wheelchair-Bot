@@ -28,7 +28,8 @@ def check_audio(path, result):
             start = round(event["start"] * RATE)
             first = max(0, start - 3)
             wav.setpos(first)
-            clip = load_clip(event["cue"])
+            cue = event["cue"]
+            clip = load_clip(result.get("clip_names", {}).get(cue, cue))
             n = event["samples"]
             chunk = wav.readframes(n + 6)
             if (2 * n == len(clip)) != event["complete"] or not any(

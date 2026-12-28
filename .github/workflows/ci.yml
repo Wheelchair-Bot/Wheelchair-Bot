@@ -10,6 +10,31 @@ permissions:
   contents: read
 
 jobs:
+  mac-stereo-replay:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - name: Verify Apple Silicon architecture
+        if: matrix.os == 'macos-26'
+        run: test "$(uname -m)" = arm64
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install stereo replay dependencies
+        run: python -m pip install --only-binary=opencv-python-headless ".[stereo]" pytest pytest-cov
+      - name: Exercise the synthetic demo and all 36 recorded sessions
+        run: |
+          python -m wheelchair.live stereo demo --text-only
+          python -m pytest -q --no-cov experiments/stereo_v7 src/tests/test_stereo_depth.py::test_demo_uses_no_device
+          python -m experiments.fusion_review.indoor > "$RUNNER_TEMP/indoor.json"
+          cmp experiments/fusion_review/indoor.json "$RUNNER_TEMP/indoor.json"
+          git diff --exit-code
+
   # Python 3.9 and the pinned Playwright release both require the older image.
   test-emulator-and-packages:
     runs-on: ubuntu-24.04

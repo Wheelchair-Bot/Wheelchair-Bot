@@ -1,0 +1,292 @@
+{
+  "primary": {
+    "recordings": 36,
+    "pairs": 22688,
+    "with_speech": 23,
+    "with_close_reference": 24,
+    "with_close_speech": 16,
+    "in_range": 20364,
+    "under_1000": 14574,
+    "at_1000": 22,
+    "onsets": 55,
+    "below_1m_both": 49,
+    "stereoNear": 36,
+    "stereoMid": 13,
+    "stereoFar": 6,
+    "close_pairs_in_silent": 860
+  },
+  "continuous_close_intervals_min_ms": {
+    "500": {
+      "intervals": 73,
+      "some_live_measurement_time": 55,
+      "stable_close": 51,
+      "close_started": 31,
+      "close_finished_within_interval": 30,
+      "median_start_ms_if_spoken": 294.9
+    },
+    "1000": {
+      "intervals": 39,
+      "some_live_measurement_time": 33,
+      "stable_close": 33,
+      "close_started": 22,
+      "close_finished_within_interval": 22,
+      "median_start_ms_if_spoken": 423.9
+    },
+    "2000": {
+      "intervals": 21,
+      "some_live_measurement_time": 17,
+      "stable_close": 17,
+      "close_started": 14,
+      "close_finished_within_interval": 14,
+      "median_start_ms_if_spoken": 368.6
+    }
+  },
+  "silent_close_outcomes": {
+    "farther": 8,
+    "no_match": 69,
+    "no_consensus": 18,
+    "correct_close": 12,
+    "missing": 7,
+    "stopped": 670,
+    "warming": 76
+  },
+  "silent_close_gates_by_recording": {
+    "plant_1": {
+      "live": 10
+    },
+    "scale_change": {
+      "live": 64,
+      "missing": 7
+    },
+    "plant_scene_3": {
+      "live": 33
+    },
+    "boxes_dark": {
+      "stopped": 172
+    },
+    "desk_global_light_changes": {
+      "stopped": 363
+    },
+    "plant_dark": {
+      "warming": 76,
+      "stopped": 135
+    }
+  },
+  "dim_close_edge_at_warning_start": [
+    {
+      "name": "plant_4",
+      "index": 35,
+      "measured_sides": [
+        "right"
+      ],
+      "same_side": false,
+      "local_match": false
+    },
+    {
+      "name": "foreground_occlusion",
+      "index": 112,
+      "measured_sides": [
+        "right"
+      ],
+      "same_side": true,
+      "local_match": false
+    },
+    {
+      "name": "foreground_occlusion",
+      "index": 214,
+      "measured_sides": [
+        "left"
+      ],
+      "same_side": true,
+      "local_match": false
+    }
+  ],
+  "separate_session_after_exposure_ms": {
+    "desk_3": {
+      "500": {
+        "second_session_at_s": 59.5707,
+        "stopped_again": false,
+        "started": 1,
+        "completed": 0,
+        "matched_whole": 0,
+        "source_indices": [
+          1779
+        ],
+        "cues": [
+          "stereoClose"
+        ]
+      },
+      "1000": {
+        "second_session_at_s": 61.4876,
+        "stopped_again": false,
+        "started": 1,
+        "completed": 0,
+        "matched_whole": 0,
+        "source_indices": [
+          1779
+        ],
+        "cues": [
+          "stereoClose"
+        ]
+      },
+      "2000": {
+        "second_session_at_s": 63.5888,
+        "stopped_again": false,
+        "started": 2,
+        "completed": 1,
+        "matched_whole": 1,
+        "source_indices": [
+          1822,
+          1954
+        ],
+        "cues": [
+          "stereoClose",
+          "stereoClose"
+        ]
+      }
+    },
+    "cables_3": {
+      "500": {
+        "second_session_at_s": 7.0041,
+        "stopped_again": false,
+        "started": 0,
+        "completed": 0,
+        "matched_whole": 0,
+        "source_indices": [],
+        "cues": []
+      },
+      "1000": {
+        "second_session_at_s": 9.179,
+        "stopped_again": false,
+        "started": 0,
+        "completed": 0,
+        "matched_whole": 0,
+        "source_indices": [],
+        "cues": []
+      },
+      "2000": {
+        "second_session_at_s": 10.1743,
+        "stopped_again": false,
+        "started": 0,
+        "completed": 0,
+        "matched_whole": 0,
+        "source_indices": [],
+        "cues": []
+      }
+    },
+    "sofa_dark_2": {
+      "500": null,
+      "1000": null,
+      "2000": null
+    },
+    "boxes_dark": {
+      "500": null,
+      "1000": null,
+      "2000": null
+    },
+    "table_local_light_changes": {
+      "500": {
+        "second_session_at_s": 16.0354,
+        "stopped_again": true,
+        "started": 0,
+        "completed": 0,
+        "matched_whole": 0,
+        "source_indices": [],
+        "cues": []
+      },
+      "1000": {
+        "second_session_at_s": 16.5515,
+        "stopped_again": true,
+        "started": 0,
+        "completed": 0,
+        "matched_whole": 0,
+        "source_indices": [],
+        "cues": []
+      },
+      "2000": {
+        "second_session_at_s": 17.5468,
+        "stopped_again": true,
+        "started": 0,
+        "completed": 0,
+        "matched_whole": 0,
+        "source_indices": [],
+        "cues": []
+      }
+    },
+    "desk_global_light_changes": {
+      "500": {
+        "second_session_at_s": 9.2526,
+        "stopped_again": true,
+        "started": 1,
+        "completed": 0,
+        "matched_whole": 0,
+        "source_indices": [
+          418
+        ],
+        "cues": [
+          "stereoMid"
+        ]
+      },
+      "1000": {
+        "second_session_at_s": 9.7687,
+        "stopped_again": true,
+        "started": 1,
+        "completed": 0,
+        "matched_whole": 0,
+        "source_indices": [
+          418
+        ],
+        "cues": [
+          "stereoMid"
+        ]
+      },
+      "2000": {
+        "second_session_at_s": 10.764,
+        "stopped_again": true,
+        "started": 1,
+        "completed": 0,
+        "matched_whole": 0,
+        "source_indices": [
+          418
+        ],
+        "cues": [
+          "stereoMid"
+        ]
+      }
+    },
+    "plant_dark": {
+      "500": null,
+      "1000": null,
+      "2000": null
+    },
+    "desk_2": {
+      "500": {
+        "second_session_at_s": 24.3296,
+        "stopped_again": true,
+        "started": 0,
+        "completed": 0,
+        "matched_whole": 0,
+        "source_indices": [],
+        "cues": []
+      },
+      "1000": {
+        "second_session_at_s": 27.1681,
+        "stopped_again": true,
+        "started": 0,
+        "completed": 0,
+        "matched_whole": 0,
+        "source_indices": [],
+        "cues": []
+      },
+      "2000": {
+        "second_session_at_s": 29.7485,
+        "stopped_again": true,
+        "started": 0,
+        "completed": 0,
+        "matched_whole": 0,
+        "source_indices": [],
+        "cues": []
+      }
+    }
+  }
+}

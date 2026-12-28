@@ -13,7 +13,7 @@ pytestmark = pytest.mark.safety
 
 @pytest.fixture
 def stream(monkeypatch):
-    speaker = Speaker(text_only=True, words=stereo.WORDS)
+    speaker = Speaker(text_only=True, words=stereo.WORDS, clip_names=stereo.StereoAlerts.CLIP_NAMES)
     alerts = stereo.StereoAlerts()
     now = stereo.NS
     monkeypatch.setattr(stereo, "boot_ns", lambda: now)
@@ -32,7 +32,7 @@ def stream(monkeypatch):
 @pytest.mark.parametrize("fault", [None, "gap", "jump", "switch", "boundary", "swing"])
 def test_first_far_number_needs_unbroken_band_and_settled_patch(stream, fault):
     step, speaker = stream
-    speaker.say("stereoTest", 1)
+    speaker.say(stereo.OPENING, 1)
     depth = 1030 if fault == "boundary" else 1080
     for frame in range(61):
         reading = depth
@@ -41,11 +41,11 @@ def test_first_far_number_needs_unbroken_band_and_settled_patch(stream, fault):
         if fault == "swing" and frame == 55:
             reading = 1160
         step(reading, 220 if frame % 2 else 100)
-    assert speaker.last == "stereoTest"
+    assert speaker.last == stereo.OPENING
     step(depth, 100 if fault == "jump" else 220)
     step(depth, 220)
     assert step(depth, 220) == depth
-    assert speaker.last == ("stereoTest" if fault else "stereoFar")
+    assert speaker.last == (stereo.OPENING if fault else "stereoFar")
 
 
 @pytest.fixture

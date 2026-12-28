@@ -67,7 +67,7 @@ def test_closer_supported_surface_wins_over_background(camera, texture):
 
 
 def test_speech_requires_consistency_expires_and_recovers(monkeypatch, capsys):
-    speaker = Speaker(text_only=True, words=stereo.WORDS)
+    speaker = Speaker(text_only=True, words=stereo.WORDS, clip_names=stereo.StereoAlerts.CLIP_NAMES)
     assert all(any(data) for data in speaker.clips.values())
     alerts = stereo.StereoAlerts()
     current = 0
@@ -143,8 +143,8 @@ def test_live_needs_calibration_and_offroad_before_speech(device, monkeypatch, t
 @pytest.mark.parametrize("fault", ["stall", "worker", "onroad", "ok"])
 def test_live_watchdog_and_reference_stats(device, monkeypatch, capsys, fault):
     source = Mock()
-    speaker = Speaker(text_only=True, words=stereo.WORDS)
-    monkeypatch.setattr(stereo, "Speaker", lambda words: speaker)
+    speaker = Speaker(text_only=True, words=stereo.WORDS, clip_names=stereo.StereoAlerts.CLIP_NAMES)
+    monkeypatch.setattr(stereo, "Speaker", lambda words, clip_names: speaker)
     read = Mock(return_value=nullcontext(source))
     monkeypatch.setattr(stereo, "_session", read)
     monkeypatch.setattr(stereo.Calibration, "load", Mock(return_value="verified"))
@@ -217,6 +217,7 @@ def test_device_cli(monkeypatch, tmp_path, model, chair):
 
 def test_demo_uses_no_device(monkeypatch, capsys):
     monkeypatch.setattr(stereo, "pairs", lambda: pytest.fail("opened a camera"))
+    monkeypatch.setattr(stereo, "boot_ns", lambda: pytest.fail("used the Linux boot clock"))
     monkeypatch.setattr(cli, "device_name", lambda: pytest.fail("read device metadata"))
     assert cli.main(["stereo", "demo", "--text-only"]) == 0
     result = capsys.readouterr()

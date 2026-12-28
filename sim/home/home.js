@@ -102,7 +102,7 @@ for (const button of document.querySelectorAll("[data-preview]")) {
       updateButton();
       selected?.style.removeProperty("--at");
       selected = button;
-      samples.src = "stereo-v6/preview-" + button.dataset.preview + ".wav";
+      samples.src = "stereo-v7/preview-" + button.dataset.preview + ".wav";
     }
     if (samples.paused) play(samples);
     else samples.pause();

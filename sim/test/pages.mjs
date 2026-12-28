@@ -33,13 +33,13 @@ try {
   assert.ok((await page.goto(url)).ok());
   await checkLayout("home");
   const stats = await page.locator(".numbers dd").allTextContents();
-  assert.deepEqual(stats.map(s => s.trim()), ["36", "22,688", "51 of 51", "9 of 9"]);
-  assert.deepEqual(await page.locator(".edge dd").allTextContents(), ["42 of 452", "101 of 492"]);
-  for (const asset of ["Wheelchair-Bot-stereo.zip", "Wheelchair-Bot-stereo.sha256", "Stereo-voice.mp3"]) {
-    assert.equal(await page.locator(`#kits a[href="${asset}?v=6"]`).count(), 1, asset);
+  assert.deepEqual(stats.map(s => s.trim()), ["36", "22,688", "55 of 55", "51 of 55"]);
+  assert.deepEqual(await page.locator(".edge dd").allTextContents(), ["43 of 452", "111 of 492"]);
+  for (const asset of ["Wheelchair-Bot-stereo.zip", "Wheelchair-Bot-stereo.sha256", "Stereo-voice.mp3", "Stereo-voice.wav"]) {
+    assert.equal(await page.locator(`#kits a[href="${asset}?v=7"]`).count(), 1, asset);
   }
-  for (const ext of ["mp3", "wav", "txt"]) {
-    assert.equal(await page.locator(`#warnings a[href="stereo-v6/warnings-preview.${ext}"]`).count(), 1, ext);
+  for (const path of ["warnings-preview.mp3", "new-warnings.wav", "warnings-preview.txt", "index.html#warnings"]) {
+    assert.equal(await page.locator(`#warnings a[href="stereo-v7/${path}"]`).count(), 1, path);
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator("#menu").click();
@@ -48,6 +48,7 @@ try {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.locator(".bubble").click();
   await page.waitForFunction(() => document.querySelector("#word").currentTime > 0);
+  assert.equal(await page.locator("#word").getAttribute("src"), "assets/stereoCloseQuick.wav");
   const video = page.locator("#replay-video");
   await page.locator("#watch").click();
   await page.waitForFunction(() => document.querySelector("#replay-video").currentTime > 0);
@@ -59,7 +60,7 @@ try {
     await video.evaluate(v => { v.textTracks[0].mode = "hidden"; });
     await page.waitForFunction(() => document.querySelector("#replay-video").textTracks[0].cues?.length === 6);
   }
-  const excerpts = { far: 5.45, middle: 2.5, close: 7.2 };
+  const excerpts = { close: 1.5125, far: 1.3864, middle: 1.6646 };
   const clips = new Set();
   for (const button of await page.locator("[data-preview]").all()) {
     await button.click();
@@ -69,7 +70,7 @@ try {
     });
     const id = await button.getAttribute("data-preview");
     const [src, duration] = await page.locator("#sample-audio").evaluate(a => [a.currentSrc, a.duration]);
-    assert.equal(src, new URL("stereo-v6/preview-" + id + ".wav", url).href);
+    assert.equal(src, new URL("stereo-v7/preview-" + id + ".wav", url).href);
     assert.ok(Math.abs(duration - excerpts[id]) < 0.01, src);
     clips.add(id);
   }
@@ -79,7 +80,7 @@ try {
   await video.evaluate(v => v.pause());
 
   const preview = page.locator("#warnings audio");
-  for (const revision of [6, 5]) {
+  for (const revision of [7, 6, 5]) {
     const folder = "stereo-v" + revision;
     await openFromHome(folder + "/index.html");
     await checkLayout(folder);
@@ -89,24 +90,32 @@ try {
     assert.equal(await page.locator("#choice option").count(), 36);
     assert.equal(new Set(scenes.map(s => s.name)).size, 36);
     assert.equal(scenes.reduce((n, s) => n + s.track.length, 0), 22688);
-    assert.equal(groups.all.v5.speech.matched, 42);
-    assert.equal(groups.all.v5.speech.sessions, 19);
-    assert.equal(groups.all.v5.speech.matching_onset, 50);
-    for (const [subset, old, current] of [
-      ["first14", "26 / 26", "27 / 27"],
-      ["additional22", "20 / 20", "24 / 24"],
-      ["all", "46 / 46", "51 / 51"],
-    ]) {
+    const baseline = groups.all[revision === 7 ? "v6" : "v5"].speech;
+    assert.equal(baseline.matched, 42);
+    assert.equal(baseline.sessions, 19);
+    assert.equal(baseline.matching_onset, 50);
+    const completions = {
+      4: [26, 20, 46], 5: [27, 24, 51], 6: [27, 24, 51], 7: [29, 26, 55],
+    };
+    for (const [index, subset] of ["first14", "additional22", "all"].entries()) {
       await page.selectOption("#subset", subset);
       const row = page.locator("#summary tr").filter({ hasText: "Distance warnings completed" });
-      assert.deepEqual(await row.locator("td").allTextContents(), [revision === 5 ? old : current, current]);
+      const expected = [revision - 1, revision].map(v => completions[v][index]);
+      assert.deepEqual(await row.locator("td").allTextContents(), expected.map(n => n + " / " + n));
     }
-    const filters = revision === 5
-      ? { silent: 21, remaining: 17, all: 36, dark: 3, other_held: 15, close_held: 3, recovered: 4 }
-      : { silent: 17, all: 36, dark: 3, other_held: 11, close_held: 3, gained: 6 };
+    const filters = {
+      5: { silent: 21, remaining: 17, all: 36, dark: 3, other_held: 15, close_held: 3, recovered: 4 },
+      6: { silent: 17, all: 36, dark: 3, other_held: 11, close_held: 3, gained: 6 },
+      7: { silent: 17, remaining: 13, all: 36, dark: 3, other_held: 10, close_held: 4, gained: 7, recovered: 4 },
+    }[revision];
     for (const [group, count] of Object.entries(filters)) {
       await page.selectOption("#group", group);
       assert.equal(await page.locator("#examples button").count(), count, group);
+    }
+    if (revision < 7) {
+      const release = "https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/download/stereo-bench-v" + revision;
+      const kit = page.getByRole("link", { name: "Download v" + revision + " bench kit" });
+      assert.equal(await kit.getAttribute("href"), release + "/Wheelchair-Bot-stereo.zip");
     }
     if (revision === 5) {
       assert.equal(groups.all.v4.speech.matched, 37);
@@ -116,10 +125,9 @@ try {
       assert.match(await page.locator("#moment").getAttribute("aria-valuetext"), /Distance warning started/);
       assert.match(await page.innerText("#before"), /No distance warnings/);
       assert.equal(await page.locator("#after li button").filter({ hasText: "Close." }).count(), 2);
-    } else {
+    } else if (revision === 6) {
       assert.deepEqual(groups.all.v6.speech, groups.all.v5.speech);
       assert.deepEqual(await page.locator("#numbers strong").allTextContents(), ["51 / 51", "42 / 452", "101 / 492"]);
-      assert.equal(await page.locator('a[href="../Wheelchair-Bot-stereo.zip?v=6"]').count(), 1);
       assert.equal(await page.locator('a[href="silence.csv"]').count(), 1);
       assert.equal(scenes.filter(s => s.audit).length, 17);
       assert.equal(scenes[await page.inputValue("#choice")].name, "scale_change");
@@ -130,19 +138,48 @@ try {
       const trace = await page.textContent("#trace");
       assert.match(trace, /v5 · Waiting for usable camera exposures.*v6 · Startup audio/);
       assert.ok((await page.locator("#moment").getAttribute("aria-valuetext")).includes(trace));
+    } else {
+      const { speech } = groups.all.v7;
+      assert.equal(speech.sessions, 23);
+      assert.equal(speech.matched, 51);
+      assert.equal(speech.matching_onset, 55);
+      assert.deepEqual(await page.locator("#numbers strong").allTextContents(), ["55 / 55", "43 / 452", "111 / 492"]);
+      await page.locator("#examples button").filter({ hasText: "Cables 3" }).click();
+      assert.match(await page.innerText("#trace"), /v6 · Startup audio.*v7 · Distance warning started/);
+      assert.match(await page.innerText("#before"), /No distance warnings/);
+      assert.equal(await page.locator("#after li button").filter({ hasText: "Close." }).count(), 1);
     }
     const breakdown = page.locator("#why summary").filter({ hasText: "dim edges" });
     await breakdown.click();
     assert.equal(await page.locator("#breakdown tr").count(), 6);
-    const local = revision === 5 ? ["11", "33", "44"] : ["15", "34", "49"];
+    const local = { 5: ["11", "33", "44"], 6: ["15", "34", "49"], 7: ["16", "36", "52"] }[revision];
     assert.deepEqual(await page.locator("#breakdown tr").last().locator("td").allTextContents(), local);
     await breakdown.click();
-    for (const extension of ["txt", "wav", "mp3"]) {
-      assert.ok(await page.locator(`#warnings a[href="warnings-preview.${extension}"]`).count());
+    for (const file of ["warnings-preview.txt", revision === 7 ? "new-warnings.wav" : "warnings-preview.wav", "warnings-preview.mp3"]) {
+      assert.ok(await page.locator(`#warnings a[href="${file}"]`).count(), file);
     }
-    await page.locator("#warnings summary").click();
-    assert.match(await page.innerText("#warnings details"), /One to two meters\..*Half a meter to one meter\..*Close\..*Close\..*Close\./s);
-    await page.locator("#warnings summary").click();
+    if (revision === 7) {
+      const lines = page.locator("#transcript li");
+      assert.equal(await lines.count(), 4);
+      assert.deepEqual(await lines.locator("b").allTextContents(),
+        ["Test only. Close.", "One to two meters.", "Half a meter to one meter.", "One to two meters."]);
+      for (const [i, clip] of comparison.preview.entries()) {
+        await lines.nth(i).locator("button").first().click();
+        await page.waitForFunction(start => {
+          const audio = document.querySelector("#warnings audio");
+          return !audio.paused && audio.currentTime > start;
+        }, clip.start);
+        await lines.nth(i).locator("button").last().click();
+        assert.ok(await preview.evaluate(audio => audio.paused));
+        assert.equal(scenes[await page.inputValue("#choice")].name, clip.name);
+        assert.equal(await page.inputValue("#moment"), String(clip.index));
+        assert.match(await page.innerText("#trace"), /v7 · Distance warning started/);
+      }
+    } else {
+      await page.locator("#warnings summary").click();
+      assert.match(await page.innerText("#warnings details"), /One to two meters\..*Half a meter to one meter\..*Close\..*Close\..*Close\./s);
+      await page.locator("#warnings summary").click();
+    }
     // Decode both complete timelines locally. Only sample full tracks on the live site.
     if (new URL(url).protocol === "file:") {
       const tracks = new Set();
@@ -168,7 +205,7 @@ try {
     await page.locator("#list button").filter({ hasText: /^Plant 2$/ }).click();
     assert.doesNotMatch(await page.innerText("#listen"), /Cut after/);
     await preview.evaluate(a => a.play());
-    assert.ok(Math.abs(await preview.evaluate(a => a.duration) - 15.15) < 0.1);
+    assert.ok(Math.abs(await preview.evaluate(a => a.duration) - (revision === 7 ? 7.45 : 15.15)) < 0.1);
     for (const version of ["before", "after"]) {
       await page.locator("#" + version + " li button").filter({ hasText: "Close." }).click();
       await page.waitForFunction(id => {
@@ -356,10 +393,10 @@ try {
   }
   assert.match(await stereo.innerText(), /Close\..*Distance unavailable/s);
   const kitWav = stereo.locator('a[href*="Stereo-voice.wav"]');
-  await checkVersion(6, kitWav, "Stereo-voice.wav");
-  await checkWav(kitWav, 13.367);
-  await checkVersion(6, stereo.getByRole("link", { name: /Download standalone stereo kit v6/ }), "Wheelchair-Bot-stereo.zip");
-  await checkVersion(6, stereo.locator('a[href*="Wheelchair-Bot-stereo.sha256"]'), "Wheelchair-Bot-stereo.sha256");
+  await checkVersion(7, kitWav, "Stereo-voice.wav");
+  await checkWav(kitWav, 12.379);
+  await checkVersion(7, stereo.getByRole("link", { name: /Download standalone stereo kit v7/ }), "Wheelchair-Bot-stereo.zip");
+  await checkVersion(7, stereo.locator('a[href*="Wheelchair-Bot-stereo.sha256"]'), "Wheelchair-Bot-stereo.sha256");
   const board = stereo.getByRole("link", { name: /calibration checkerboard/ });
   const [target] = await Promise.all([page.waitForEvent("popup"), board.click()]);
   await target.waitForLoadState();
@@ -368,11 +405,11 @@ try {
   assert.equal(await target.locator("svg").getAttribute("height"), "195mm");
   assert.equal(await target.locator("pattern").getAttribute("width"), "48");
   await target.close();
-  const stereoAudio = stereo.getByLabel(/13 seconds/);
-  await checkVersion(6, stereoAudio, "Stereo-voice.mp3", "src");
+  const stereoAudio = stereo.getByLabel(/12 seconds/);
+  await checkVersion(7, stereoAudio, "Stereo-voice.mp3", "src");
   await stereoAudio.evaluate((audio) => audio.play());
   await page.waitForFunction(() => document.querySelector("#stereoVoice").currentTime > 0 && document.querySelector("#replayVoice").paused);
-  assert.ok(Math.abs(await stereoAudio.evaluate((audio) => audio.duration) - 13.367) < 0.1);
+  assert.ok(Math.abs(await stereoAudio.evaluate((audio) => audio.duration) - 12.379) < 0.1);
   const paired = page.locator("#stereoReplay");
   await paired.locator("summary").click();
   assert.equal(await paired.locator("a").first().getAttribute("href"), "Stereo-replay.html");
@@ -393,6 +430,7 @@ try {
   assert.ok(Math.abs(await measured.locator("audio").evaluate(a => a.duration) - 11.75) < 0.1);
   for (const [version, seconds, previousPlayer] of [
     [4, 12, "#indoorStereoVoice"], [5, 15.15, "#stereoV4 audio"], [6, 15.15, "#stereoV5 audio"],
+    [7, 7.45, "#stereoV6 audio"],
   ]) {
     const panel = page.locator("#stereoV" + version);
     await panel.locator("summary").click();

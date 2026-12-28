@@ -15,7 +15,9 @@ STEP = stereo.NS // 20
 
 class Replay:
     def __init__(self, monkeypatch):
-        self.speaker = Speaker(text_only=True, words=stereo.WORDS)
+        self.speaker = Speaker(
+            text_only=True, words=stereo.WORDS, clip_names=stereo.StereoAlerts.CLIP_NAMES
+        )
         self.alerts = stereo.StereoAlerts()
         self.pcm = bytearray()
         self.events = []

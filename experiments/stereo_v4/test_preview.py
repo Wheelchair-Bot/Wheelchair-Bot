@@ -7,8 +7,8 @@ import wave
 import pytest
 
 from experiments.edge_bench import replay as previous
+from experiments.indoor_stereo.replay import WORDS
 from wheelchair.live.speech import RATE, load_clip
-from wheelchair.live.stereo import WORDS
 
 from . import preview, replay
 

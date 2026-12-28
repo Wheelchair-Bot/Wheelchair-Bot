@@ -1,6 +1,6 @@
 # Why the same 17 indoor recordings still have no distance warnings
 
-[Explore all 36 recordings](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/) · [Hear the spoken previews](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/#warnings) · [Download the v6 testing kit](https://wheelchair-bot.github.io/Wheelchair-Bot/Wheelchair-Bot-stereo.zip?v=6)
+[Explore all 36 recordings](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/) · [Hear the spoken previews](https://wheelchair-bot.github.io/Wheelchair-Bot/stereo-v6/#warnings) · [Download the v6 testing kit](https://github.com/Wheelchair-Bot/Wheelchair-Bot/releases/download/stereo-bench-v6/Wheelchair-Bot-stereo.zip)
 
 **Stationary, unoccupied bench tests only.** This is an offline replay on a computer. No physical comma 3X, comma four, speaker or wheelchair was tested. Most dim edge targets were missed. Silence gives no assurance of clearance. Do not use the results to decide whether to move.
 
@@ -98,7 +98,7 @@ python -m pytest -q --no-cov experiments/stereo_v6 experiments/stereo_v5 experim
 
 The outputs are `dist/stereo-v6/report.html` and `dist/stereo-v6/indoor-comparison.zip`. The per-recording CSV files hold raw observations. Join them to `session.csv` and `decisions.csv` by recording and zero-based index. The `main_hold` column gives the most frequent first reason among close holds, or all holds when there are no close holds. The columns from `full_clip_starts` onward in `silence.csv` describe the retrospective check.
 
-For a fresh image run, first follow the source instructions for the [first 14](../indoor_stereo/README.md) and [additional 22](../edge_bench/README.md) recordings. Install system libarchive. This run used NumPy 2.4.6 and OpenCV 4.13.0.92. Use the explicit destination to keep prior studies intact. Then repeat the replay and report commands above.
+To remeasure v6 from images, use a checkout of `5768e27` with the v6 matcher. Follow the source instructions for the [first 14](../indoor_stereo/README.md) and [additional 22](../edge_bench/README.md) recordings. Install system libarchive. This run used NumPy 2.4.6 and OpenCV 4.13.0.92. Use the explicit destination to keep prior studies intact. Then repeat the replay and report commands above.
 
 ```sh
 (cd dist/indoor-stereo && sha256sum -c ../../experiments/indoor_stereo/inputs.sha256)
