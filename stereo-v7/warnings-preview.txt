@@ -1,0 +1,13 @@
+Wheelchair Bot v7 · Four new distance warnings · 7.45 seconds
+
+Stationary software replay only. No comma device, wheelchair or speaker was tested.
+Never use a warning or silence to decide whether to move.
+
+Times on the left refer to this preview. The four recordings are separate.
+
+00:00.000   Test only.   (Cables 3)
+00:01.106   Close.   (Cables 3, original warning at 1.106 s)
+00:02.012   One to two meters.   (Mannequin entering the view, original warning at 1.880 s)
+00:03.899   Half a meter to one meter.   (Tables by flashlight, original warning at 11.317 s)
+00:06.064   One to two meters.   (Mannequin 4, original warning at 18.026 s)
+00:07.450   [End]
