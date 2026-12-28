@@ -14,10 +14,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel]
+        os: [macos-26, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
+      - name: Verify Apple Silicon architecture
+        if: matrix.os == 'macos-26'
+        run: test "$(uname -m)" = arm64
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
