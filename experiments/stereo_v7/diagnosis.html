@@ -1,0 +1,183 @@
+<section class="plate" id="warnings">
+<div class="row"><h2>Hear the new warnings</h2><a href="new-warnings.wav" download>Download WAV</a></div>
+<p id="coverage"></p>
+<audio controls preload="metadata" src="new-warnings.wav" aria-label="New spoken warnings from separate indoor recordings"></audio>
+<p>Choose a line to play from that point in the preview. “Compare” takes you to the same warning in its full recording.</p>
+<ol id="transcript" aria-label="Preview transcript"></ol>
+<p id="previewError" role="alert"></p>
+<small>These are separate excerpts of software speech. The original camera times appear beside each comparison.</small>
+</section>
+
+<section class="plate" id="why">
+<div class="row"><h2 id="silentTitle"></h2><a href="#recordings">All recordings ↓</a></div>
+<p id="holds"></p>
+<p>The shorter opening message leaves time for a close warning. A steady series of fresh distances can also let the system say a range sooner. The system still cancels speech when a confirmed reading contradicts it.</p>
+<p id="edgeSpeech"></p>
+<p>In Plant 3 and Plant 5, “Close” started earlier, while the nearest measured surface was already close. Neither edge had a measured close patch at those earlier times. Nine warnings overlapped a close edge in dim light in each version.</p>
+<details><summary>Which change led to more spoken warnings?</summary>
+<p>We swapped the depth and speech versions across all 36 recordings. The previous measurements with the new speech rules produced warnings in the same 23 recordings, with 50 of 55 phrases matching throughout. The new measurements with the previous speech rules produced warnings in 19 recordings, with 43 of 51 matching throughout. The four new warnings came from the speech changes.</p>
+</details>
+<details><summary>How did delays affect speech?</summary>
+<p>With 50 ms of simulated processing delay and 50 ms of audio delay, all 55 warnings finished. Of those, 49 matched the nearest measured distance band for the whole phrase, including the four new warnings. At 100 ms each, none of the four started and three other warnings were cut short.</p>
+<p>“Close” plays 12% faster and the middle and far phrases play 10% faster. Shorter playback leaves less time for the measured band to change. These tests used the same recordings during development. They cannot tell us how a comma device will perform or how clearly a listener will hear the words.</p>
+</details>
+<div class="controls">
+<label for="group">Show</label>
+<select id="group"></select>
+</div>
+<div class="controls" id="examples" aria-label="Select a recording to inspect"></div>
+<details><summary>Why did v7 still miss most dim edges?</summary>
+<p id="edgeSummary"></p>
+<div class="scroller" tabindex="0" role="region" aria-label="Outcomes for active pairs with a measured close edge">
+<table><thead><tr><th>Updated detector</th><th>Left</th><th>Right</th><th>Either</th></tr></thead>
+<tbody id="breakdown"></tbody></table></div>
+<p>When both edges were close, the left and right columns each include the pair. “Either” counts it once. A local match needs a nearby measured patch and a distance within 10% of that measurement.</p>
+</details>
+</section>
+<script>
+const reasons=__REASONS__;
+const filters={
+ recovered:['New distance warnings',s=>!+s.diagnosis.v6.warnings && +s.diagnosis.v7.warnings],
+ silent:['No distance warning in v6',s=>!+s.diagnosis.v6.warnings],
+ remaining:['No distance warning in v7',s=>!+s.diagnosis.v7.warnings],
+ dark:['Too dark to start in v6',s=>s.diagnosis.v6.outcome==='dark'],
+ other_held:['Middle or far only in v6',s=>s.diagnosis.v6.outcome==='other_held'],
+ close_held:['Close but deferred in v6',s=>s.diagnosis.v6.outcome==='close_held'],
+ gained:['More correct close readings',s=>+s.diagnosis.v7.close_correct>+s.diagnosis.v6.close_correct],
+ all:['All recordings',()=>true]
+};
+function compareRecording(s,i){
+ choose(scenes.indexOf(s));
+ if(i>=0)inspect(i);
+ menu.focus({preventScroll:true});
+ $('listen').scrollIntoView();
+}
+function showExamples(){
+ const list=$('examples'), key=$('group').value;
+ list.replaceChildren();
+ for(const s of scenes.filter(filters[key][1])){
+  const button=element(list,'button',s.title);
+  button.dataset.scene=s.name;
+  button.setAttribute('aria-pressed',s===scene);
+  button.onclick=()=>{
+   const gained=s.track.findIndex(p=>band(p[1])===1 && band(p[2])!==1 && band(p[3])===1);
+   const near=s.track.findIndex(p=>band(p[3])===1);
+   const first=s.track.findIndex(p=>p[3]!=null || p[4]==='stop');
+   const warning=ranges(s.after)[0]?.index;
+   compareRecording(s,key==='gained'?gained:(warning??(near>=0?near:first)));
+  };
+ }
+}
+function previewTranscript(){
+ const preview=$('warnings').querySelector('audio');
+ const buttons=[];
+ const clips=JSON.parse($('data').textContent).preview;
+ let matched=0;
+ for(const clip of clips){
+  const s=scenes.find(s=>s.name===clip.name);
+  const warning=ranges(s.after).find(e=>e.index===clip.index);
+  if(warning.same_band_throughout)matched++;
+  const item=element($('transcript'),'li');
+  const play=element(item,'button');
+  element(play,'span','▶ '+seconds(clip.start));
+  element(play,'b',clip.words);
+  element(play,'small',clip.title+' · Measured '+mm(warning.nearest_mm)+' at onset');
+  play.onclick=()=>{
+   $('previewError').textContent='';
+   preview.currentTime=clip.start;
+   preview.play().catch(err=>{
+    if(err.name!=='AbortError')$('previewError').textContent='Audio unavailable. Keep new-warnings.wav beside this report.';
+   });
+  };
+  buttons.push(play);
+  const compare=element(item,'button','Compare at '+seconds(clip.source_s));
+  compare.setAttribute('aria-label','Compare '+clip.title+' at '+seconds(clip.source_s));
+  compare.onclick=()=>compareRecording(s,clip.index);
+ }
+ $('coverage').textContent+=' '+matched+' of '+clips.length+
+  ' warnings in this preview matched the nearest measured band throughout playback.';
+ preview.ontimeupdate=()=>buttons.forEach((button,i)=>{
+  button.setAttribute('aria-current',!preview.paused && preview.currentTime>=clips[i].start &&
+   (!clips[i+1] || preview.currentTime<clips[i+1].start));
+ });
+ preview.onpause=()=>buttons.forEach(button=>button.removeAttribute('aria-current'));
+}
+function studyOverview(){
+ const n={};
+ for(const [key,[label,filter]] of Object.entries(filters)){
+  n[key]=scenes.filter(filter).length;
+  $('group').add(new Option(label+' ('+n[key]+')',key));
+ }
+ $('group').onchange=showExamples;
+ showExamples();
+ $('coverage').textContent='v7 gave distance warnings in '+v7.speech.sessions+' of '+v7.recordings+
+  ' recordings, up from '+v6.speech.sessions+'. '+n.recovered+' of the '+n.silent+
+  ' recordings without distance speech in v6 gained warnings. '+n.remaining+' recordings had none in v7.';
+ $('silentTitle').textContent='Why '+n.silent+' recordings had no distance warning in v6';
+ $('holds').textContent='In v6, '+n.dark+' recordings were too dark to start. In '+n.other_held+
+  ', only middle or far readings stabilized. In '+n.close_held+
+  ', close estimates were tentative, overlapped startup or came too late. Opening and loss notices count separately.';
+ $('edgeSpeech').textContent='Close readings on the correct dim edge rose from '+v6.dim_either.located+
+  ' to '+v7.dim_either.located+' of '+v7.dim_either.pairs+' pairs. Only '+v7.dim_either.starts+
+  ' distance warnings began while an edge was measured close in dim light, compared with '+v6.dim_either.starts+' in v6.';
+ const outcomes=v7.edge_outcomes,e=outcomes.either;
+ $('edgeSummary').textContent='Of '+v7.dim_either.pairs+' dim pairs with a measured close edge, '+e.blackout+
+  ' were nearly black in both views. Another '+e.inactive+' were outside usable exposure time. Of the '+
+  v7.dim_either.active+' active pairs, '+v7.dim_either.located+' had a stable close estimate on the same side.';
+ for(const [k,label] of Object.entries({
+  no_match:'No valid stereo match',consensus:'No three consistent distances',
+  farther:'Stable but farther',elsewhere:'Close in another part of the image',
+  located_only:'Same edge without local match',supported:'Same edge with local match'
+ }))row('breakdown',label,...['left','right','either'].map(side=>outcomes[side][k]||0));
+}
+function diagnosisText(d){
+ const result={
+  dark:'No camera pair qualified for startup.',
+  no_consensus:'No distance reached three consistent readings.',
+  other_held:'Only middle or far distances stabilized.',
+  close_held:'A close estimate stabilized but speech was held.',
+  warned:d.warnings+(+d.warnings===1?' distance warning.':' distance warnings.')
+ }[d.outcome];
+ let text=result+' '+d.stable+' stable pairs, '+d.close+' close.';
+ if(+d.measured_close)text+=' Of '+d.measured_close+' measured close pairs, '+d.close_correct+
+  ' had a stable close reading and '+d.close_inactive+' were outside usable exposure time.';
+ if(d.outcome==='close_held'){
+  text+=' '+d.near_tentative+' tentative, '+d.near_opening+' during startup, '+d.near_end+' too late to finish.';
+ }else if(d.outcome==='other_held'){
+  text+=' The most frequent reason was '+reasons[d.main_hold].toLowerCase()+'.';
+ }
+ return text;
+}
+let lastExample=null;
+function explainFrame(i){
+ if(!lastExample){
+  const trace=document.createElement('p');
+  trace.id='trace';$('edges').after(trace);
+  for(const id of ['before','after']){
+   const note=document.createElement('p');
+   note.className='diagnosis';$(id).querySelector('h3').after(note);
+  }
+  studyOverview();
+  previewTranscript();
+ }
+ if(lastExample!==scene){
+  lastExample=scene;
+  $('before').querySelector('.diagnosis').textContent=diagnosisText(scene.diagnosis.v6);
+  $('after').querySelector('.diagnosis').textContent=diagnosisText(scene.diagnosis.v7);
+  for(const btn of $('examples').children)btn.setAttribute('aria-pressed',btn.dataset.scene===scene.name);
+ }
+ const [a,b]=scene.decisions[i];
+ $('trace').textContent='v6 · '+reasons[a]+'  /  v7 · '+reasons[b];
+ seek.setAttribute('aria-valuetext',seek.getAttribute('aria-valuetext')+'. '+$('trace').textContent);
+}
+</script>
+<style>
+#examples button[aria-pressed=true]{background:#5230cf;color:white;border-color:#5230cf}
+#trace{color:#3c248a;background:#f1eeff;padding:12px 16px;border-radius:10px;font-weight:600}
+#why details{margin-top:18px}
+.diagnosis{font-size:1rem}
+#transcript{max-height:none;margin-block:10px}
+#transcript li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#transcript button+button{color:var(--violet);text-align:center}
+@media(max-width:600px){#transcript li{grid-template-columns:1fr;gap:0}#transcript button+button{text-align:left}}
+</style>

@@ -15,7 +15,7 @@ pytestmark = pytest.mark.safety
 
 @pytest.fixture
 def stream(monkeypatch):
-    speaker = Speaker(text_only=True, words=stereo.WORDS)
+    speaker = Speaker(text_only=True, words=stereo.WORDS, clip_names=stereo.StereoAlerts.CLIP_NAMES)
     alerts = stereo.StereoAlerts()
     pcm = bytearray()
     now = stereo.NS
@@ -83,23 +83,23 @@ def test_numerical_warning_gets_no_patch_switch_grace(stream):
 def test_startup_waits_for_real_audio_tail_then_speaks_close(stream):
     step, speaker, pcm = stream
     speaker.stream = SimpleNamespace(active=True)
-    speaker.say("stereoTest", -2)  # Elapsed wall time alone would permit replacement.
+    speaker.say(stereo.OPENING, -2)  # Elapsed wall time alone would permit replacement.
     for _ in range(3):
         step(380)
-    assert speaker.last == "stereoTest"
+    assert speaker.last == stereo.OPENING
     for _ in range(50):
         step(380)
-    assert speaker.clips["stereoTest"] in pcm
+    assert speaker.clips[stereo.OPENING] in pcm
     assert speaker.clips["stereoClose"] in pcm
 
 
 def test_late_exposure_and_brief_boundary_crossing_do_not_launch_fragments(stream):
     step, speaker, _ = stream
-    speaker.say("stereoTest", -2)
+    speaker.say(stereo.OPENING, -2)
     assert [step(720) for _ in range(3)] == [None, None, 720]
-    assert speaker.last == "stereoTest"
+    assert speaker.last == stereo.OPENING
     assert [step(493) for _ in range(3)] == [None, None, 493]
-    assert speaker.last == "stereoTest"
+    assert speaker.last == stereo.OPENING
     for _ in range(4):
         step(493)
     assert speaker.last == "stereoClose"
@@ -116,7 +116,7 @@ def test_distant_recovery_needs_two_seconds_of_consensus(stream):
 
 
 @pytest.mark.parametrize("backend", ["alsa", "stream"])
-@pytest.mark.parametrize("notice", ["noDepth", "stereoTest"])
+@pytest.mark.parametrize("notice", ["noDepth", stereo.OPENING])
 @pytest.mark.parametrize("depth,expected", [(710, "stereoMid"), (1400, "stereoFar")])
 def test_slow_output_finishes_notice_before_number(stream, backend, notice, depth, expected):
     step, speaker, _ = stream

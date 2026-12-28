@@ -161,3 +161,29 @@ def test_dense_search_rejects_weak_center_or_incomplete_disparity(x):
     valid[37, x + 5 : x + 7] = True
     valid[31:33, x : x + 10] = False
     assert recover(*pair, 12000, 64, None) is None
+
+
+@pytest.mark.parametrize("x", [89, 335])
+@pytest.mark.parametrize("width,height", [(24, 8), (8, 24), (18, 10), (10, 18)])
+def test_dim_rectangles_use_two_complete_and_unambiguous_views(x, width, height):
+    # Widths and heights deliberately leave too little room for a square.
+    rng = np.random.default_rng(473)
+    a, b = rng.integers(16, 48, (2, 80, 400), dtype=np.uint8)
+    m, n = np.zeros_like(a), np.zeros_like(b)
+    rows = slice(21, 21 + height)
+    start = x - 30
+    m[rows, x : x + width] = 1
+    n[rows, start : start + width] = 1
+    b[rows, start : start + width] = a[rows, x : x + width]
+    disparity = np.full_like(a, 30, dtype=np.float32)
+    pair = a, b, disparity, m != 0, [m, n]
+    assert recover(*pair, 12000, 64, None) == Surface(400, x + width // 2, 21 + height // 2)
+    assert recover(*pair, 12000, 64, Surface(460, 200, 52)) is None
+    n[21, start] = 0
+    assert recover(*pair, 12000, 64, None) is None
+    n[21, start] = 1
+    pair[3][21 + height // 2, x + width // 2 - 1 : x + width // 2 + 1] = False
+    assert recover(*pair, 12000, 64, None) is None
+    pair[3][:] = m != 0
+    b[rows, start + 36 : start + 36 + width] = a[rows, x : x + width]
+    assert recover(*pair, 12000, 64, None) is None

@@ -64,9 +64,10 @@ class AlsaPlayer:
 
 
 class Speaker:
-    def __init__(self, text_only=False, words=WORDS):
+    def __init__(self, text_only=False, words=WORDS, *, clip_names=None):
         self.words = words
-        self.clips = {key: load_clip(key) for key in words}
+        names = clip_names or {}
+        self.clips = {key: load_clip(names.get(key, key)) for key in words}
         self.text_only = text_only
         self.current = b""
         self.stream = None

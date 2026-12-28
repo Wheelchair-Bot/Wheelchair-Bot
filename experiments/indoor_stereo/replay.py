@@ -12,7 +12,7 @@ import numpy as np
 
 from wheelchair.live import stereo
 from wheelchair.live.speech import RATE, Speaker
-from wheelchair.live.stereo import NS, WORDS
+from wheelchair.live.stereo import NS
 from wheelchair.live.stereo_depth import MAX_MM, MIN_MM, Surface
 from wheelchair.live.stereo_input import ExposureWindow
 from wheelchair.live.vision import ExposureError
@@ -21,6 +21,11 @@ from .alerts_v3 import StereoAlerts as V3Alerts
 from .measure import OUT, SCENES
 from .videos import VIDEOS
 
+# Historical reports retain the original, longer startup announcement.
+WORDS = {
+    "stereoTest": "Stereo test only.",
+    **{k: v for k, v in stereo.WORDS.items() if k != stereo.OPENING},
+}
 AUDIO = Path("dist/indoor-stereo/audio")
 RANGES = ("stereoNear", "stereoMid", "stereoFar")
 RANGE_CUES = {**{key: key for key in RANGES}, "stereoClose": "stereoNear"}
@@ -50,8 +55,8 @@ def load(name):
 class Recorder(Speaker):
     """Capture the callback output including cancellations, silence and dropouts."""
 
-    def __init__(self):
-        super().__init__(text_only=True, words=WORDS)
+    def __init__(self, clip_names=None):
+        super().__init__(text_only=True, words={**WORDS, **stereo.WORDS}, clip_names=clip_names)
         self.pcm = bytearray()
         self.starts = []
 
@@ -122,12 +127,12 @@ class Recorder(Speaker):
 
 def run(name, rows, folder=AUDIO, *, alerts_factory=V3Alerts):
     """One uninterrupted attempt per recording, with no restart after exposure failure."""
-    speaker = Recorder()
     alerts = alerts_factory()
+    speaker = Recorder(getattr(alerts, "CLIP_NAMES", None))
     exposure = ExposureWindow(monitor=True)
     start = rows[0]["stamp_ns"]
     span = rows[-1]["elapsed_ns"] + int(np.median(np.diff([r["elapsed_ns"] for r in rows])))
-    speaker.say("stereoTest", start / NS)
+    speaker.say(getattr(alerts, "OPENING", "stereoTest"), start / NS)
     state = "warming"
     failure = None
     now = start

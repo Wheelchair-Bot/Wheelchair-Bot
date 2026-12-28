@@ -55,7 +55,20 @@ def annotate(result, rows):
     return result
 
 
-class V4Alerts(stereo.StereoAlerts):
+class V6Alerts(stereo.StereoAlerts):
+    """Preserve v5 and v6 startup, close confirmation and numerical holds."""
+
+    OPENING = "stereoTest"
+    CLIP_NAMES = {}
+
+    def _near_boundary(self, depths, mm):
+        return min(depths) >= 500 - self.BOUNDARY_MM
+
+    def _early_range(self, speaker, cue, now, mm):
+        return False
+
+
+class V4Alerts(V6Alerts):
     """Preserve the published v4 schedule when replaying archived observations."""
 
     def _sustained_far(self, mm, now):
@@ -74,6 +87,8 @@ def scene(name, rows, folder=AUDIO, *, alerts_factory=V4Alerts):
     for event in result["events"]:
         if "index" in event and not event["complete"]:
             edge.interrupted(event, rows)
+    if alerts_factory.CLIP_NAMES:
+        result["clip_names"] = alerts_factory.CLIP_NAMES
     return annotate(result, rows)
 
 
@@ -146,6 +161,8 @@ def continuity(data):
 
 def summarize(scenes, data):
     report = edge.aggregate(scenes, data)
+    if any(s["events"][0]["cue"] == stereo.OPENING for s in scenes):
+        report["words"] = {**report["words"], **stereo.WORDS}
     report["recordings"] = len(scenes)
     report["stopped"] = sum(s["stop_s"] is not None for s in scenes)
     report["seconds"] = round(sum(s["seconds"] for s in scenes), 4)

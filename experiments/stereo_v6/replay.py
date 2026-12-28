@@ -122,7 +122,7 @@ def audit(scene, rows):
 
 
 def run(folder=RESULTS, root=ROOT):
-    old, previous = v5.baseline(root, folder=v5.RESULTS, archive=ARCHIVE, scheduler=StereoAlerts)
+    old, previous = v5.baseline(root, folder=v5.RESULTS, archive=ARCHIVE, scheduler=v4.V6Alerts)
     data = {n: v4.load(n, folder) for n in v5.SCENES}
     v5.compare(previous, data)
     scenes = [v5.trace(n, rows, root / "audio") for n, rows in data.items()]

@@ -98,7 +98,7 @@ python -m pytest -q --no-cov experiments/stereo_v6 experiments/stereo_v5 experim
 
 The outputs are `dist/stereo-v6/report.html` and `dist/stereo-v6/indoor-comparison.zip`. The per-recording CSV files hold raw observations. Join them to `session.csv` and `decisions.csv` by recording and zero-based index. The `main_hold` column gives the most frequent first reason among close holds, or all holds when there are no close holds. The columns from `full_clip_starts` onward in `silence.csv` describe the retrospective check.
 
-For a fresh image run, first follow the source instructions for the [first 14](../indoor_stereo/README.md) and [additional 22](../edge_bench/README.md) recordings. Install system libarchive. This run used NumPy 2.4.6 and OpenCV 4.13.0.92. Use the explicit destination to keep prior studies intact. Then repeat the replay and report commands above.
+To remeasure v6 from images, use a checkout of `5768e27` with the v6 matcher. Follow the source instructions for the [first 14](../indoor_stereo/README.md) and [additional 22](../edge_bench/README.md) recordings. Install system libarchive. This run used NumPy 2.4.6 and OpenCV 4.13.0.92. Use the explicit destination to keep prior studies intact. Then repeat the replay and report commands above.
 
 ```sh
 (cd dist/indoor-stereo && sha256sum -c ../../experiments/indoor_stereo/inputs.sha256)

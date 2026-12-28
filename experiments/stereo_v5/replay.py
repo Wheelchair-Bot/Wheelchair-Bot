@@ -11,7 +11,7 @@ from experiments.edge_bench import replay as edge
 from experiments.indoor_stereo.replay import band
 from experiments.stereo_v4 import replay as v4
 from experiments.stereo_v4.measure import ADDITIONAL, FIRST, SCENES
-from wheelchair.live.stereo import NS, StereoAlerts
+from wheelchair.live.stereo import NS
 
 HERE = Path(__file__).resolve().parent
 ROOT = Path("dist/stereo-v5")
@@ -40,7 +40,7 @@ REASONS = {
 }
 
 
-def trace(name, rows, audio, scheduler=StereoAlerts):
+def trace(name, rows, audio, scheduler=v4.V6Alerts):
     """Log the first reason for deferral without reimplementing scheduling rules."""
 
     class TracedAlerts(scheduler):

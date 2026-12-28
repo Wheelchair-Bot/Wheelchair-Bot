@@ -21,8 +21,9 @@ from .stereo_input import pairs, unit_id
 from .stereo_track import MAX_STEP_NS, StereoTracker
 
 NS = 1_000_000_000
+OPENING = "stereoBrief"
 WORDS = {
-    "stereoTest": "Stereo test only.",
+    OPENING: "Test only.",
     "stereoNear": "Under half a meter.",
     "stereoClose": "Close.",
     "stereoMid": "Half a meter to one meter.",
@@ -134,6 +135,17 @@ def announce_failure(speaker, now):
 class StereoAlerts:
     """Require three fresh matches. Brief dropouts may spare an in-flight phrase only."""
 
+    # Shortening the opening should free the channel for close warnings
+    # without rushing into a long number or initial loss notice.
+    OPENING = OPENING
+    # Logical distance bands stay constant. The three brief warnings use
+    # pitch-preserving edits of the same original words on the bench.
+    CLIP_NAMES = {
+        "stereoClose": "stereoCloseQuick",
+        "stereoMid": "stereoMidQuick",
+        "stereoFar": "stereoFarQuick",
+    }
+    STARTUP_NS = 7 * NS // 4
     MISSING_NS = NS // 5
     RECHECK_NS = NS // 10
     REARM_NS = NS // 2
@@ -212,6 +224,8 @@ class StereoAlerts:
 
     @staticmethod
     def _band(speaker):
+        if speaker.last == OPENING:
+            return "stereoTest"
         return "stereoNear" if speaker.last == "stereoClose" else speaker.last
 
     @staticmethod
@@ -227,6 +241,9 @@ class StereoAlerts:
             return False
         if speaker.alsa and speaker.alsa.process and speaker.alsa.process.poll() is None:
             return False
+        if speaker.last == OPENING and not immediate:
+            if now / NS - speaker.last_at < cls.STARTUP_NS / NS:
+                return False
         duration = len(speaker.clips[speaker.last]) / (2 * RATE)
         return now / NS - speaker.last_at >= duration + (0 if immediate else cls.PAUSE_SECONDS)
 
@@ -285,7 +302,7 @@ class StereoAlerts:
 
         This guard only inhibits speech. Never publish a projected measurement.
         """
-        if speaker.last == "stereoTest" and now - self.stable_since < self.SETTLE_NS:
+        if self._band(speaker) == "stereoTest" and now - self.stable_since < self.SETTLE_NS:
             return "settling"
         if len(self.history) < 3:
             return None
@@ -297,7 +314,7 @@ class StereoAlerts:
         duration = len(speaker.clips[cue]) * NS // (2 * RATE)
         if (
             cue == "stereoFar"
-            and speaker.last in ("stereoTest", "noDepth")
+            and self._band(speaker) in ("stereoTest", "noDepth")
             and not self.interrupted
             and self._sustained_far(mm, now)
         ):
@@ -335,11 +352,43 @@ class StereoAlerts:
             return "trend"
         return None
 
+    def _near_boundary(self, depths, mm):
+        # One low outlier cannot pull the whole three-pair window away
+        # from the threshold. Require a median outside the margin.
+        return mm >= 500 - self.BOUNDARY_MM
+
+    def _fresh_track(self, now):
+        # Be stricter for earlier speech than for normal range readout.
+        times = [t for t, _ in self.continuous]
+        return (
+            len(times) >= 3
+            and now - self.stamp <= NS // 20
+            and all(b - a <= MAX_STEP_NS // 2 for a, b in zip(times, times[1:]))
+        )
+
+    def _opening_close(self, speaker, now, mm):
+        """Be conservative in the extra time released by the short notice."""
+        if speaker.last != OPENING or now / NS - speaker.last_at >= self.STARTUP_NS / NS:
+            return False
+        if not self._fresh_track(now):
+            return True
+        if mm < 450:
+            return False
+        track = self.continuous
+        if self._spread([patch for _, patch in track]) >= self.PATCH_RADIUS:
+            return True
+        patches = (
+            self._recent_track(self.MISSING_NS)
+            if self.stamp - track[0][0] >= self.MISSING_NS
+            else self.recent
+        )
+        return any(p.depth_mm >= 500 - self.BOUNDARY_MM for p in patches)
+
     def _tentative_close(self, previous, mm, escalation):
         # Near the cutoff, avoid starting a word on a boundary flicker
         # or a receding patch. Strong escalations bypass repeat/spatial checks.
         depths = [s.depth_mm for s in self.recent]
-        if min(depths) >= 500 - self.BOUNDARY_MM or (mm >= 450 and depths[-1] > 1.02 * depths[0]):
+        if self._near_boundary(depths, mm) or (mm >= 450 and depths[-1] > 1.02 * depths[0]):
             return True
         # After a loss notice, a coherent return well inside the close
         # band (under 400 mm) gets the first available playback slot.
@@ -356,6 +405,73 @@ class StereoAlerts:
             and now - self.stable_since < self.REARM_NS
             and self.recent[0].depth_mm < self.recent[1].depth_mm < self.recent[2].depth_mm
         )
+
+    def _early_range(self, speaker, cue, now, mm):
+        """Qualify a fresh, coherent numerical range after a notice."""
+        if (
+            self.interrupted
+            or self.last_close is not None
+            or self._band(speaker) not in ("stereoTest", "noDepth")
+            or cue not in ("stereoMid", "stereoFar")
+            or not self._finished(speaker, now)
+        ):
+            return False
+        far = cue == "stereoFar"
+        window = NS // 2 if far else NS // 4
+        if self.stamp - self.continuous[0][0] < window or not self._fresh_track(now):
+            return False
+        track = self._recent_track(window)
+        if len(track) < 6 or any(p.cue != cue for p in track):
+            return False
+        depths = [p.depth_mm for p in track]
+        seconds = len(speaker.clips[cue]) / (2 * RATE)
+        start, finish = depths[0], depths[-1]
+        if self._band(speaker) == "stereoTest":
+            # Far surface receding from the 1 m boundary, now settling.
+            if not far or min(mm - 1000, 2000 - mm) < 0.10 * mm:
+                return False
+            if any(
+                self._spread((a, b)) > self.PATCH_RADIUS
+                or not 0.99 * a.depth_mm <= b.depth_mm <= 1.03 * a.depth_mm
+                for a, b in zip(track, track[1:])
+            ):
+                return False
+            tail = [p.depth_mm for p in self._recent_track(self.MISSING_NS)]
+            return (
+                self._spread(self.recent) < self.PATCH_RADIUS
+                and max(tail) <= 1.03 * min(tail)
+                and mm - start >= 0.06 * mm
+                and mm + 2 * seconds * (mm - start) < 2000 - 0.06 * mm
+            )
+        if far:
+            # Several patches may describe the same plane. Require a tight
+            # plateau even when the selected patch moves across the view.
+            margin = 0.03 * mm
+            return (
+                now - self.stable_since >= window
+                and min(mm - 1000, 2000 - mm) > margin
+                and max(depths) <= 1.01 * min(depths)
+                and self._spread(track) <= 3 * self.PATCH_RADIUS
+                and 1000 + margin < mm + 2 * seconds * (finish - start) < 2000 - margin
+            )
+        # A measured approach already confirmed while the loss notice
+        # played. Wait for the audio to finish. Veto rapid approach.
+        duration = len(speaker.clips["noDepth"]) / (2 * RATE)
+        if (
+            self.stable_since / NS > speaker.last_at + duration
+            or now - self.stable_since < self.MISSING_NS
+            or min(mm - 500, 1000 - mm) < 0.06 * mm
+            or not 0.97 * start <= finish <= 0.99 * start
+            or max(depths) > 1.03 * min(depths)
+        ):
+            return False
+        if any(
+            self._spread((a, b)) > self.PATCH_RADIUS // 2
+            or abs(b.depth_mm - a.depth_mm) > 0.01 * a.depth_mm
+            for a, b in zip(track, track[1:])
+        ):
+            return False
+        return mm - 4 * seconds * (max(depths) - min(depths)) > 500 + 0.06 * mm
 
     def _announce(self, speaker, cue, mm, now, end) -> str:
         """Report the first blocking check for replay. Never queue deferred speech."""
@@ -377,13 +493,18 @@ class StereoAlerts:
         repeat_close = (
             close and self.last_close is not None and now - self.last_close < 2 * self.REPEAT_NS
         )
-        if (
-            close
-            and now - self.stable_since < self.MISSING_NS
-            and self._tentative_close(previous, mm, escalation)
+        if close and (
+            self._opening_close(speaker, now, mm)
+            or (
+                now - self.stable_since < self.MISSING_NS
+                and self._tentative_close(previous, mm, escalation)
+            )
         ):
             return "tentative"
-        hold = None if close else self._range_hold(speaker, cue, now, mm)
+        confirmed = self._early_range(speaker, cue, now, mm)
+        if confirmed:
+            recovering = False
+        hold = None if close or confirmed else self._range_hold(speaker, cue, now, mm)
         if hold:
             self.uncertain_since = None
             return hold
@@ -411,7 +532,7 @@ class StereoAlerts:
         ready = elapsed >= (self.REPEAT_NS / NS if same else 2.5)
         wait = "cooldown"
         if previous in ("stereoTest", "noDepth"):
-            ready = ready or close or (previous == "stereoTest" and cue == "stereoMid")
+            ready = ready or close or confirmed or (previous == "stereoTest" and cue == "stereoMid")
             if ready:
                 wait = "opening" if previous == "stereoTest" else "loss_notice"
                 ready = self._finished(speaker, now, immediate=close)
@@ -483,7 +604,7 @@ class StereoAlerts:
         if (
             now - self.uncertain_since >= NS
             and speaker.last != "noDepth"
-            and (speaker.last != "stereoTest" or self._finished(speaker, now))
+            and (self._band(speaker) != "stereoTest" or self._finished(speaker, now))
             and self._fits(speaker, "noDepth", now, end)
         ):
             speaker.say("noDepth", now / NS)
@@ -535,9 +656,9 @@ def run_stereo(args, device):
     setup = Calibration.load(args.calibration, unit)
     offroad(params)
     print(f"{PROFILES[args.chair].name} · axial distance from the camera", flush=True)
-    with Speaker(words=WORDS) as speaker:
+    with Speaker(words=WORDS, clip_names=StereoAlerts.CLIP_NAMES) as speaker:
         offroad(params)
-        speaker.say("stereoTest", boot_ns() / NS)
+        speaker.say(OPENING, boot_ns() / NS)
         try:
             with _session(params, args.start_camera, setup, unit) as reader:
                 try:
@@ -573,7 +694,7 @@ def demo(text_only):
     cv2.setNumThreads(2)
     matcher = StereoDepth(_SyntheticRig())
     rng = np.random.default_rng(112)
-    with Speaker(text_only, WORDS) as speaker:
+    with Speaker(text_only, WORDS, clip_names=StereoAlerts.CLIP_NAMES) as speaker:
 
         def play(cue):
             speaker.say(cue, boot_ns() / NS)
@@ -581,7 +702,7 @@ def demo(text_only):
                 time.sleep(len(speaker.clips[cue]) / (2 * RATE) + 0.25)
                 speaker.check()
 
-        play("stereoTest")
+        play(OPENING)
         for target, shift in [(400, 30), (750, 16), (1500, 8), (None, 0)]:
             texture = rng.integers(30, 225, (240, 440), dtype=np.uint8)
             result = matcher.observe(texture[:, :400], texture[:, shift : shift + 400])
